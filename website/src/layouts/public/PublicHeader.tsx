@@ -1,17 +1,27 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
-import { BRAND } from '@kfm/shared';
+import { ArrowUpRight, Mail, Phone } from 'lucide-react';
+import { BRAND, CONTACT, SERVICE_TIMES } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import logoImg from '@/assets/logo.jpeg';
 
+/** Links shown inline in the bar (desktop). Everything is also in the round menu. */
+const BAR_LINKS = [
+  { name: 'About', path: '/about' },
+  { name: 'Sermons', path: '/sermons' },
+  { name: 'Events', path: '/events' },
+  { name: 'Contact', path: '/contact' },
+];
+
 export const NAV_LINKS = [
   { name: 'Home', path: '/' },
-  { name: 'About', path: '/about' },
+  { name: 'About us', path: '/about' },
   { name: 'Sermons', path: '/sermons' },
   { name: 'Events', path: '/events' },
   { name: 'Gallery', path: '/gallery' },
   { name: 'Discipleship', path: '/discipleship' },
+  { name: 'Partnership', path: '/partnership' },
+  { name: 'Give', path: '/give' },
   { name: 'Contact', path: '/contact' },
 ];
 
@@ -19,23 +29,29 @@ export const NAV_LINKS = [
 export const watchUrl = (embedUrl?: string) =>
   embedUrl ? embedUrl.replace('/embed/', '/watch?v=') : 'https://www.youtube.com';
 
+/** Two-line burger that turns into a cross. */
+const Burger = ({ open }: { open: boolean }) => (
+  <span className="relative block w-[18px] h-[10px]" aria-hidden="true">
+    <span className={`absolute left-0 right-0 h-[2px] rounded-full bg-current transition-all duration-500 ease-out-expo ${open ? 'top-[4px] rotate-45' : 'top-0'}`} />
+    <span className={`absolute left-0 right-0 h-[2px] rounded-full bg-current transition-all duration-500 ease-out-expo ${open ? 'top-[4px] -rotate-45' : 'top-[8px]'}`} />
+  </span>
+);
+
+/**
+ * Header modelled on rigakvest.com: round menu button + links on the left, logo centred,
+ * contact + pill buttons on the right. Transparent over the homepage hero; once you scroll
+ * it morphs into a floating white capsule.
+ */
 export const PublicHeader = () => {
   const { pathname } = useLocation();
   const { livestream } = useApp();
   const isHome = pathname === '/';
 
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
-      setHidden(y > 320 && y > lastY);
-      lastY = y;
-    };
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -44,63 +60,88 @@ export const PublicHeader = () => {
   useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
   }, [menuOpen]);
 
-  const solid = scrolled || !isHome;
+  const capsule = (scrolled || !isHome) && !menuOpen; // white floating bar
+  const light = isHome && !scrolled && !menuOpen; // white text over the hero
   const isLive = !!livestream?.isLive;
 
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out-expo ${
-          hidden && !menuOpen ? '-translate-y-full' : 'translate-y-0'
-        } ${solid ? 'bg-white/90 backdrop-blur-xl shadow-[0_1px_0_rgba(11,34,57,0.08)]' : 'bg-transparent'}`}
+        className={`fixed z-50 transition-all duration-700 ease-out-expo ${
+          capsule
+            ? 'top-2 sm:top-3 inset-x-2 sm:inset-x-3 h-[64px] sm:h-[72px] rounded-full bg-white/95 backdrop-blur-xl shadow-[0_8px_40px_-12px_rgba(7,29,51,0.28)] ring-1 ring-black/[0.04]'
+            : 'top-2 sm:top-3 inset-x-2 sm:inset-x-3 h-[80px] sm:h-[92px] rounded-[22px] bg-transparent'
+        }`}
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-[76px] flex items-center justify-between gap-6">
-          {/* Brand */}
-          <Link to="/" className="flex items-center gap-3 group shrink-0" aria-label={`${BRAND.name} — home`}>
-            <span className="w-11 h-11 rounded-full bg-white ring-1 ring-black/5 shadow-sm overflow-hidden flex items-center justify-center transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-105">
+        <div className="relative h-full flex items-center justify-between pl-2.5 pr-2.5 sm:pl-3 sm:pr-3 lg:pl-4">
+          {/* Left: round menu button + inline links */}
+          <div className="flex items-center gap-8 xl:gap-10">
+            <button
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              className={`w-[46px] h-[46px] sm:w-[52px] sm:h-[52px] rounded-full flex items-center justify-center transition-all duration-500 hover:scale-105 ${
+                light ? 'bg-white/15 text-white ring-1 ring-white/40 backdrop-blur-md hover:bg-white hover:text-kfm-navy-ink' : 'bg-kfm-navy-ink text-white hover:bg-kfm-blue'
+              }`}
+            >
+              <Burger open={menuOpen} />
+            </button>
+            <nav className="hidden lg:flex items-center gap-8" aria-label="Main">
+              {BAR_LINKS.map((l) => (
+                <NavLink
+                  key={l.path}
+                  to={l.path}
+                  className={({ isActive }) =>
+                    `link-underline text-[15px] font-medium transition-colors ${
+                      light ? 'text-white/85 hover:text-white' : 'text-kfm-navy-ink/75 hover:text-kfm-navy-ink'
+                    } ${isActive ? (light ? '!text-white' : '!text-kfm-blue') + ' !bg-[length:100%_1.5px]' : ''}`
+                  }
+                >
+                  {l.name}
+                </NavLink>
+              ))}
+            </nav>
+          </div>
+
+          {/* Centre: logo */}
+          <Link
+            to="/"
+            aria-label={`${BRAND.name} — home`}
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2.5 group"
+          >
+            <span className={`rounded-full bg-white overflow-hidden ring-1 ring-black/5 transition-all duration-700 ease-out-expo group-hover:rotate-[-8deg] ${capsule ? 'w-10 h-10 sm:w-11 sm:h-11' : 'w-12 h-12 sm:w-14 sm:h-14'}`}>
               <img src={logoImg} alt="" className="w-full h-full object-contain" />
             </span>
-            <span className="leading-none">
-              <span className={`block font-display font-semibold text-[17px] tracking-tight transition-colors ${solid ? 'text-kfm-navy-ink' : 'text-white'}`}>
+            <span className="hidden sm:block leading-none">
+              <span className={`block text-[17px] font-bold tracking-tight transition-colors ${light ? 'text-white' : 'text-kfm-navy-ink'}`}>
                 Kingdom Fellowship
               </span>
-              <span className={`block mt-1 text-[10px] font-bold uppercase tracking-[0.22em] transition-colors ${solid ? 'text-kfm-blue' : 'text-sky-200'}`}>
+              <span className={`block mt-1 text-[10px] font-semibold uppercase tracking-[0.26em] transition-colors ${light ? 'text-white/70' : 'text-kfm-blue'}`}>
                 Ministry Global
               </span>
             </span>
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden lg:flex items-center gap-7" aria-label="Main">
-            {NAV_LINKS.map((l) => (
-              <NavLink
-                key={l.path}
-                to={l.path}
-                end={l.path === '/'}
-                className={({ isActive }) =>
-                  `link-underline pb-0.5 text-[14px] font-semibold transition-colors ${
-                    solid
-                      ? isActive ? 'text-kfm-blue' : 'text-slate-700 hover:text-kfm-navy-ink'
-                      : isActive ? 'text-white' : 'text-white/80 hover:text-white'
-                  } ${isActive ? '!bg-[length:100%_1.5px]' : ''}`
-                }
-              >
-                {l.name}
-              </NavLink>
-            ))}
-          </nav>
-
-          {/* Actions */}
-          <div className="hidden lg:flex items-center gap-3 shrink-0">
+          {/* Right: contact + pills */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <a
+              href={`mailto:${CONTACT.email}`}
+              className={`hidden 2xl:inline link-underline mr-3 text-[15px] font-medium ${light ? 'text-white/85' : 'text-kfm-navy-ink/75'}`}
+            >
+              {CONTACT.email}
+            </a>
             <Link
               to="/give"
-              className={`px-5 py-2.5 rounded-full text-sm font-bold border-2 transition-all duration-300 ${
-                solid
-                  ? 'border-kfm-navy-ink/15 text-kfm-navy-ink hover:border-kfm-blue hover:text-kfm-blue'
-                  : 'border-white/70 text-white hover:bg-white hover:text-kfm-navy-ink'
+              className={`hidden md:inline-flex items-center h-[38px] px-5 rounded-full text-sm font-semibold transition-all duration-300 ${
+                light ? 'bg-white/15 text-white ring-1 ring-white/40 backdrop-blur-md hover:bg-white hover:text-kfm-navy-ink' : 'bg-kfm-ice text-kfm-navy-ink hover:bg-kfm-blue hover:text-white'
               }`}
             >
               Give
@@ -109,73 +150,83 @@ export const PublicHeader = () => {
               href={watchUrl(livestream?.embedUrl)}
               target="_blank"
               rel="noreferrer"
-              className="group px-5 py-2.5 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white text-sm font-bold shadow-lg shadow-kfm-rose/25 flex items-center gap-2 transition-all duration-300 hover:-translate-y-0.5"
+              className="group inline-flex items-center gap-2.5 h-[46px] sm:h-[52px] px-4 sm:px-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white text-[15px] font-semibold shadow-lg shadow-kfm-rose/25 transition-all duration-300"
             >
-              <span className="relative flex w-2.5 h-2.5">
+              <span className="relative flex w-2 h-2">
                 {isLive && <span className="absolute inset-0 rounded-full bg-white animate-ping opacity-75" />}
-                <span className="relative w-2.5 h-2.5 rounded-full bg-white" />
+                <span className="relative w-2 h-2 rounded-full bg-white" />
               </span>
-              {isLive ? 'Watch Live' : 'Watch Online'}
+              <span className="hidden sm:inline">{isLive ? 'Watch Live' : 'Watch Online'}</span>
+              <span className="sm:hidden">Live</span>
             </a>
           </div>
-
-          {/* Mobile toggle */}
-          <button
-            onClick={() => setMenuOpen((o) => !o)}
-            className={`lg:hidden w-11 h-11 rounded-full flex items-center justify-center transition-colors ${
-              menuOpen ? 'bg-white/10 text-white' : solid ? 'bg-kfm-navy-ink/5 text-kfm-navy-ink' : 'bg-white/15 text-white backdrop-blur'
-            }`}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
         </div>
       </header>
 
-      {/* Mobile full-screen menu */}
+      {/* Menu panel — a large rounded card that drops from the top */}
       <div
-        className={`lg:hidden fixed inset-0 z-40 bg-kfm-navy transition-[clip-path] duration-700 ease-out-expo ${
-          menuOpen ? '[clip-path:circle(150%_at_100%_0)]' : '[clip-path:circle(0%_at_100%_0)] pointer-events-none'
-        }`}
+        className={`fixed inset-0 z-40 transition-colors duration-500 ${menuOpen ? 'bg-kfm-navy/40 backdrop-blur-sm' : 'bg-transparent pointer-events-none'}`}
+        onClick={() => setMenuOpen(false)}
         aria-hidden={!menuOpen}
       >
-        <div className="h-full flex flex-col px-6 pt-28 pb-10 overflow-y-auto">
-          <nav className="flex flex-col gap-1" aria-label="Mobile">
-            {NAV_LINKS.map((l, i) => (
-              <NavLink
-                key={l.path}
-                to={l.path}
-                end={l.path === '/'}
-                tabIndex={menuOpen ? 0 : -1}
-                style={{ transitionDelay: menuOpen ? `${120 + i * 50}ms` : '0ms' }}
-                className={({ isActive }) =>
-                  `font-display text-[2.1rem] leading-tight py-1.5 flex items-center justify-between transition-all duration-700 ease-out-expo ${
-                    menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-                  } ${isActive ? 'text-sky-300' : 'text-white'}`
-                }
-              >
-                {l.name}
-                <ArrowUpRight className="w-6 h-6 opacity-40" />
-              </NavLink>
-            ))}
-          </nav>
-          <div className="mt-auto pt-10 grid grid-cols-2 gap-3">
-            <Link to="/give" tabIndex={menuOpen ? 0 : -1} className="py-3.5 rounded-full border-2 border-white/40 text-white text-center font-bold">
-              Give
-            </Link>
-            <a
-              href={watchUrl(livestream?.embedUrl)}
-              target="_blank"
-              rel="noreferrer"
-              tabIndex={menuOpen ? 0 : -1}
-              className="py-3.5 rounded-full bg-kfm-rose text-white text-center font-bold"
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className={`absolute inset-x-2 sm:inset-x-3 top-2 sm:top-3 rounded-[26px] bg-white shadow-2xl overflow-hidden transition-all duration-700 ease-out-expo ${
+            menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-8'
+          }`}
+        >
+          <div className="max-h-[calc(100svh-1rem)] overflow-y-auto px-6 sm:px-12 pt-28 sm:pt-32 pb-10 sm:pb-12 grid lg:grid-cols-12 gap-10">
+            <nav className="lg:col-span-7 grid sm:grid-cols-2 gap-x-10" aria-label="Menu">
+              {NAV_LINKS.map((l, i) => (
+                <NavLink
+                  key={l.path}
+                  to={l.path}
+                  end={l.path === '/'}
+                  tabIndex={menuOpen ? 0 : -1}
+                  style={{ transitionDelay: menuOpen ? `${100 + i * 40}ms` : '0ms' }}
+                  className={({ isActive }) =>
+                    `group flex items-center justify-between border-b border-slate-100 py-3.5 text-[1.75rem] sm:text-[2rem] font-medium tracking-tight transition-all duration-700 ease-out-expo ${
+                      menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                    } ${isActive ? 'text-kfm-blue' : 'text-kfm-navy-ink hover:text-kfm-blue'}`
+                  }
+                >
+                  {l.name}
+                  <ArrowUpRight className="w-6 h-6 opacity-30 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </NavLink>
+              ))}
+            </nav>
+
+            <div
+              className={`lg:col-span-4 lg:col-start-9 space-y-8 transition-all duration-700 delay-200 ease-out-expo ${menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
             >
-              {isLive ? '● Watch Live' : 'Watch Online'}
-            </a>
-            <Link to="/login" tabIndex={menuOpen ? 0 : -1} className="col-span-2 text-center text-xs font-semibold text-white/50 pt-2">
-              Workers' login
-            </Link>
+              <div>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-slate-400">Service times</p>
+                <ul className="mt-3 space-y-2">
+                  {SERVICE_TIMES.map((s) => (
+                    <li key={s.day} className="flex justify-between text-[15px]">
+                      <span className="text-slate-600">{s.day}</span>
+                      <span className="font-semibold text-kfm-navy-ink tabular-nums">{s.time}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="space-y-2 text-[15px]">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-slate-400">Contact</p>
+                <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} tabIndex={menuOpen ? 0 : -1} className="flex items-center gap-2 text-kfm-navy-ink hover:text-kfm-blue"><Phone className="w-4 h-4" />{CONTACT.phone}</a>
+                <a href={`mailto:${CONTACT.email}`} tabIndex={menuOpen ? 0 : -1} className="flex items-center gap-2 text-kfm-navy-ink hover:text-kfm-blue"><Mail className="w-4 h-4" />{CONTACT.email}</a>
+              </div>
+              <Link
+                to="/#appointment"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-between w-full h-14 px-6 rounded-full bg-kfm-navy-ink text-white font-semibold hover:bg-kfm-blue transition-colors"
+              >
+                Book an appointment <ArrowUpRight className="w-5 h-5" />
+              </Link>
+              <Link to="/login" tabIndex={menuOpen ? 0 : -1} className="inline-block text-sm text-slate-400 hover:text-kfm-navy-ink">
+                Workers' login
+              </Link>
+            </div>
           </div>
         </div>
       </div>

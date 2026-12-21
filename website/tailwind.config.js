@@ -143,8 +143,9 @@ export default {
         'on-error-container': '#8F0D16'
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        display: ['Fraunces', 'Georgia', '"Times New Roman"', 'serif'],
+        // One clean geometric family for everything (headings use font-display = same family, tighter)
+        sans: ['Urbanist', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        display: ['Urbanist', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
       },
       transitionTimingFunction: {
         'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',

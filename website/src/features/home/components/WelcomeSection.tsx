@@ -25,7 +25,7 @@ export const WelcomeSection = () => (
         </Reveal>
         <Reveal delay={80}>
           <h2 className="mt-5 font-display text-[clamp(2.4rem,5vw,4rem)] leading-[1.02] font-medium tracking-tight text-kfm-navy-ink">
-            A family where faith becomes <em className="text-kfm-blue">personal.</em>
+            A family where faith becomes <span className="text-kfm-blue">personal.</span>
           </h2>
         </Reveal>
         <Reveal delay={160}>
@@ -39,7 +39,7 @@ export const WelcomeSection = () => (
         <Reveal delay={240}>
           <figure className="mt-10 pl-6 border-l-2 border-kfm-rose max-w-xl">
             <Quote className="w-6 h-6 text-kfm-rose/70 mb-3" />
-            <blockquote className="font-display text-xl sm:text-[1.4rem] leading-snug italic text-kfm-navy-ink">
+            <blockquote className="font-display text-xl sm:text-[1.4rem] leading-snug font-medium text-kfm-navy-ink">
               “You are not here by accident. Our prayer is that you encounter His love and power every
               time we gather.”
             </blockquote>

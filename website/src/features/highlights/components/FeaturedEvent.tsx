@@ -40,7 +40,7 @@ export const FeaturedEvent = () => {
     'group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white font-bold shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-0.5';
 
   return (
-    <section id="featured" className="relative overflow-hidden bg-kfm-navy text-white py-24 sm:py-32 scroll-mt-0" aria-labelledby="featured-title">
+    <section id="featured" className="relative overflow-hidden isolate mx-1.5 sm:mx-3 rounded-[22px] sm:rounded-[30px] bg-kfm-navy text-white py-24 sm:py-32 scroll-mt-0" aria-labelledby="featured-title">
       {/* Atmosphere */}
       <div className="absolute -top-40 -left-40 w-[36rem] h-[36rem] rounded-full bg-kfm-blue/40 blur-[120px]" aria-hidden="true" />
       <div className="absolute -bottom-48 right-0 w-[30rem] h-[30rem] rounded-full bg-sky-400/15 blur-[120px]" aria-hidden="true" />

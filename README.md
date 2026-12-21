@@ -63,7 +63,8 @@ To change who can see what, edit `ROLE_PERMISSIONS` / `DASHBOARD_SECTIONS` in
 
 ## Design system
 
-- Fonts: **Fraunces** for headings (`font-display`), **Plus Jakarta Sans** for text.
+- Font: **Urbanist** (geometric sans) for everything; headings use `font-display` (same family, tighter tracking).
+- Header: floating capsule (rigakvest-style) — round menu button + links left, logo centred, Give / Watch Live right; transparent over the hero, white capsule on scroll.
 - Colours (`tailwind.config.js` → `kfm.*`): navy `#071D33`, logo blue `#1069A9`, ice `#EEF5FB`,
   and a soft red `kfm-rose #E04F5F` for main buttons only (the deep logo red is kept for alerts).
 - Motion: wrap blocks in `<Reveal>` (fade/slide in on scroll), `<SplitWords>` for animated headlines,

@@ -12,7 +12,7 @@ export const MarqueeBand = () => {
               <span key={`${half}-${i}`} className="flex items-center">
                 <span
                   className={`font-display text-5xl sm:text-7xl font-medium tracking-tight px-8 sm:px-10 ${
-                    i % 2 === 0 ? 'text-kfm-navy-ink' : 'text-outline italic'
+                    i % 2 === 0 ? 'text-kfm-navy-ink' : 'text-outline'
                   }`}
                 >
                   {w}

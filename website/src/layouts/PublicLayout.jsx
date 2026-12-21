@@ -14,7 +14,7 @@ export const PublicLayout = () => {
   return (
     <div className="min-h-screen flex flex-col bg-white text-kfm-navy-ink selection:bg-kfm-blue selection:text-white">
       <PublicHeader />
-      <main className={`flex-grow ${offsetForHeader ? 'pt-[76px]' : ''}`}>
+      <main className={`flex-grow ${offsetForHeader ? 'pt-[88px] sm:pt-[100px]' : ''}`}>
         <Outlet />
       </main>
       <Footer />

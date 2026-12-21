@@ -34,7 +34,7 @@ export const HeroSection = () => {
 
   return (
     <section
-      className="relative h-[100svh] min-h-[640px] max-h-[1000px] flex flex-col overflow-hidden bg-kfm-navy text-white"
+      className="relative h-[calc(100svh-12px)] sm:h-[calc(100svh-24px)] min-h-[620px] max-h-[1000px] m-1.5 sm:m-3 rounded-[22px] sm:rounded-[30px] flex flex-col overflow-hidden bg-kfm-navy text-white isolate"
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => {
         if (touchX.current === null) return;
@@ -65,7 +65,7 @@ export const HeroSection = () => {
 
       {/* Copy */}
       <div className="relative flex-1 flex items-end">
-        <div className="max-w-7xl w-full mx-auto px-5 sm:px-8 pt-36 pb-12 sm:pb-16">
+        <div className="max-w-7xl w-full mx-auto px-5 sm:px-8 pt-32 pb-12 sm:pb-16">
           <p className="flex items-center gap-3 text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.24em] text-sky-200 animate-word-rise">
             <span className="w-10 h-px bg-sky-300" />
             {BRAND.name} · {BRAND.city}
@@ -77,7 +77,7 @@ export const HeroSection = () => {
               delay={150}
               stagger={110}
               accentWords={['experience.']}
-              accentClassName="italic text-sky-200"
+              accentClassName="text-sky-300"
             />
           </h1>
 
