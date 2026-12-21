@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Events - Kingdom Fellowship Ministry Global</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary-fixed": "#191c1d",
+                      "tertiary-container": "#727475",
+                      "secondary": "#1f5eab",
+                      "on-primary-container": "#fffafa",
+                      "surface": "#f7f9ff",
+                      "on-primary-fixed-variant": "#93000d",
+                      "inverse-primary": "#ffb4ab",
+                      "on-surface-variant": "#5d3f3c",
+                      "primary-container": "#e31e24",
+                      "inverse-on-surface": "#eef1f6",
+                      "surface-container-high": "#e5e8ee",
+                      "on-primary-fixed": "#410002",
+                      "tertiary": "#595c5d",
+                      "surface-container": "#ebeef3",
+                      "surface-tint": "#c00014",
+                      "inverse-surface": "#2d3135",
+                      "on-secondary-container": "#003f7d",
+                      "on-secondary-fixed": "#001b3d",
+                      "tertiary-fixed": "#e1e3e4",
+                      "outline-variant": "#e7bdb8",
+                      "secondary-fixed": "#d6e3ff",
+                      "background": "#f7f9ff",
+                      "primary": "#ba0013",
+                      "on-tertiary-container": "#fafbfc",
+                      "outline": "#926f6b",
+                      "on-secondary": "#ffffff",
+                      "surface-container-highest": "#e0e3e8",
+                      "on-primary": "#ffffff",
+                      "secondary-container": "#78acff",
+                      "on-tertiary": "#ffffff",
+                      "error-container": "#ffdad6",
+                      "error": "#ba1a1a",
+                      "on-tertiary-fixed-variant": "#454748",
+                      "on-secondary-fixed-variant": "#00468b",
+                      "on-error-container": "#93000a",
+                      "on-surface": "#181c20",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-bright": "#f7f9ff",
+                      "primary-fixed": "#ffdad6",
+                      "on-error": "#ffffff",
+                      "on-background": "#181c20",
+                      "surface-variant": "#e0e3e8",
+                      "tertiary-fixed-dim": "#c5c7c8",
+                      "surface-dim": "#d7dadf",
+                      "secondary-fixed-dim": "#a8c8ff",
+                      "surface-container-low": "#f1f4f9",
+                      "primary-fixed-dim": "#ffb4ab"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "xs": "8px",
+                      "margin-desktop": "auto",
+                      "gutter": "16px",
+                      "lg": "48px",
+                      "max-width": "1200px",
+                      "md": "24px",
+                      "xl": "80px",
+                      "sm": "16px",
+                      "base": "4px",
+                      "margin-mobile": "20px"
+              },
+              "fontFamily": {
+                      "display-lg": [
+                              "Manrope"
+                      ],
+                      "nav-item": [
+                              "Manrope"
+                      ],
+                      "body-md": [
+                              "Manrope"
+                      ],
+                      "headline-md": [
+                              "Manrope"
+                      ],
+                      "headline-lg-mobile": [
+                              "Manrope"
+                      ],
+                      "headline-lg": [
+                              "Manrope"
+                      ],
+                      "label-md": [
+                              "Manrope"
+                      ],
+                      "body-lg": [
+                              "Manrope"
+                      ]
+              },
+              "fontSize": {
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "56px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "800"
+                              }
+                      ],
+                      "nav-item": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "28px",
+                              {
+                                      "lineHeight": "36px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      }
+              },
+            },
+          }
+      </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, rgba(186, 0, 19, 0.05) 0%, rgba(31, 94, 171, 0.05) 100%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop max-w-max-width mx-auto h-16 bg-surface dark:bg-surface-dim shadow-sm">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container-high flex items-center justify-center">
+<img alt="Church Logo" class="object-cover w-full h-full" data-alt="A modern, abstract circular logo for a church, featuring intertwined geometric shapes in vibrant red and deep blue against a pristine white background. The design is clean, minimalist, and conveys a sense of unity and spiritual connection. High-resolution vector style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDn7mmgGekHMmkFBsqQdSrkm0KbDQ5MJYhu_30v0ehOSBnPxyj7VWHm49tTurPS4tmWFCoh7UA77666jJ_KCM6vEndT3hD9GFICzaUUGw1xLG0MSHjuMVWi8anFdFeYpA4QqfC4V8GAfmPaRNUjC6oc-wjK2UQ7q4JucfTxXrKHKBPgnhifwILOwG3ptWG9Dd69LA7jObv9e38aTVgKB8Zkw7F5YfNG5EpL4otcuw76u7GT7HbkjIolog"/>
+</div>
+<h1 class="font-headline-md text-headline-md-mobile md:text-headline-md text-primary dark:text-primary-fixed tracking-tight">Kingdom Fellowship Ministry Global</h1>
+</div>
+<nav class="hidden md:flex items-center gap-md">
+<a class="font-body-md text-body-md text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors px-3 py-2 rounded-md" href="#">Home</a>
+<a class="font-body-md text-body-md text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors px-3 py-2 rounded-md" href="#">Sermons</a>
+<a class="font-body-md text-body-md text-primary font-bold border-b-2 border-primary hover:bg-surface-container-high transition-colors px-3 py-2" href="#">Events</a>
+<a class="font-body-md text-body-md text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors px-3 py-2 rounded-md" href="#">Pages</a>
+</nav>
+<div class="flex items-center gap-sm">
+<button class="hidden md:flex items-center justify-center px-4 py-2 bg-primary text-on-primary rounded-full hover:opacity-90 transition-opacity font-label-md text-label-md">
+                Give
+            </button>
+<button class="md:hidden cursor-pointer active:opacity-80 transition-all p-2 rounded-full hover:bg-surface-container-high text-primary dark:text-primary-fixed">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-grow pb-xl md:pb-lg">
+<!-- Hero Section -->
+<section class="relative w-full hero-gradient py-lg px-margin-mobile md:px-margin-desktop max-w-max-width mx-auto flex flex-col items-center text-center rounded-b-xl md:rounded-b-3xl overflow-hidden mb-lg">
+<div class="relative z-10 max-w-2xl mx-auto">
+<h2 class="font-display-lg text-display-lg text-on-background mb-md">Upcoming Events</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-lg">Join us in fellowship, worship, and community. Discover what's happening at Kingdom Fellowship Ministry Global.</p>
+</div>
+<!-- Decorative Elements -->
+<div class="absolute top-0 left-0 w-64 h-64 bg-primary-container rounded-full mix-blend-multiply filter blur-3xl opacity-20 -translate-x-1/2 -translate-y-1/2"></div>
+<div class="absolute bottom-0 right-0 w-80 h-80 bg-secondary-container rounded-full mix-blend-multiply filter blur-3xl opacity-20 translate-x-1/3 translate-y-1/3"></div>
+</section>
+<!-- Events List (Bento-inspired Grid) -->
+<section class="px-margin-mobile md:px-margin-desktop max-w-max-width mx-auto">
+<div class="flex justify-between items-end mb-md">
+<h3 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">This Month</h3>
+<div class="flex gap-2">
+<button class="p-2 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="p-2 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+<!-- Event Card 1 (Featured/Large) -->
+<article class="col-span-1 md:col-span-2 lg:col-span-2 group relative bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col md:flex-row border border-surface-container-high">
+<div class="relative w-full md:w-2/5 h-48 md:h-auto overflow-hidden">
+<img alt="Sunday Worship Service" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A large, joyful congregation gathering in a modern, brightly lit church sanctuary with warm lighting. People are smiling and interacting, conveying a strong sense of community and spiritual connection. The scene is vibrant, welcoming, and high-quality." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAikNaHS2Y7h3mUpOTp5g9W3MrN0c7zi636T1bel8e5uW90AZAFDLWRIt3yPCCzDa6iHLUpS9VdMbHPOXeAEWVPxZQp0PmFVtS_a1LCuZb2NKj6eopkNYQQhL6XoFcayj9M6XzAajfI9ptrkMiGrsa-Q5lOUDPaDKg4moKcbfWVjlG0DtU7bPbo6ZG56sYOtjm_Zul4Iau2DkKFb-tZGN0B9KWAc4yCObM7Lee4iEMJCrVpcqib1Dwu3Q"/>
+<div class="absolute top-4 left-4 bg-surface/90 backdrop-blur-sm rounded-lg p-2 text-center shadow-sm border border-white/20">
+<span class="block font-headline-md text-headline-md text-primary leading-none mb-1">15</span>
+<span class="block font-label-md text-label-md text-on-surface uppercase tracking-wider">Oct</span>
+</div>
+</div>
+<div class="p-md flex flex-col justify-between flex-grow">
+<div>
+<div class="flex items-center gap-2 mb-xs">
+<span class="bg-primary-container text-on-primary-container font-label-md text-label-md px-2 py-1 rounded-full text-xs">Featured</span>
+<span class="text-tertiary font-label-md text-label-md flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">schedule</span> 9:00 AM &amp; 11:30 AM</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-xs group-hover:text-primary transition-colors">Sunday Celebration Service</h4>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2 mb-md">Join us for a powerful time of worship, community fellowship, and an inspiring message as we gather together this Sunday.</p>
+<div class="flex items-start gap-2 text-on-surface-variant font-body-md text-body-md mb-md">
+<span class="material-symbols-outlined mt-0.5">location_on</span>
+<span>Main Sanctuary, 123 Faith Avenue</span>
+</div>
+</div>
+<div class="flex justify-end mt-auto">
+<button class="flex items-center gap-2 text-primary font-label-md text-label-md group-hover:bg-primary/5 px-4 py-2 rounded-full transition-colors">
+                                View Details
+                                <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Event Card 2 -->
+<article class="col-span-1 group relative bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col border border-surface-container-high">
+<div class="relative w-full h-48 overflow-hidden">
+<img alt="Midweek Bible Study" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A close-up of an open Bible resting on a wooden table, illuminated by soft, warm reading light. In the blurred background, silhouettes of people sitting in a circle suggest a small group study. The mood is peaceful, reflective, and focused." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgtemO60uid_LdE2WIlCCbEUysw6tDQ3eZtJIz8U1AnMrJaVqtgJFSi8wvnUWaFw6sBTS3lW45pCgCNQCJlD3kliIgQ1CLPSGsruwf2VCT5E0p9wX3i5njNgtt2oQu6dnm_ZRKshyAuaW1qsVSWERL4Y1LQw-yVeqSg14UU-kRWPzQFLn7k8OEfMMiMHa1CmaMiUR5cQx8dGz9F9_voEdOYgToNBGquoS6gU1lyPO7TAXH607v2Z5SIA"/>
+<div class="absolute top-4 left-4 bg-surface/90 backdrop-blur-sm rounded-lg p-2 text-center shadow-sm border border-white/20">
+<span class="block font-headline-md text-headline-md text-primary leading-none mb-1">18</span>
+<span class="block font-label-md text-label-md text-on-surface uppercase tracking-wider">Oct</span>
+</div>
+</div>
+<div class="p-md flex flex-col justify-between flex-grow">
+<div>
+<div class="flex items-center gap-2 mb-xs text-tertiary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 7:00 PM - 8:30 PM
+                            </div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-xs group-hover:text-primary transition-colors">Midweek Bible Study</h4>
+<div class="flex items-start gap-2 text-on-surface-variant font-body-md text-body-md mb-md">
+<span class="material-symbols-outlined mt-0.5 text-[18px]">location_on</span>
+<span class="text-sm">Fellowship Hall</span>
+</div>
+</div>
+<div class="flex justify-end mt-4 pt-4 border-t border-surface-variant">
+<button class="flex items-center gap-2 text-primary font-label-md text-label-md hover:bg-primary/5 px-3 py-2 rounded-full transition-colors w-full justify-center border border-primary/20">
+                                View Details
+                            </button>
+</div>
+</div>
+</article>
+<!-- Event Card 3 -->
+<article class="col-span-1 group relative bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col border border-surface-container-high">
+<div class="p-md flex flex-col justify-between flex-grow relative overflow-hidden">
+<!-- Abstract Background Pattern -->
+<div class="absolute top-0 right-0 w-32 h-32 bg-secondary-fixed rounded-bl-full opacity-50 -mr-10 -mt-10"></div>
+<div class="relative z-10 flex gap-md mb-sm">
+<div class="bg-surface-container-highest rounded-lg p-3 text-center min-w-[70px] flex flex-col justify-center items-center h-min shadow-sm">
+<span class="block font-headline-md text-headline-md text-secondary leading-none mb-1">21</span>
+<span class="block font-label-md text-label-md text-on-surface uppercase tracking-wider">Oct</span>
+</div>
+<div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-xs group-hover:text-secondary transition-colors leading-tight">Youth Night: Unplugged</h4>
+<div class="flex items-center gap-2 mb-xs text-tertiary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 6:30 PM
+                                </div>
+</div>
+</div>
+<div class="relative z-10">
+<div class="flex items-start gap-2 text-on-surface-variant font-body-md text-body-md mb-md">
+<span class="material-symbols-outlined mt-0.5 text-[18px]">location_on</span>
+<span class="text-sm">Youth Center, East Wing</span>
+</div>
+</div>
+<div class="flex justify-end mt-auto pt-4 border-t border-surface-variant relative z-10">
+<button class="flex items-center gap-2 text-secondary font-label-md text-label-md hover:bg-secondary/5 px-3 py-2 rounded-full transition-colors w-full justify-center border border-secondary/20">
+                                View Details
+                            </button>
+</div>
+</div>
+</article>
+<!-- Event Card 4 -->
+<article class="col-span-1 group relative bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col border border-surface-container-high">
+<div class="relative w-full h-40 overflow-hidden">
+<img alt="Community Outreach" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A group of diverse volunteers in matching t-shirts working together outdoors at a community food drive. They are smiling, handing out boxes, and engaging with locals. The scene is bright, sunny, and heartwarming, capturing the spirit of service." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAX7VhKkfdY9vMFt_v3lWTmR7Qxdgh_4q3ZZAi-Vu6_RwBB1iKcsYEK-lqOtkgdTsbB5HiK8vX_OYHaHx5umzz5mdkL5-F6alI-BYQz129zfsEZn7NkX2IWEsbh5p0YNWfzZ063pyeHbV-hmJF3kh77PjKbzEVXUPyAjpv7fVRpJbX7Q4ECauopQd2c6FNZBSMbbtJCdFGP7RH5MXumnHaB3_gUu6kSmqexaJn-HT04z5i6V348c-l7qA"/>
+<div class="absolute top-4 left-4 bg-surface/90 backdrop-blur-sm rounded-lg p-2 text-center shadow-sm border border-white/20">
+<span class="block font-headline-md text-headline-md text-primary leading-none mb-1">25</span>
+<span class="block font-label-md text-label-md text-on-surface uppercase tracking-wider">Oct</span>
+</div>
+</div>
+<div class="p-md flex flex-col justify-between flex-grow">
+<div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-xs group-hover:text-primary transition-colors leading-tight mt-2">Community Outreach Drive</h4>
+<div class="flex items-center gap-2 mb-sm text-tertiary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 10:00 AM - 2:00 PM
+                            </div>
+<div class="flex items-start gap-2 text-on-surface-variant font-body-md text-body-md mb-md">
+<span class="material-symbols-outlined mt-0.5 text-[18px]">location_on</span>
+<span class="text-sm">Downtown City Park Plaza</span>
+</div>
+</div>
+<div class="flex justify-end mt-auto pt-4 border-t border-surface-variant">
+<button class="flex items-center gap-2 text-primary font-label-md text-label-md hover:bg-primary/5 px-3 py-2 rounded-full transition-colors w-full justify-center border border-primary/20">
+                                View Details
+                            </button>
+</div>
+</div>
+</article>
+<!-- Event Card 5 -->
+<article class="col-span-1 group relative bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col border border-surface-container-high">
+<div class="p-md flex flex-col justify-between flex-grow relative overflow-hidden">
+<!-- Abstract Background Pattern -->
+<div class="absolute bottom-0 right-0 w-40 h-40 bg-primary-fixed-dim rounded-tl-full opacity-20 -mr-10 -mb-10"></div>
+<div class="relative z-10 flex gap-md mb-sm">
+<div class="bg-surface-container-highest rounded-lg p-3 text-center min-w-[70px] flex flex-col justify-center items-center h-min shadow-sm border border-outline-variant">
+<span class="block font-headline-md text-headline-md text-on-surface leading-none mb-1">02</span>
+<span class="block font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Nov</span>
+</div>
+<div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-xs group-hover:text-primary transition-colors leading-tight">Women's Prayer Breakfast</h4>
+<div class="flex items-center gap-2 mb-xs text-tertiary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 8:30 AM
+                                </div>
+</div>
+</div>
+<div class="relative z-10">
+<div class="flex items-start gap-2 text-on-surface-variant font-body-md text-body-md mb-md">
+<span class="material-symbols-outlined mt-0.5 text-[18px]">location_on</span>
+<span class="text-sm">Cafeteria / Banquet Hall</span>
+</div>
+</div>
+<div class="flex justify-end mt-auto pt-4 border-t border-surface-variant relative z-10">
+<button class="flex items-center gap-2 text-on-surface font-label-md text-label-md hover:bg-surface-container-high px-3 py-2 rounded-full transition-colors w-full justify-center border border-outline">
+                                View Details
+                            </button>
+</div>
+</div>
+</article>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 md:hidden bg-surface-container-lowest dark:bg-inverse-surface shadow-[0px_-4px_20px_rgba(0,0,0,0.05)] rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high active:scale-95 transition-transform duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="home">home</span>
+<span class="font-nav-item text-nav-item">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high active:scale-95 transition-transform duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="menu_book">menu_book</span>
+<span class="font-nav-item text-nav-item">Sermons</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 hover:bg-surface-container-high active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined icon-filled mb-1" data-icon="calendar_today">calendar_today</span>
+<span class="font-nav-item text-nav-item">Events</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high active:scale-95 transition-transform duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined text-primary mb-1" data-icon="volunteer_activism">volunteer_activism</span>
+<span class="font-nav-item text-nav-item font-bold text-primary">Give</span>
+</a>
+</nav>
+</body></html>

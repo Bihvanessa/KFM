@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="en" class="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">try{
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary-fixed": "#191c1d",
+                      "tertiary-container": "#727475",
+                      "secondary": "#1f5eab",
+                      "on-primary-container": "#fffafa",
+                      "surface": "#f7f9ff",
+                      "on-primary-fixed-variant": "#93000d",
+                      "inverse-primary": "#ffb4ab",
+                      "on-surface-variant": "#5d3f3c",
+                      "primary-container": "#e31e24",
+                      "inverse-on-surface": "#eef1f6",
+                      "surface-container-high": "#e5e8ee",
+                      "on-primary-fixed": "#410002",
+                      "tertiary": "#595c5d",
+                      "surface-container": "#ebeef3",
+                      "surface-tint": "#c00014",
+                      "inverse-surface": "#2d3135",
+                      "on-secondary-container": "#003f7d",
+                      "on-secondary-fixed": "#001b3d",
+                      "tertiary-fixed": "#e1e3e4",
+                      "outline-variant": "#e7bdb8",
+                      "secondary-fixed": "#d6e3ff",
+                      "background": "#f7f9ff",
+                      "primary": "#ba0013",
+                      "on-tertiary-container": "#fafbfc",
+                      "outline": "#926f6b",
+                      "on-secondary": "#ffffff",
+                      "surface-container-highest": "#e0e3e8",
+                      "on-primary": "#ffffff",
+                      "secondary-container": "#78acff",
+                      "on-tertiary": "#ffffff",
+                      "error-container": "#ffdad6",
+                      "error": "#ba1a1a",
+                      "on-tertiary-fixed-variant": "#454748",
+                      "on-secondary-fixed-variant": "#00468b",
+                      "on-error-container": "#93000a",
+                      "on-surface": "#181c20",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-bright": "#f7f9ff",
+                      "primary-fixed": "#ffdad6",
+                      "on-error": "#ffffff",
+                      "on-background": "#181c20",
+                      "surface-variant": "#e0e3e8",
+                      "tertiary-fixed-dim": "#c5c7c8",
+                      "surface-dim": "#d7dadf",
+                      "secondary-fixed-dim": "#a8c8ff",
+                      "surface-container-low": "#f1f4f9",
+                      "primary-fixed-dim": "#ffb4ab"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "xs": "8px",
+                      "margin-desktop": "auto",
+                      "gutter": "16px",
+                      "lg": "48px",
+                      "max-width": "1200px",
+                      "md": "24px",
+                      "xl": "80px",
+                      "sm": "16px",
+                      "base": "4px",
+                      "margin-mobile": "20px"
+              },
+              "fontFamily": {
+                      "display-lg": [
+                              "Manrope"
+                      ],
+                      "nav-item": [
+                              "Manrope"
+                      ],
+                      "body-md": [
+                              "Manrope"
+                      ],
+                      "headline-md": [
+                              "Manrope"
+                      ],
+                      "headline-lg-mobile": [
+                              "Manrope"
+                      ],
+                      "headline-lg": [
+                              "Manrope"
+                      ],
+                      "label-md": [
+                              "Manrope"
+                      ],
+                      "body-lg": [
+                              "Manrope"
+                      ]
+              },
+              "fontSize": {
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "56px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "800"
+                              }
+                      ],
+                      "nav-item": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "28px",
+                              {
+                                      "lineHeight": "36px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    }catch(_e){}</script><meta charset="utf-8"></head><body class="bg-background text-on-background antialiased font-body-md pb-20 md:pb-0">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface-dim shadow-sm sticky top-0 z-50 flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop max-w-max-width mx-auto h-16">
+<div class="flex items-center gap-xs">
+<img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCiFNA1_QKkWhCbRZMykp6TbSnNCOXYO9slZo4SfLhlBh2nncAzObHq-7hDg3OeEST_ervQUkDSmuol3WDXROtpZM6bnhxGtIgFTPmBbWNaqezS1zRxisNwwnLaoDeUnITwzIF8gQXwDPfnIajo_fjS2s_5G2CMutZgXq4WmlhMe6P0_ERYRM1baURjU_l9InKlj9-rpL2BVCCo5qj1qTrG5ppLnP-LQvXn8OYLmfPu58CU9i9nYyW8Hup_aHhUAcW9Crk" alt="Church Logo" class="w-10 h-10 rounded-full object-cover">
+<h1 class="font-headline-md text-headline-md-mobile md:text-headline-md text-primary dark:text-primary-fixed truncate hidden md:block">Kingdom Fellowship Ministry Global</h1>
+</div>
+<nav class="hidden md:flex gap-sm items-center h-full">
+<a href="#" class="h-full flex items-center px-4 text-primary font-bold border-b-2 border-primary hover:bg-surface-container-high transition-colors cursor-pointer active:opacity-80">Home</a>
+<a href="#" class="h-full flex items-center px-4 text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors cursor-pointer active:opacity-80">Sermons</a>
+<a href="#" class="h-full flex items-center px-4 text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors cursor-pointer active:opacity-80">Events</a>
+<a href="#" class="h-full flex items-center px-4 text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors cursor-pointer active:opacity-80">Give</a>
+</nav>
+<button class="md:hidden text-primary dark:text-primary-fixed p-2 hover:bg-surface-container-high rounded-full transition-colors active:opacity-80">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+</header>
+<main class="">
+<!-- Hero Section -->
+<section class="relative w-full h-[80vh] min-h-[600px] flex items-center justify-center h-full">
+<div class="absolute inset-0 z-0 bg-cover bg-center" data-alt="A sweeping, majestic view of a serene modern church sanctuary interior illuminated by soft, natural sunlight streaming through large geometric windows. The light creates a peaceful, heavenly atmosphere in the contemporary worship space. The color palette emphasizes warm whites, soft woods, and subtle gold accents, fitting a welcoming and spiritual corporate aesthetic. The mood is calm, uplifting, and inviting." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAPM-L1IFViHQqy-us_iratGUakhW2Em3JHyYRvQ8POF5DFOB_jaIWDILUaFkkYo0NYaLNCE3AFCZnFAz6lmpEr074df38tgh0RUOkTPqBZNz0KRuqW651ORkiHVGR9jHM0gaB1fImNqq2ftEeVscL_8_o1vJEYNsDvjf7_mXIHdyH6vtWotb3Hr4ifmAalHwcpHohmfXksldwQv6kD_IwQzrAP1b90oWgX44DFa-gpS_bJF0dE7qZYuw')">
+<div class="absolute inset-0 bg-black/40"></div>
+</div>
+<div class="relative z-10 text-center text-white px-margin-mobile md:px-margin-desktop max-w-3xl mx-auto flex flex-col items-center gap-md">
+<h2 class="font-display-lg text-display-lg text-white">Welcome Home</h2>
+<p class="font-body-lg text-body-lg text-white/90 max-w-xl">Experience the presence of God and become part of a loving, global community dedicated to fellowship and spiritual growth.</p>
+<div class="flex flex-col sm:flex-row gap-sm w-full sm:w-auto mt-sm">
+<button class="bg-primary text-white font-label-md text-label-md px-lg py-3 rounded-full hover:bg-primary/90 transition-colors shadow-lg active:scale-95 flex items-center justify-center gap-xs h-[44px]">
+<span class="material-symbols-outlined" data-weight="fill">play_circle</span>
+                        Watch Live
+                    </button>
+<button class="bg-transparent border-2 border-white text-white font-label-md text-label-md px-lg py-3 rounded-full hover:bg-white/10 transition-colors active:scale-95 flex items-center justify-center h-[44px]">
+                        Give
+                    </button>
+</div>
+</div>
+</section>
+<div class="max-w-max-width mx-auto px-margin-mobile md:px-margin-desktop py-lg space-y-xl bg-gradient-to-b from-surface to-surface-container-low">
+<!-- Next Service Card (Bento Style) -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-sm">
+<div class="md:col-span-2 bg-surface-container-lowest rounded-xl shadow-lg p-md flex flex-col md:flex-row items-center gap-md relative overflow-hidden group border-primary border">
+<div class="absolute -right-10 -bottom-10 opacity-5 group-hover:scale-110 transition-transform duration-700">
+<span class="material-symbols-outlined text-[200px]" data-weight="fill">church</span>
+</div>
+<div class="flex-1 relative z-10 space-y-xs w-full text-center md:text-left">
+<div class="inline-block bg-primary-container text-on-primary-container font-label-md text-label-md px-3 py-1 rounded-full mb-2">Next Service</div>
+<h3 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Sunday Worship Encounter</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center justify-center md:justify-start gap-xs">
+<span class="material-symbols-outlined text-primary">schedule</span>
+                            Sunday, 10:00 AM EST
+                        </p>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center justify-center md:justify-start gap-xs">
+<span class="material-symbols-outlined text-primary">location_on</span>
+                            Main Sanctuary &amp; Online
+                        </p>
+</div>
+<div class="relative z-10 w-full md:w-auto">
+<button class="w-full md:w-auto bg-surface-variant text-on-surface font-label-md text-label-md px-md py-3 rounded-full hover:bg-surface-container-highest transition-colors active:scale-95 h-[44px]">Plan a Visit</button>
+</div>
+</div>
+<div class="bg-primary text-white rounded-xl shadow-lg p-md flex flex-col justify-center items-center text-center space-y-xs cursor-pointer hover:bg-primary/90 transition-colors">
+<span class="material-symbols-outlined text-4xl" data-weight="fill">volunteer_activism</span>
+<h4 class="font-headline-md text-headline-md">Partner With Us</h4>
+<p class="font-nav-item text-nav-item opacity-90">Support the global vision</p>
+</div>
+</section>
+<!-- Latest Sermons -->
+<section class="">
+<div class="flex justify-between items-end mb-md">
+<div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Latest Sermons</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Catch up on recent messages.</p>
+</div>
+<a class="hidden md:flex items-center text-primary font-label-md text-label-md hover:underline" href="#">View All <span class="material-symbols-outlined text-sm ml-1">arrow_forward</span></a>
+</div>
+<div class="flex overflow-x-auto hide-scrollbar gap-sm pb-sm snap-x snap-mandatory -mx-margin-mobile px-margin-mobile md:mx-0 md:px-0">
+<!-- Sermon 1 -->
+<div class="min-w-[280px] md:min-w-0 md:w-1/3 flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg shadow-[0px_4px_20px_rgba(0,0,0,0.05)] overflow-hidden group cursor-pointer border border-surface-container">
+<div class="relative h-40 w-full bg-cover bg-center" data-alt="A dynamic, wide-angle shot of a passionate speaker on a modern, well-lit stage, delivering a sermon. The lighting is focused, with cool blue and warm amber stage lights creating a dramatic yet welcoming atmosphere. The setting is a contemporary church environment, reflecting an engaging and uplifting mood." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCEAsebluIPfPkvq1q6xOsYgBDeJI6JhdEZLAHEh5MDaW-0xDpqPM-nJRqBY8BiQByvC6e6pGOLrxAfJdBQnzQxVKY_dSsBEnacpjTmuLmxArm0uKPI6XS_eJ1j99X8cwhEIdul74j0onlS_FRhL5bk5u5KUAjarKpO98_maIEN3ITPZoNLx6K1cFF2akdregPWMZ-KXfwCjP0l_nVQXQ_VTvIcPeNI-jbrViX172KThNRE_ypAV_mjNA')">
+<div class="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-5xl opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all" data-weight="fill">play_circle</span>
+</div>
+<div class="absolute top-2 left-2 flex gap-1">
+<span class="bg-surface/90 text-on-surface text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider">Faith</span>
+</div>
+</div>
+<div class="p-sm space-y-1">
+<h4 class="font-label-md text-label-md text-on-surface line-clamp-2">Walking in Divine Purpose</h4>
+<p class="font-nav-item text-nav-item text-on-surface-variant">Pastor John Doe • Oct 15</p>
+</div>
+</div>
+<!-- Sermon 2 -->
+<div class="min-w-[280px] md:min-w-0 md:w-1/3 flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg shadow-[0px_4px_20px_rgba(0,0,0,0.05)] overflow-hidden group cursor-pointer border border-surface-container">
+<div class="relative h-40 w-full bg-cover bg-center" data-alt="A close-up shot of a modern, open Bible resting on a wooden pulpit under warm, focused spotlighting. The background is a soft, out-of-focus bokeh of church seating, emphasizing reverence, study, and traditional wisdom in a contemporary setting." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCvkdfyqKFsC31_QUZDv8lVE3YBVAoMGVxYhrdirs359pPtcJA7HGTp9BQ9CITlKvIKspBDDfpZ8WjNFIVi4gsXtAQrcC5wFAV3z0I99dVlSEyI5ZXeIPh3aMDJfoykzk5_oHgS0Erv4ugztQg_gGPJ2ZIisismtja3MU-L428iatjG8a8LSJWuYbW2SK91XTPmndisj-uvLjTuXeA01NiylbZ-t8GS5qpBDLw_94uXimf4YYCtHkIa4A')">
+<div class="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-5xl opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all" data-weight="fill">play_circle</span>
+</div>
+<div class="absolute top-2 left-2 flex gap-1">
+<span class="bg-surface/90 text-on-surface text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider">Grace</span>
+</div>
+</div>
+<div class="p-sm space-y-1">
+<h4 class="font-label-md text-label-md text-on-surface line-clamp-2">The Unmerited Favor</h4>
+<p class="font-nav-item text-nav-item text-on-surface-variant">Guest Speaker • Oct 8</p>
+</div>
+</div>
+<!-- Sermon 3 -->
+<div class="min-w-[280px] md:min-w-0 md:w-1/3 flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg shadow-[0px_4px_20px_rgba(0,0,0,0.05)] overflow-hidden group cursor-pointer border border-surface-container">
+<div class="relative h-40 w-full bg-cover bg-center" data-alt="A vibrant congregation during a worship service, arms raised in modern praise. The shot is taken from behind the congregation looking towards a softly lit stage. The lighting is ethereal and uplifting, using soft whites and blues, conveying a sense of unity, community, and spiritual connection." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC9QRyh6kMVjvtkm0q1_Sd_dpLYPQ1DA3ADVNc0kDX6FqzinWdXzYU1-QgN907dTtABRmBQV9bjGq1hmg1IjWx3JO9vvPxlSCnKzCziTt7plw-wl31xPLPFeTqAWt96qRVPIW8PptRwqsxknZm4YgEPuPU3aYLpHhmJTlTPrO5Plg3HN_in1JRS90-lFa0jQgry3jQ4fJpRggJ6_KZIknHHCAkzXVkGu6eoOrkJCQ2FSGbXzoA1_PSpmQ')">
+<div class="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-5xl opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all" data-weight="fill">play_circle</span>
+</div>
+<div class="absolute top-2 left-2 flex gap-1">
+<span class="bg-surface/90 text-on-surface text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider">Community</span>
+</div>
+</div>
+<div class="p-sm space-y-1">
+<h4 class="font-label-md text-label-md text-on-surface line-clamp-2">Building Together</h4>
+<p class="font-nav-item text-nav-item text-on-surface-variant">Pastor Jane Smith • Oct 1</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 md:hidden bg-surface-container-lowest dark:bg-inverse-surface shadow-[0px_-4px_20px_rgba(0,0,0,0.05)] rounded-t-xl pb-6 pt-3 border-t border-surface-container-low">
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="home" data-weight="fill">home</span>
+<span class="font-nav-item text-nav-item mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high rounded-lg px-2 py-1 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-nav-item text-nav-item mt-1">Sermons</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high rounded-lg px-2 py-1 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+<span class="font-nav-item text-nav-item mt-1">Events</span>
+</a>
+<a class="flex flex-col items-center justify-center hover:bg-surface-container-high rounded-lg px-2 py-1 active:scale-95 transition-transform duration-200 bg-primary text-white" href="#">
+<span class="material-symbols-outlined text-white" data-icon="volunteer_activism">volunteer_activism</span>
+<span class="font-nav-item text-nav-item mt-1 text-white">Give</span>
+</a>
+</nav>
+
+</body></html>

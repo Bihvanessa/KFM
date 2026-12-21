@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Upload Sermon - Admin Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#d7dadf",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed": "#e1e3e4",
+                        "surface-tint": "#c00014",
+                        "on-tertiary-fixed-variant": "#454748",
+                        "on-secondary-container": "#003f7d",
+                        "secondary-fixed": "#d6e3ff",
+                        "on-tertiary-fixed": "#191c1d",
+                        "secondary": "#1f5eab",
+                        "secondary-container": "#78acff",
+                        "error-container": "#ffdad6",
+                        "surface-container": "#ebeef3",
+                        "inverse-on-surface": "#eef1f6",
+                        "surface-bright": "#f7f9ff",
+                        "on-error": "#ffffff",
+                        "surface-container-low": "#f1f4f9",
+                        "on-primary-container": "#fffafa",
+                        "inverse-primary": "#ffb4ab",
+                        "tertiary-fixed-dim": "#c5c7c8",
+                        "on-tertiary-container": "#fafbfc",
+                        "on-surface-variant": "#5d3f3c",
+                        "surface-container-lowest": "#ffffff",
+                        "background": "#f7f9ff",
+                        "primary-container": "#e31e24",
+                        "secondary-fixed-dim": "#a8c8ff",
+                        "surface-container-high": "#e5e8ee",
+                        "on-secondary-fixed": "#001b3d",
+                        "on-tertiary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed-dim": "#ffb4ab",
+                        "outline": "#926f6b",
+                        "primary-fixed": "#ffdad6",
+                        "outline-variant": "#e7bdb8",
+                        "surface-container-highest": "#e0e3e8",
+                        "primary": "#ba0013",
+                        "on-secondary-fixed-variant": "#00468b",
+                        "on-primary-fixed-variant": "#93000d",
+                        "error": "#ba1a1a",
+                        "inverse-surface": "#2d3135",
+                        "on-surface": "#181c20",
+                        "tertiary-container": "#727475",
+                        "on-primary-fixed": "#410002",
+                        "tertiary": "#595c5d",
+                        "surface-variant": "#e0e3e8",
+                        "surface": "#f7f9ff",
+                        "on-background": "#181c20"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sm": "16px",
+                        "gutter": "16px",
+                        "margin-mobile": "20px",
+                        "max-width": "1200px",
+                        "xs": "8px",
+                        "xl": "80px",
+                        "base": "4px",
+                        "md": "24px",
+                        "margin-desktop": "auto",
+                        "lg": "48px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Manrope"],
+                        "nav-item": ["Manrope"],
+                        "headline-lg": ["Manrope"],
+                        "body-lg": ["Manrope"],
+                        "body-md": ["Manrope"],
+                        "headline-lg-mobile": ["Manrope"],
+                        "label-md": ["Manrope"],
+                        "headline-md": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "nav-item": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex flex-col md:flex-row">
+<!-- Navigation Drawer (SideNav) - Hidden on Mobile, Visible on Desktop -->
+<aside class="hidden md:flex flex-col gap-1 py-4 bg-surface-bright dark:bg-surface-container shadow-xl h-full w-80 fixed left-0 top-0 z-[60]">
+<div class="px-4 py-6 mb-4">
+<h1 class="font-headline-md text-headline-md text-primary dark:text-primary-fixed">Kingdom Fellowship</h1>
+<p class="font-label-md text-label-md text-on-surface-variant mt-1">Ministry Portal</p>
+</div>
+<nav class="flex flex-col gap-2">
+<a class="flex items-center gap-4 text-on-surface-variant dark:text-on-surface-variant px-4 py-3 mx-2 hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="home" data-weight="fill">home</span>
+<span class="font-label-md text-label-md">Home</span>
+</a>
+<a class="flex items-center gap-4 bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-lg px-4 py-3 mx-2 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="video_library" data-weight="fill">video_library</span>
+<span class="font-label-md text-label-md">Sermons</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant dark:text-on-surface-variant px-4 py-3 mx-2 hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="event" data-weight="fill">event</span>
+<span class="font-label-md text-label-md">Events</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant dark:text-on-surface-variant px-4 py-3 mx-2 hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="payments" data-weight="fill">payments</span>
+<span class="font-label-md text-label-md">Giving</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant dark:text-on-surface-variant px-4 py-3 mx-2 hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="admin_panel_settings" data-weight="fill">admin_panel_settings</span>
+<span class="font-label-md text-label-md">Workers Zone</span>
+</a>
+</nav>
+<div class="mt-auto px-6 py-4">
+<p class="font-nav-item text-nav-item text-on-surface-variant opacity-70">V1.0.2</p>
+</div>
+</aside>
+<!-- Top App Bar - Mobile Only -->
+<header class="md:hidden w-full sticky top-0 z-50 bg-surface dark:bg-surface-container-highest shadow-sm flex items-center justify-between px-margin-mobile h-16">
+<button class="text-primary dark:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors active:scale-95 duration-150 p-2 rounded-full">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md-mobile text-primary dark:text-primary-fixed tracking-tight font-bold">Kingdom Fellowship</h1>
+<div class="w-8 h-8 rounded-full bg-surface-container-high overflow-hidden">
+<img alt="Church Ministry Logo" class="w-full h-full object-cover" data-alt="A small, circular profile picture placeholder for a church ministry admin. The placeholder should depict a generic, professional silhouette avatar in light grey and white tones, suitable for a light mode admin dashboard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAM8h-vb3-UVlRDj1oOj4wJymGYVdYljQd0PQAU-CFAGk4s0GCR2w5I7jdSBboN5hIzCL1qmidMPXvXYv_queJN5GVc88lrZNl-FKW_JojDmUVqWJGc8H2miitLh97oObxhLzr9aQLmVLjm6KlVkeznw2F0KsogfguEaVlRHbjIzt3kq_ESuR6xvq9rCaeiDwEXsnqr-izoisw__Zr2RMh1XIXWpGeYc2jKfmhZsInnj-z8SUyP4VXpTA"/>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-80 pb-24 md:pb-8">
+<div class="max-w-4xl mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12">
+<div class="mb-8">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">Upload Sermon</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">Add a new sermon to the digital library. Fill in the details below to publish.</p>
+</div>
+<form class="bg-surface-container-lowest shadow-[0px_4px_20px_rgba(0,0,0,0.05)] rounded-xl p-6 md:p-8 space-y-6">
+<!-- Sermon Details Section -->
+<div class="space-y-4">
+<h3 class="font-headline-md text-headline-md text-on-surface border-b border-surface-container-highest pb-2">Sermon Details</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface" for="sermon-title">Sermon Title <span class="text-error">*</span></label>
+<input class="px-4 py-3 bg-surface-bright border border-surface-container-highest rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors font-body-md text-body-md text-on-surface placeholder-on-surface-variant/50" id="sermon-title" placeholder="e.g., The Power of Grace" type="text"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface" for="speaker-name">Speaker Name <span class="text-error">*</span></label>
+<input class="px-4 py-3 bg-surface-bright border border-surface-container-highest rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors font-body-md text-body-md text-on-surface placeholder-on-surface-variant/50" id="speaker-name" placeholder="e.g., Pastor John Doe" type="text"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface" for="service-date">Date of Service <span class="text-error">*</span></label>
+<div class="relative">
+<input class="w-full px-4 py-3 bg-surface-bright border border-surface-container-highest rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors font-body-md text-body-md text-on-surface appearance-none" id="service-date" type="date"/>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface" for="scripture-reference">Scripture Reference</label>
+<input class="px-4 py-3 bg-surface-bright border border-surface-container-highest rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors font-body-md text-body-md text-on-surface placeholder-on-surface-variant/50" id="scripture-reference" placeholder="e.g., Ephesians 2:8-9" type="text"/>
+</div>
+</div>
+<div class="flex flex-col gap-2 mt-4">
+<label class="font-label-md text-label-md text-on-surface" for="description">Description</label>
+<textarea class="px-4 py-3 bg-surface-bright border border-surface-container-highest rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors font-body-md text-body-md text-on-surface placeholder-on-surface-variant/50 resize-y" id="description" placeholder="Enter a brief summary or key points of the sermon..." rows="4"></textarea>
+</div>
+</div>
+<!-- Media Uploads Section -->
+<div class="space-y-4 pt-4 border-t border-surface-container-highest">
+<h3 class="font-headline-md text-headline-md text-on-surface pb-2">Media Uploads</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Audio Upload -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface">Audio File (MP3) <span class="text-error">*</span></label>
+<div class="border-2 border-dashed border-surface-container-highest rounded-xl p-8 flex flex-col items-center justify-center bg-surface-bright hover:bg-surface-container-low transition-colors cursor-pointer group">
+<div class="w-12 h-12 bg-secondary-container/20 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-secondary text-2xl" data-icon="audio_file">audio_file</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface text-center">Click to upload or drag and drop</p>
+<p class="font-nav-item text-nav-item text-on-surface-variant mt-1 text-center">MP3 up to 50MB</p>
+<input accept=".mp3" class="hidden" type="file"/>
+</div>
+</div>
+<!-- Thumbnail Upload -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface">Video Thumbnail (JPG/PNG)</label>
+<div class="border-2 border-dashed border-surface-container-highest rounded-xl p-8 flex flex-col items-center justify-center bg-surface-bright hover:bg-surface-container-low transition-colors cursor-pointer group">
+<div class="w-12 h-12 bg-primary-container/10 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary text-2xl" data-icon="image">image</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface text-center">Click to upload or drag and drop</p>
+<p class="font-nav-item text-nav-item text-on-surface-variant mt-1 text-center">16:9 ratio recommended</p>
+<input accept="image/jpeg, image/png" class="hidden" type="file"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Submit Area -->
+<div class="pt-6 flex justify-end">
+<button class="bg-primary hover:bg-primary/90 text-on-primary font-label-md text-label-md px-8 py-3 rounded-lg shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2" type="submit">
+<span class="material-symbols-outlined text-[20px]" data-icon="publish">publish</span>
+                        Publish Sermon
+                    </button>
+</div>
+</form>
+</div>
+</main>
+<!-- Bottom Nav Bar - Mobile Only -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 rounded-t-xl bg-surface-container-lowest dark:bg-surface-container-highest shadow-[0px_-4px_20px_rgba(0,0,0,0.05)] flex justify-around items-center h-16 px-2 pb-safe">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-tertiary-fixed-variant hover:bg-surface-variant dark:hover:bg-surface-container-high active:scale-90 transition-transform duration-200 px-4 py-1 rounded-full" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-nav-item text-nav-item mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary-fixed-dim text-on-primary-container dark:text-on-primary-fixed-variant rounded-full px-4 py-1 active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="auto_stories" data-weight="fill">auto_stories</span>
+<span class="font-nav-item text-nav-item mt-1">Sermons</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-tertiary-fixed-variant hover:bg-surface-variant dark:hover:bg-surface-container-high active:scale-90 transition-transform duration-200 px-4 py-1 rounded-full" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="font-nav-item text-nav-item mt-1">Events</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-tertiary-fixed-variant hover:bg-surface-variant dark:hover:bg-surface-container-high active:scale-90 transition-transform duration-200 px-4 py-1 rounded-full" href="#">
+<span class="material-symbols-outlined text-primary" data-icon="volunteer_activism">volunteer_activism</span>
+<span class="font-nav-item text-nav-item mt-1 text-primary">Give</span>
+</a>
+</nav>
+</body></html>

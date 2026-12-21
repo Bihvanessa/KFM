@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Give - Kingdom Fellowship Ministry Global</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-tertiary-fixed": "#191c1d",
+                        "tertiary-container": "#727475",
+                        "secondary": "#1f5eab",
+                        "on-primary-container": "#fffafa",
+                        "surface": "#f7f9ff",
+                        "on-primary-fixed-variant": "#93000d",
+                        "inverse-primary": "#ffb4ab",
+                        "on-surface-variant": "#5d3f3c",
+                        "primary-container": "#e31e24",
+                        "inverse-on-surface": "#eef1f6",
+                        "surface-container-high": "#e5e8ee",
+                        "on-primary-fixed": "#410002",
+                        "tertiary": "#595c5d",
+                        "surface-container": "#ebeef3",
+                        "surface-tint": "#c00014",
+                        "inverse-surface": "#2d3135",
+                        "on-secondary-container": "#003f7d",
+                        "on-secondary-fixed": "#001b3d",
+                        "tertiary-fixed": "#e1e3e4",
+                        "outline-variant": "#e7bdb8",
+                        "secondary-fixed": "#d6e3ff",
+                        "background": "#f7f9ff",
+                        "primary": "#ba0013",
+                        "on-tertiary-container": "#fafbfc",
+                        "outline": "#926f6b",
+                        "on-secondary": "#ffffff",
+                        "surface-container-highest": "#e0e3e8",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#78acff",
+                        "on-tertiary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed-variant": "#454748",
+                        "on-secondary-fixed-variant": "#00468b",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#181c20",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-bright": "#f7f9ff",
+                        "primary-fixed": "#ffdad6",
+                        "on-error": "#ffffff",
+                        "on-background": "#181c20",
+                        "surface-variant": "#e0e3e8",
+                        "tertiary-fixed-dim": "#c5c7c8",
+                        "surface-dim": "#d7dadf",
+                        "secondary-fixed-dim": "#a8c8ff",
+                        "surface-container-low": "#f1f4f9",
+                        "primary-fixed-dim": "#ffb4ab"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "xs": "8px",
+                        "margin-desktop": "auto",
+                        "gutter": "16px",
+                        "lg": "48px",
+                        "max-width": "1200px",
+                        "md": "24px",
+                        "xl": "80px",
+                        "sm": "16px",
+                        "base": "4px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "display-lg": ["Manrope"],
+                        "nav-item": ["Manrope"],
+                        "body-md": ["Manrope"],
+                        "headline-md": ["Manrope"],
+                        "headline-lg-mobile": ["Manrope"],
+                        "headline-lg": ["Manrope"],
+                        "label-md": ["Manrope"],
+                        "body-lg": ["Manrope"]
+                    },
+                    fontSize: {
+                        "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "800" }],
+                        "nav-item": ["12px", { lineHeight: "16px", fontWeight: "500" }],
+                        "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "headline-md": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+                        "headline-lg-mobile": ["28px", { lineHeight: "36px", fontWeight: "700" }],
+                        "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }],
+                        "label-md": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }],
+                        "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md antialiased">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop max-w-max-width mx-auto h-16 bg-surface dark:bg-surface-dim shadow-sm">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
+<span class="material-symbols-outlined">church</span>
+</div>
+<h1 class="font-headline-md text-headline-md-mobile md:text-headline-md text-primary dark:text-primary-fixed">Kingdom Fellowship Ministry Global</h1>
+</div>
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-full cursor-pointer active:opacity-80 transition-all md:hidden">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<!-- Desktop Nav Items -->
+<nav class="hidden md:flex items-center gap-md">
+<a class="text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors px-3 py-2 rounded-md" href="#">Home</a>
+<a class="text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors px-3 py-2 rounded-md" href="#">Sermons</a>
+<a class="text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors px-3 py-2 rounded-md" href="#">Events</a>
+<a class="text-primary font-bold border-b-2 border-primary px-3 py-2" href="#">Give</a>
+</nav>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow w-full max-w-max-width mx-auto px-margin-mobile md:px-margin-desktop py-lg pb-[100px] md:pb-lg">
+<!-- Hero Header -->
+<div class="w-full rounded-2xl overflow-hidden shadow-lg relative h-[300px] md:h-[400px] mb-lg flex items-center justify-center" data-alt="A serene and highly atmospheric cinematic photograph of a peaceful church altar or welcoming spiritual sanctuary bathed in soft, warm golden hour sunlight streaming through modern stained glass or tall windows. The lighting creates a hopeful, uplifting mood with deep, rich shadows and bright, airy highlights. The visual style is modern, professional, and evocative of faith, community, and generosity. The color palette emphasizes warm golds, soft whites, and deep architectural blues and reds." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCiWvtt8xpcgkuFUq_Kg8fzp8CTj-MAB1b4W57aEbKuwgtX8_paxXcbKEvBEgA-OfJ5k9fjhmcmNIs6MiigjzVrxs5ScHK5WTLaZxBrRKaZfOk2QW6lN8xHdTB0MUQDO2yfzb6KuVCwkag0PGbm3C3vyb5Yti9zuzV31O1JCxD16Rk14nZhfFzfQ3fJqGzCkOl9zp8b1snw5aRfPAZZ6fWKm3Ar-NjaMPWEgQSIeLYcV5Gff_60uapo2w')">
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+<div class="relative z-10 text-center px-sm">
+<h2 class="font-display-lg text-display-lg text-white mb-sm drop-shadow-md">Support Our Ministry</h2>
+<p class="font-body-lg text-body-lg text-white/90 max-w-2xl mx-auto">Your generosity helps us continue our mission of spreading hope, building community, and supporting those in need globally.</p>
+</div>
+</div>
+<!-- Donation Form Container (Bento/Card Layout) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-md md:gap-lg items-start">
+<!-- Left Column: Motivation / Impact -->
+<div class="lg:col-span-5 bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] p-md flex flex-col gap-md">
+<div class="flex items-center gap-sm text-primary mb-2">
+<span class="material-symbols-outlined filled text-[32px]">volunteer_activism</span>
+<h3 class="font-headline-md text-headline-md">Why Give?</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Every contribution directly supports our community outreach programs, international missions, and the maintenance of our spiritual home.</p>
+<div class="mt-sm grid grid-cols-1 gap-sm">
+<div class="flex items-start gap-sm p-sm bg-surface-container-low rounded-lg">
+<span class="material-symbols-outlined text-secondary">public</span>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Global Missions</h4>
+<p class="text-sm text-on-surface-variant mt-1">Supporting vulnerable communities worldwide with resources and faith.</p>
+</div>
+</div>
+<div class="flex items-start gap-sm p-sm bg-surface-container-low rounded-lg">
+<span class="material-symbols-outlined text-secondary">group</span>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Local Community</h4>
+<p class="text-sm text-on-surface-variant mt-1">Providing food, shelter, and guidance to those in our immediate area.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Interactive Donation Form -->
+<div class="lg:col-span-7 bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] p-md md:p-lg border border-surface-variant relative overflow-hidden">
+<form class="flex flex-col gap-lg">
+<!-- Amount Selection -->
+<section class="flex flex-col gap-sm">
+<h3 class="font-label-md text-label-md text-on-surface uppercase tracking-wider">Select Amount</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-sm">
+<button class="h-[60px] rounded-lg border-2 border-outline-variant hover:border-primary hover:bg-primary/5 text-on-surface font-headline-md text-headline-md transition-all flex items-center justify-center" type="button">
+                                5,000 XAF
+                            </button>
+<button class="h-[60px] rounded-lg border-2 border-primary bg-primary/10 text-primary font-headline-md text-headline-md transition-all shadow-sm flex items-center justify-center" type="button">
+                                10,000 XAF
+                            </button>
+<button class="h-[60px] rounded-lg border-2 border-outline-variant hover:border-secondary hover:bg-secondary/5 text-on-surface-variant font-body-lg text-body-lg transition-all flex items-center justify-center" id="customAmountBtn" type="button">
+                                Custom Amount
+                            </button>
+</div>
+</section>
+<!-- Donor Details -->
+<section class="flex flex-col gap-sm">
+<h3 class="font-label-md text-label-md text-on-surface uppercase tracking-wider">Your Details</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant" for="fullName">Full Name</label>
+<input class="h-[48px] px-sm rounded-lg border border-outline focus:border-secondary focus:ring-1 focus:ring-secondary bg-transparent text-on-surface font-body-md transition-all outline-none" id="fullName" placeholder="John Doe" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant" for="email">Email Address</label>
+<input class="h-[48px] px-sm rounded-lg border border-outline focus:border-secondary focus:ring-1 focus:ring-secondary bg-transparent text-on-surface font-body-md transition-all outline-none" id="email" placeholder="john@example.com" type="email"/>
+</div>
+</div>
+</section>
+<!-- Submit CTA -->
+<section class="mt-sm pt-md border-t border-surface-variant">
+<button class="w-full h-[56px] rounded-full bg-primary text-on-primary font-headline-md text-headline-md shadow-md hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined filled">lock</span>
+                            Pay with Fapshi
+                        </button>
+<p class="text-center text-xs text-on-surface-variant mt-sm font-nav-item flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[14px]">shield</span> Secure &amp; Encrypted Transaction
+                        </p>
+</section>
+</form>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 md:hidden bg-surface-container-lowest dark:bg-inverse-surface shadow-[0px_-4px_20px_rgba(0,0,0,0.05)] rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high active:scale-95 transition-transform duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-nav-item text-nav-item mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high active:scale-95 transition-transform duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-nav-item text-nav-item mt-1">Sermons</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high active:scale-95 transition-transform duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-nav-item text-nav-item mt-1">Events</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 hover:bg-surface-container-high active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined filled">volunteer_activism</span>
+<span class="font-nav-item text-nav-item mt-1">Give</span>
+</a>
+</nav>
+<!-- Footer -->
+<footer class="w-full py-xl px-margin-mobile md:px-margin-desktop flex flex-col md:flex-row justify-between items-center gap-md bg-inverse-surface dark:bg-surface-container-lowest mb-[80px] md:mb-0">
+<p class="font-label-md text-label-md text-inverse-on-surface dark:text-on-surface">© 2024 Kingdom Fellowship Ministry Global. All rights reserved.</p>
+<div class="flex gap-md">
+<a class="font-label-md text-label-md text-tertiary-fixed-dim hover:text-white transition-colors cursor-pointer" href="#">Privacy Policy</a>
+<a class="font-label-md text-label-md text-tertiary-fixed-dim hover:text-white transition-colors cursor-pointer" href="#">Terms of Service</a>
+<a class="font-label-md text-label-md text-tertiary-fixed-dim hover:text-white transition-colors cursor-pointer" href="#">Contact Us</a>
+<a class="font-label-md text-label-md text-tertiary-fixed-dim hover:text-white transition-colors cursor-pointer" href="#">Workers Portal</a>
+</div>
+</footer>
+<!-- Custom Amount Mobile Bottom Sheet Overlay (Hidden by default) -->
+<!-- In a real app, this would be toggled via JS -->
+<div class="fixed inset-0 bg-black/50 z-[60] hidden opacity-0 transition-opacity duration-300 flex-col justify-end" id="bottomSheetOverlay">
+<div class="bg-surface rounded-t-2xl w-full p-md pb-lg shadow-[0px_-10px_30px_rgba(0,0,0,0.1)] transform translate-y-full transition-transform duration-300 ease-out" id="bottomSheet">
+<!-- Drag Handle -->
+<div class="w-12 h-1.5 bg-surface-variant rounded-full mx-auto mb-md"></div>
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-headline-md text-headline-md text-on-surface">Enter Custom Amount</h3>
+<button class="text-on-surface-variant p-2 rounded-full hover:bg-surface-container-high transition-colors" id="closeSheetBtn">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="relative mb-lg">
+<span class="absolute left-sm top-1/2 -translate-y-1/2 font-headline-md text-headline-md text-on-surface-variant">XAF</span>
+<input class="w-full h-[64px] pl-[60px] pr-sm text-right rounded-xl border-2 border-outline focus:border-secondary focus:ring-0 bg-transparent text-on-surface font-display-lg text-[32px] outline-none" placeholder="0" type="number"/>
+</div>
+<button class="w-full h-[56px] rounded-full bg-secondary text-on-secondary font-headline-md text-headline-md shadow-md hover:shadow-lg active:scale-[0.98] transition-all">
+                Confirm Amount
+            </button>
+</div>
+</div>
+<!-- Simple Script for interactions -->
+<script>
+        // Form custom amount logic to trigger bottom sheet on mobile, or focus input on desktop
+        const customBtn = document.getElementById('customAmountBtn');
+        const overlay = document.getElementById('bottomSheetOverlay');
+        const sheet = document.getElementById('bottomSheet');
+        const closeBtn = document.getElementById('closeSheetBtn');
+
+        function openSheet() {
+            if(window.innerWidth < 768) {
+                overlay.classList.remove('hidden');
+                // slight delay to allow display block to render before animating opacity/transform
+                requestAnimationFrame(() => {
+                    overlay.classList.remove('opacity-0');
+                    sheet.classList.remove('translate-y-full');
+                });
+            } else {
+                // On desktop, perhaps we change the button to an input or show an inline popover
+                // For this demo, just alert or change styles
+                customBtn.innerHTML = '<input type="number" placeholder="Amount" class="w-full h-full bg-transparent text-center outline-none border-none ring-0 text-on-surface font-headline-md" autoFocus>';
+                customBtn.classList.add('border-secondary', 'bg-surface-container');
+                customBtn.classList.remove('text-on-surface-variant');
+            }
+        }
+
+        function closeSheet() {
+            overlay.classList.add('opacity-0');
+            sheet.classList.add('translate-y-full');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 300);
+        }
+
+        customBtn.addEventListener('click', (e) => {
+            if(e.target.tagName !== 'INPUT') {
+                openSheet();
+            }
+        });
+
+        closeBtn.addEventListener('click', closeSheet);
+        overlay.addEventListener('click', (e) => {
+            if(e.target === overlay) closeSheet();
+        });
+    </script>
+</body></html>

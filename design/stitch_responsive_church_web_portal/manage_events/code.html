@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Manage Events - Admin Dashboard</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Manrope -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config injected by system -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#d7dadf",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed": "#e1e3e4",
+                        "surface-tint": "#c00014",
+                        "on-tertiary-fixed-variant": "#454748",
+                        "on-secondary-container": "#003f7d",
+                        "secondary-fixed": "#d6e3ff",
+                        "on-tertiary-fixed": "#191c1d",
+                        "secondary": "#1f5eab",
+                        "secondary-container": "#78acff",
+                        "error-container": "#ffdad6",
+                        "surface-container": "#ebeef3",
+                        "inverse-on-surface": "#eef1f6",
+                        "surface-bright": "#f7f9ff",
+                        "on-error": "#ffffff",
+                        "surface-container-low": "#f1f4f9",
+                        "on-primary-container": "#fffafa",
+                        "inverse-primary": "#ffb4ab",
+                        "tertiary-fixed-dim": "#c5c7c8",
+                        "on-tertiary-container": "#fafbfc",
+                        "on-surface-variant": "#5d3f3c",
+                        "surface-container-lowest": "#ffffff",
+                        "background": "#f7f9ff",
+                        "primary-container": "#e31e24",
+                        "secondary-fixed-dim": "#a8c8ff",
+                        "surface-container-high": "#e5e8ee",
+                        "on-secondary-fixed": "#001b3d",
+                        "on-tertiary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed-dim": "#ffb4ab",
+                        "outline": "#926f6b",
+                        "primary-fixed": "#ffdad6",
+                        "outline-variant": "#e7bdb8",
+                        "surface-container-highest": "#e0e3e8",
+                        "primary": "#ba0013",
+                        "on-secondary-fixed-variant": "#00468b",
+                        "on-primary-fixed-variant": "#93000d",
+                        "error": "#ba1a1a",
+                        "inverse-surface": "#2d3135",
+                        "on-surface": "#181c20",
+                        "tertiary-container": "#727475",
+                        "on-primary-fixed": "#410002",
+                        "tertiary": "#595c5d",
+                        "surface-variant": "#e0e3e8",
+                        "surface": "#f7f9ff",
+                        "on-background": "#181c20"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sm": "16px",
+                        "gutter": "16px",
+                        "margin-mobile": "20px",
+                        "max-width": "1200px",
+                        "xs": "8px",
+                        "xl": "80px",
+                        "base": "4px",
+                        "md": "24px",
+                        "margin-desktop": "auto",
+                        "lg": "48px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Manrope"],
+                        "nav-item": ["Manrope"],
+                        "headline-lg": ["Manrope"],
+                        "body-lg": ["Manrope"],
+                        "body-md": ["Manrope"],
+                        "headline-lg-mobile": ["Manrope"],
+                        "label-md": ["Manrope"],
+                        "headline-md": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "nav-item": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface-container-highest text-primary dark:text-primary-fixed w-full sticky top-0 z-50 shadow-sm transition-colors duration-200">
+<div class="flex items-center justify-between px-margin-mobile md:px-margin-desktop max-w-max-width mx-auto h-16">
+<div class="flex items-center gap-4">
+<button aria-label="Menu" class="p-2 hover:bg-surface-container-low dark:hover:bg-surface-container-high rounded-full transition-colors active:scale-95 duration-150 md:hidden">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md-mobile md:text-headline-md text-primary dark:text-primary-fixed tracking-tight">Kingdom Fellowship</h1>
+</div>
+<!-- Desktop Nav (Hidden on Mobile) -->
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-on-surface-variant dark:text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low dark:hover:bg-surface-container-high px-3 py-2 rounded-md transition-colors" href="#">Home</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low dark:hover:bg-surface-container-high px-3 py-2 rounded-md transition-colors" href="#">Sermons</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low dark:hover:bg-surface-container-high px-3 py-2 rounded-md transition-colors" href="#">Events</a>
+<a class="text-primary dark:text-primary-fixed font-bold font-label-md text-label-md bg-surface-container-low dark:bg-surface-container-high px-3 py-2 rounded-md transition-colors" href="#">Manage Events</a>
+</nav>
+<div class="flex items-center gap-4">
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container-high border border-outline-variant flex items-center justify-center">
+<img alt="Church Ministry Logo" class="object-cover w-full h-full" data-alt="A small, circular profile picture for a church administrator dashboard. It features a stylized, modern, flat vector illustration of a generic person or a clean church building icon in subtle blue and white tones against a light gray background. The style is clean, corporate, and welcoming, fitting a light-mode admin interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZ6IZ4KrprmTCRzrEbgAJHeLToJ1lCHZwhSnUn-M1XwCUjrxUTikRlBsenbFMuU9vH0z743WwEjyjq-moGw0zkMoH3QUrrsHR3RLJOkwenqXMeCxKOMAxaqydU5vTpMhbubkjphgYU1hRaZVqs1ES_aGtI54-ZAealV0a8qR2QXRPJpOiFz0ajDg9Wlc6t4Vhl7xDXz__WwbAmN7t3FSUM1yozVn1OB6fKht5BnClUfDbca4dipBGQZQ"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow w-full max-w-max-width mx-auto px-margin-mobile md:px-margin-desktop py-md md:py-lg flex flex-col md:flex-row gap-gutter">
+<!-- Navigation Drawer (Desktop only sidebar representation) -->
+<aside class="hidden md:flex flex-col w-64 shrink-0 bg-surface-bright dark:bg-surface-container rounded-xl shadow-sm p-4 sticky top-24 h-fit border border-surface-container-highest">
+<div class="mb-6 px-2">
+<h2 class="font-headline-md text-headline-md text-primary truncate">Kingdom Fellowship</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Ministry Portal</p>
+<p class="text-xs text-tertiary mt-1">V1.0.2</p>
+</div>
+<nav class="flex flex-col gap-1">
+<a class="flex items-center gap-4 text-on-surface-variant dark:text-on-surface-variant px-4 py-3 mx-2 rounded-lg hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-md text-label-md">Home</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant dark:text-on-surface-variant px-4 py-3 mx-2 rounded-lg hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="video_library">video_library</span>
+<span class="font-label-md text-label-md">Sermons</span>
+</a>
+<a class="flex items-center gap-4 bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-lg px-4 py-3 mx-2 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="event">event</span>
+<span class="font-label-md text-label-md">Events</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant dark:text-on-surface-variant px-4 py-3 mx-2 rounded-lg hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="font-label-md text-label-md">Giving</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant dark:text-on-surface-variant px-4 py-3 mx-2 rounded-lg hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="admin_panel_settings">admin_panel_settings</span>
+<span class="font-label-md text-label-md">Workers Zone</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant dark:text-on-surface-variant px-4 py-3 mx-2 rounded-lg hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="mail">mail</span>
+<span class="font-label-md text-label-md">Contact</span>
+</a>
+</nav>
+</aside>
+<!-- Form Area -->
+<section class="flex-grow flex flex-col gap-6">
+<div class="mb-4">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-background">Create New Event</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">Fill in the details below to publish a new activity to the church calendar.</p>
+</div>
+<!-- Bento-style Form Grid -->
+<form class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Main Details Card -->
+<div class="lg:col-span-2 bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] p-6 border border-surface-container-highest flex flex-col gap-6">
+<h3 class="font-headline-md text-headline-md text-primary border-b border-surface-container-highest pb-4">Event Details</h3>
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface" for="event-name">Event Name</label>
+<input class="w-full h-11 px-4 rounded-lg border border-outline bg-surface-bright text-on-background focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors font-body-md text-body-md" id="event-name" name="event-name" placeholder="e.g., Sunday Worship Service" required="" type="text"/>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface" for="event-date">Date</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="calendar_today">calendar_today</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-lg border border-outline bg-surface-bright text-on-background focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors font-body-md text-body-md" id="event-date" name="event-date" required="" type="date"/>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface" for="event-time">Time</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="schedule">schedule</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-lg border border-outline bg-surface-bright text-on-background focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors font-body-md text-body-md" id="event-time" name="event-time" required="" type="time"/>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface" for="event-location">Location</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="location_on">location_on</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-lg border border-outline bg-surface-bright text-on-background focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors font-body-md text-body-md" id="event-location" name="event-location" placeholder="e.g., Main Sanctuary or Online" required="" type="text"/>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface" for="event-description">Description</label>
+<textarea class="w-full p-4 rounded-lg border border-outline bg-surface-bright text-on-background focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors font-body-md text-body-md resize-y" id="event-description" name="event-description" placeholder="Provide details about the event..." required="" rows="4"></textarea>
+</div>
+</div>
+<!-- Media & Actions Card -->
+<div class="lg:col-span-1 flex flex-col gap-6">
+<div class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] p-6 border border-surface-container-highest flex flex-col gap-4 h-full">
+<h3 class="font-headline-md text-headline-md text-primary border-b border-surface-container-highest pb-4">Event Media</h3>
+<div class="flex flex-col gap-2 flex-grow">
+<label class="font-label-md text-label-md text-on-surface">Event Flyer / Image</label>
+<!-- Custom File Upload Area -->
+<div class="border-2 border-dashed border-outline-variant hover:border-secondary rounded-lg flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-colors bg-surface-bright flex-grow group relative overflow-hidden" id="dropzone">
+<input accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" id="event-image" name="event-image" required="" type="file"/>
+<span class="material-symbols-outlined text-4xl text-on-surface-variant mb-2 group-hover:text-secondary transition-colors" data-icon="cloud_upload">cloud_upload</span>
+<p class="font-label-md text-label-md text-on-surface mb-1">Drag and drop image here</p>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm">or click to browse</p>
+<p class="font-body-md text-body-md text-tertiary text-xs mt-4">JPG, PNG up to 5MB</p>
+<!-- Preview Image Overlay (Hidden by default, shown via JS if needed, simulating here) -->
+<div class="absolute inset-0 bg-surface-bright hidden flex-col items-center justify-center z-20" id="image-preview-container">
+<span class="material-symbols-outlined text-secondary" data-icon="image">image</span>
+<p class="font-label-md text-label-md text-on-surface mt-2" id="file-name">filename.jpg</p>
+<button class="mt-2 text-error font-label-md text-label-md underline" type="button">Remove</button>
+</div>
+</div>
+</div>
+<div class="pt-6 border-t border-surface-container-highest mt-auto">
+<button class="w-full h-11 bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md rounded-full shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+                                Create Event
+                            </button>
+<button class="w-full h-11 bg-transparent border border-outline hover:bg-surface-container-low text-on-surface font-label-md text-label-md rounded-full mt-3 transition-all active:scale-95" type="button">
+                                Cancel
+                            </button>
+</div>
+</div>
+</div>
+</form>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="fixed bottom-0 w-full z-50 rounded-t-xl bg-surface-container-lowest dark:bg-surface-container-highest shadow-[0px_-4px_20px_rgba(0,0,0,0.05)] flex justify-around items-center h-16 px-2 pb-safe md:hidden border-t-0">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-tertiary-fixed-variant hover:bg-surface-variant dark:hover:bg-surface-container-high active:scale-90 transition-transform duration-200 rounded-full px-4 py-1" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="home">home</span>
+<span class="font-nav-item text-nav-item">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-tertiary-fixed-variant hover:bg-surface-variant dark:hover:bg-surface-container-high active:scale-90 transition-transform duration-200 rounded-full px-4 py-1" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="auto_stories">auto_stories</span>
+<span class="font-nav-item text-nav-item">Sermons</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary-fixed-dim text-on-primary-container dark:text-on-primary-fixed-variant rounded-full px-4 py-1 active:scale-90 transition-transform duration-200 shadow-sm" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="calendar_month">calendar_month</span>
+<span class="font-nav-item text-nav-item font-bold">Events</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-tertiary-fixed-variant hover:bg-surface-variant dark:hover:bg-surface-container-high active:scale-90 transition-transform duration-200 rounded-full px-4 py-1" href="#">
+<span class="material-symbols-outlined mb-1 text-secondary" data-icon="volunteer_activism">volunteer_activism</span>
+<span class="font-nav-item text-nav-item">Give</span>
+</a>
+</nav>
+<!-- Footer -->
+<footer class="bg-surface-container-highest dark:bg-surface-container-lowest w-full mt-auto py-lg md:mb-0 mb-16">
+<div class="flex flex-col md:flex-row justify-between items-center px-margin-mobile md:px-margin-desktop max-w-max-width mx-auto gap-4">
+<p class="font-body-md text-body-md text-on-surface-variant text-center md:text-left">
+                © 2024 Kingdom Fellowship Ministry Global. All rights reserved.
+            </p>
+<nav class="flex flex-wrap justify-center gap-4 md:gap-6">
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed underline transition-all" href="#">About</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed underline transition-all" href="#">Privacy Policy</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed underline transition-all" href="#">Terms of Service</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed underline transition-all" href="#">Volunteer</a>
+</nav>
+</div>
+</footer>
+<!-- Simple JS for File Input Visual Feedback -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const fileInput = document.getElementById('event-image');
+            const dropzone = document.getElementById('dropzone');
+            
+            fileInput.addEventListener('change', function() {
+                if(this.files && this.files.length > 0) {
+                    dropzone.classList.add('border-secondary', 'bg-secondary-fixed', 'dark:bg-secondary-fixed-dim');
+                    // In a real app, you'd show the preview here.
+                } else {
+                    dropzone.classList.remove('border-secondary', 'bg-secondary-fixed', 'dark:bg-secondary-fixed-dim');
+                }
+            });
+
+            // Prevent default drag behaviors
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        });
+    </script>
+</body></html>
