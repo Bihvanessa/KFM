@@ -101,6 +101,8 @@ export const AppointmentSection = () => {
             </p>
             <InfoBlock label="Phone">
               <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className="underline underline-offset-4 decoration-slate-400 hover:decoration-kfm-blue">{CONTACT.phone}</a>
+              <br />
+              <a href={`tel:${CONTACT.phoneAlt.replace(/\s/g, '')}`} className="underline underline-offset-4 decoration-slate-400 hover:decoration-kfm-blue">{CONTACT.phoneAlt}</a>
             </InfoBlock>
             <InfoBlock label="Email">
               <a href={`mailto:${CONTACT.email}`} className="underline underline-offset-4 decoration-slate-400 hover:decoration-kfm-blue">{CONTACT.email}</a>

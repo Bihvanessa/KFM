@@ -10,8 +10,10 @@ export const BRAND = {
 
 /** Public contact details. TODO: confirm real values with the church office. */
 export const CONTACT = {
-  phone: '+237 670 000 000',
-  whatsapp: '+237 670 000 000',
+  phone: '+237 680 770 818',
+  /** Second line, shown next to the main number */
+  phoneAlt: '+237 681 091 879',
+  whatsapp: '+237 680 770 818',
   email: 'info@kfmchurch.org',
   address: 'KFM Main Sanctuary, Yaoundé, Centre Region, Cameroon',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Yaound%C3%A9%2C%20Cameroon',
@@ -29,7 +31,7 @@ export const SOCIAL_LINKS = [
   { key: 'youtube', label: 'YouTube', url: '' },
   { key: 'facebook', label: 'Facebook', url: '' },
   { key: 'instagram', label: 'Instagram', url: '' },
-  { key: 'whatsapp', label: 'WhatsApp', url: 'https://wa.me/237670000000' },
+  { key: 'whatsapp', label: 'WhatsApp', url: 'https://wa.me/237680770818' },
 ] as const;
 
 export type SocialKey = (typeof SOCIAL_LINKS)[number]['key'];

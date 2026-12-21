@@ -65,6 +65,7 @@ export const ContactPage = () => {
 
   const channels = [
     { icon: <Phone className="w-5 h-5" />, label: 'Call the office', value: CONTACT.phone, href: `tel:${tel}` },
+    { icon: <Phone className="w-5 h-5" />, label: 'Second line', value: CONTACT.phoneAlt, href: `tel:${CONTACT.phoneAlt.replace(/\s/g, '')}` },
     { icon: <SocialIcon name="whatsapp" className="w-5 h-5" />, label: 'WhatsApp', value: 'Chat with us', href: whatsapp, external: true },
     { icon: <Mail className="w-5 h-5" />, label: 'Email', value: CONTACT.email, href: `mailto:${CONTACT.email}` },
     { icon: <MapPin className="w-5 h-5" />, label: 'Visit', value: 'Get directions', href: CONTACT.mapsUrl, external: true },
@@ -82,7 +83,7 @@ export const ContactPage = () => {
 
       {/* Quick channels */}
       <section className="pt-6 sm:pt-8">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {channels.map((c, i) => (
             <Reveal key={c.label} delay={i * 70}>
               <a

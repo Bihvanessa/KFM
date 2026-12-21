@@ -130,7 +130,7 @@ export const Footer = () => {
             </ul>
             <ul className="mt-6 space-y-2.5 text-sm text-slate-600">
               <li className="flex gap-2.5"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-kfm-blue" />{CONTACT.address}</li>
-              <li className="flex gap-2.5"><Phone className="w-4 h-4 mt-0.5 shrink-0 text-kfm-blue" /><a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className="link-underline">{CONTACT.phone}</a></li>
+              <li className="flex gap-2.5"><Phone className="w-4 h-4 mt-0.5 shrink-0 text-kfm-blue" /><a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className="link-underline">{CONTACT.phone}</a><span className="text-slate-300">/</span><a href={`tel:${CONTACT.phoneAlt.replace(/\s/g, '')}`} className="link-underline">{CONTACT.phoneAlt}</a></li>
               <li className="flex gap-2.5"><Mail className="w-4 h-4 mt-0.5 shrink-0 text-kfm-blue" /><a href={`mailto:${CONTACT.email}`} className="link-underline">{CONTACT.email}</a></li>
             </ul>
           </div>

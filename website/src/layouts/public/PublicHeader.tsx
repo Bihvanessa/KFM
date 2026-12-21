@@ -214,6 +214,7 @@ export const PublicHeader = () => {
               <div className="space-y-2 text-[15px]">
                 <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-slate-400">Contact</p>
                 <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} tabIndex={menuOpen ? 0 : -1} className="flex items-center gap-2 text-kfm-navy-ink hover:text-kfm-blue"><Phone className="w-4 h-4" />{CONTACT.phone}</a>
+                <a href={`tel:${CONTACT.phoneAlt.replace(/\s/g, '')}`} tabIndex={menuOpen ? 0 : -1} className="flex items-center gap-2 text-kfm-navy-ink hover:text-kfm-blue"><Phone className="w-4 h-4" />{CONTACT.phoneAlt}</a>
                 <a href={`mailto:${CONTACT.email}`} tabIndex={menuOpen ? 0 : -1} className="flex items-center gap-2 text-kfm-navy-ink hover:text-kfm-blue"><Mail className="w-4 h-4" />{CONTACT.email}</a>
               </div>
               <Link
