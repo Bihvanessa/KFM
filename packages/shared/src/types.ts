@@ -159,6 +159,55 @@ export interface ContactMessage {
   status: 'New' | 'Read' | 'Replied' | 'Archived' | string;
 }
 
+/** featured_event (single record, managed by the Media Team, shown on the homepage) */
+export interface FeaturedEvent {
+  isVisible: boolean;
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  ministers?: string;
+  date: ISODate;
+  /** 24h `HH:mm` */
+  startTime: string;
+  endTime?: string;
+  venue: string;
+  address?: string;
+  poster: string;
+  /** Where "Register" points: an internal path (`/events/event-1`) or external URL */
+  registerLink?: string;
+  updatedBy?: string;
+  updatedAt?: ISODateTime;
+}
+
+/** promo_cards — large image cards on the homepage ("What's happening"), Media Team */
+export interface PromoCard {
+  id: ID;
+  title: string;
+  text: string;
+  image: string;
+  ctaLabel: string;
+  ctaLink: string;
+  isVisible: boolean;
+  order: number;
+}
+
+export type AppointmentStatus = 'Pending' | 'Confirmed' | 'Completed' | 'Cancelled';
+
+/** appointments — booked from the public site, handled by pastoral care */
+export interface Appointment {
+  id: ID;
+  name: string;
+  email: string;
+  phone?: string;
+  meetWith: string;
+  reason: string;
+  preferredDate: ISODate;
+  preferredTime: string;
+  message?: string;
+  submittedAt: ISODateTime;
+  status: AppointmentStatus;
+}
+
 /** system_logs */
 export interface SystemLog {
   id: ID;

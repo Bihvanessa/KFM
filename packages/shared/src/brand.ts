@@ -8,12 +8,40 @@ export const BRAND = {
   currency: 'XAF',
 } as const;
 
+/** Public contact details. TODO: confirm real values with the church office. */
+export const CONTACT = {
+  phone: '+237 670 000 000',
+  whatsapp: '+237 670 000 000',
+  email: 'info@kfmchurch.org',
+  address: 'KFM Main Sanctuary, Yaoundé, Centre Region, Cameroon',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Yaound%C3%A9%2C%20Cameroon',
+  officeHours: 'Tuesday – Friday, 9:00 – 17:00',
+} as const;
+
+export const SERVICE_TIMES = [
+  { day: 'Sunday', label: 'Worship Celebration', time: '08:00 & 10:30' },
+  { day: 'Wednesday', label: 'Word & Intercession', time: '18:00 – 20:00' },
+  { day: 'Friday', label: 'Fire Prayer Vigil', time: '22:00' },
+] as const;
+
+/** Official social accounts. Empty url = not shown. TODO: fill in real profile links. */
+export const SOCIAL_LINKS = [
+  { key: 'youtube', label: 'YouTube', url: '' },
+  { key: 'facebook', label: 'Facebook', url: '' },
+  { key: 'instagram', label: 'Instagram', url: '' },
+  { key: 'whatsapp', label: 'WhatsApp', url: 'https://wa.me/237670000000' },
+] as const;
+
+export type SocialKey = (typeof SOCIAL_LINKS)[number]['key'];
+
 /** Brand palette (sampled from the official logo). Keep in sync with tailwind.config. */
 export const BRAND_COLORS = {
   blue: '#1069A9',
   blueDark: '#0D568B',
   red: '#EF1827',
   redDeep: '#D61522',
+  /** Soft red for buttons/accents — lighter than the alert red, still 4.7:1 with white text */
+  rose: '#E04F5F',
   navy: '#071D33',
   ink: '#0B2239',
   surface: '#F6F9FC',

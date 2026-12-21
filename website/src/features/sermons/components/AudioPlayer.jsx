@@ -54,7 +54,7 @@ export const AudioPlayer = () => {
   };
 
   return (
-    <div className="fixed bottom-16 md:bottom-4 left-4 right-4 md:left-auto md:right-8 md:max-w-md z-40 bg-surface-container-lowest border border-primary/30 rounded-2xl shadow-2xl p-4 flex flex-col gap-2 transition-all animate-slideUp">
+    <div className="fixed bottom-24 lg:bottom-4 left-4 right-4 md:left-auto md:right-8 md:max-w-md z-40 bg-surface-container-lowest border border-primary/30 rounded-2xl shadow-2xl p-4 flex flex-col gap-2 transition-all animate-slideUp">
       <audio
         ref={audioRef}
         src={activeAudio.audioUrl}

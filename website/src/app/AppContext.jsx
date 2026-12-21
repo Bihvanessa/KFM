@@ -9,6 +9,7 @@ import { initialWorkers, ROLES, DEPARTMENTS } from '@/features/workers/data/mock
 import { initialLogs } from '@/features/logs/data/mockLogs';
 import { initialDisciples } from '@/features/discipleship/data/mockDiscipleship';
 import { initialGalleryMoments, getMomentAgeDays, isMomentExpired } from '@/features/gallery/data/mockGallery';
+import { initialFeaturedEvent, initialPromoCards } from '@/features/highlights/data/mockHighlights';
 
 const AppContext = createContext();
 
@@ -131,6 +132,27 @@ export const AppProvider = ({ children }) => {
       message: 'Good afternoon, we would like to know whether the church hall can be booked for a wedding reception in February.',
       submittedAt: '2026-10-28 09:40',
       status: 'New'
+    }
+  ]);
+
+  // Homepage highlights (Media Team)
+  const [featuredEvent, setFeaturedEvent] = useState(initialFeaturedEvent);
+  const [promoCards, setPromoCards] = useState(initialPromoCards);
+
+  // Pastoral appointments booked from the website (Assistant Pastor)
+  const [appointments, setAppointments] = useState([
+    {
+      id: 'apt-1',
+      name: 'Daniel Ekane',
+      email: 'daniel.ekane@example.com',
+      phone: '+237 681 222 444',
+      meetWith: 'Senior Pastor',
+      reason: 'Marriage counselling',
+      preferredDate: '2027-01-05',
+      preferredTime: 'Morning (9:00 – 12:00)',
+      message: 'My fiancée and I would like to begin pre-marital counselling.',
+      submittedAt: '2026-12-18 15:20',
+      status: 'Pending'
     }
   ]);
 
@@ -576,6 +598,48 @@ export const AppProvider = ({ children }) => {
     showToast('Livestream details updated.');
   };
 
+  // --- HOMEPAGE HIGHLIGHTS (Media Team) ---
+  const stamp = () => new Date().toISOString().replace('T', ' ').substring(0, 16);
+
+  const updateFeaturedEvent = (data) => {
+    setFeaturedEvent(prev => ({ ...prev, ...data, updatedBy: currentUser?.name, updatedAt: stamp() }));
+    logActivity('Updated Featured Event', data.title || 'Featured event', 'Homepage featured event changed');
+    showToast('Featured event updated on the homepage.');
+  };
+
+  const savePromoCard = (card) => {
+    if (card.id) {
+      setPromoCards(prev => prev.map(c => c.id === card.id ? { ...c, ...card } : c));
+      logActivity('Updated Promo Card', card.title, 'Homepage card edited');
+      showToast('Card updated.');
+    } else {
+      const newCard = { ...card, id: `promo-${Date.now()}`, order: promoCards.length + 1 };
+      setPromoCards(prev => [...prev, newCard]);
+      logActivity('Added Promo Card', newCard.title, 'Homepage card added');
+      showToast('Card added to the homepage.');
+    }
+  };
+
+  const deletePromoCard = (id) => {
+    setPromoCards(prev => prev.filter(c => c.id !== id));
+    logActivity('Deleted Promo Card', `Card ID: ${id}`, 'Removed from homepage');
+    showToast('Card removed.', 'warning');
+  };
+
+  // --- APPOINTMENTS ---
+  const bookAppointment = (data) => {
+    const apt = { ...data, id: `apt-${Date.now()}`, submittedAt: stamp(), status: 'Pending' };
+    setAppointments(prev => [apt, ...prev]);
+    logActivity('Appointment Requested', apt.name, `${apt.reason} with ${apt.meetWith} on ${apt.preferredDate}`);
+    return apt;
+  };
+
+  const updateAppointmentStatus = (id, status) => {
+    setAppointments(prev => prev.map(a => a.id === id ? { ...a, status } : a));
+    logActivity('Updated Appointment', `Appointment ID: ${id}`, `Status: ${status}`);
+    showToast(`Appointment marked as ${status}.`);
+  };
+
   // --- TREASURY & DONATION ACTIONS ---
   const addDonation = (formData) => {
     const newDonation = {
@@ -816,6 +880,16 @@ export const AppProvider = ({ children }) => {
       // Workers Management
       addWorker,
 
+      // Homepage highlights & appointments
+      featuredEvent,
+      updateFeaturedEvent,
+      promoCards,
+      savePromoCard,
+      deletePromoCard,
+      appointments,
+      bookAppointment,
+      updateAppointmentStatus,
+
       // Contact Messages
       contactMessages,
       submitContactMessage,
@@ -850,4 +924,5 @@ export const AppProvider = ({ children }) => {
   );
 };
 
-export const useApp = () => useContext(AppContext);
+// Typed as `any` until this mock store is replaced by typed feature hooks (backend phase).
+export const useApp = () => /** @type {any} */ (useContext(AppContext));

@@ -20,6 +20,12 @@ export default {
           'red-hover': '#B2101B',
           'red-light': '#FFE0E3',
           'red-mist': '#FFF1F2',
+          // Soft brand red for CTAs (lighter than alert red; AA contrast with white text)
+          rose: '#E04F5F',
+          'rose-hover': '#CB4352',
+          'rose-soft': '#FDEDEF',
+          sky: '#4AA5DF',
+          ice: '#EEF5FB',
           navy: '#071D33',
           'navy-mid': '#0B2C4D',
           'navy-ink': '#0B2239',
@@ -138,6 +144,44 @@ export default {
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['Fraunces', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      transitionTimingFunction: {
+        'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+      keyframes: {
+        kenburns: {
+          '0%': { transform: 'scale(1.04) translate(0, 0)' },
+          '100%': { transform: 'scale(1.16) translate(-1.5%, -1%)' },
+        },
+        marquee: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
+        'word-rise': {
+          '0%': { transform: 'translateY(105%)', opacity: '0' },
+          '100%': { transform: 'translateY(0)', opacity: '1' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0) rotate(var(--tilt, 0deg))' },
+          '50%': { transform: 'translateY(-12px) rotate(var(--tilt, 0deg))' },
+        },
+        progress: {
+          '0%': { transform: 'scaleX(0)' },
+          '100%': { transform: 'scaleX(1)' },
+        },
+        'pop-in': {
+          '0%': { transform: 'scale(0.6)', opacity: '0' },
+          '70%': { transform: 'scale(1.08)', opacity: '1' },
+          '100%': { transform: 'scale(1)' },
+        },
+      },
+      animation: {
+        kenburns: 'kenburns 9s ease-out forwards',
+        marquee: 'marquee 38s linear infinite',
+        'word-rise': 'word-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both',
+        float: 'float 7s ease-in-out infinite',
+        'pop-in': 'pop-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both',
       }
     },
   },

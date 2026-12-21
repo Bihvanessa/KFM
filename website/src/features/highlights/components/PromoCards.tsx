@@ -1,0 +1,69 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import type { PromoCard } from '@kfm/shared';
+import { useApp } from '@/app/AppContext';
+import { Reveal } from '@/components/ui/Reveal';
+
+const CardLink = ({ to, className, children }: { to: string; className: string; children: ReactNode }) =>
+  /^https?:\/\//.test(to) ? (
+    <a href={to} target="_blank" rel="noreferrer" className={className}>{children}</a>
+  ) : (
+    <Link to={to} className={className}>{children}</Link>
+  );
+
+/** "What's happening" — large photo cards managed by the Media Team. */
+export const PromoCards = () => {
+  const { promoCards } = useApp() as { promoCards: PromoCard[] };
+  const cards = promoCards.filter((c) => c.isVisible).sort((a, b) => a.order - b.order);
+  if (cards.length === 0) return null;
+
+  return (
+    <section id="happening" className="bg-white py-24 sm:py-32">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+          <Reveal>
+            <p className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.24em] text-kfm-blue">
+              <span className="w-10 h-px bg-kfm-blue" /> Events & moments
+            </p>
+            <h2 className="mt-4 font-display text-[clamp(2.2rem,4.5vw,3.5rem)] leading-[1.02] font-medium tracking-tight text-kfm-navy-ink">
+              What's happening
+            </h2>
+          </Reveal>
+          <Reveal delay={100}>
+            <Link to="/events" className="group inline-flex items-center gap-2 font-bold text-kfm-navy-ink">
+              <span className="link-underline">See all events</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </Reveal>
+        </div>
+
+        <div className={`grid gap-5 sm:gap-6 ${cards.length === 1 ? '' : cards.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'}`}>
+          {cards.map((c, i) => (
+            <Reveal key={c.id} delay={i * 120} direction="zoom">
+              <article className="group relative overflow-hidden rounded-[1.75rem] aspect-[4/5] sm:aspect-square bg-kfm-navy">
+                <img
+                  src={c.image}
+                  alt=""
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/0 transition-opacity duration-500" />
+                <div className="absolute inset-x-0 bottom-0 p-7 sm:p-10 text-white">
+                  <h3 className="text-[1.9rem] sm:text-4xl font-extrabold tracking-tight leading-tight">{c.title}</h3>
+                  <p className="mt-3 text-white/85 leading-relaxed max-w-md">{c.text}</p>
+                  <CardLink
+                    to={c.ctaLink}
+                    className="mt-6 inline-flex items-center gap-2 px-9 py-3.5 rounded-full bg-kfm-blue text-white font-bold transition-all duration-300 hover:bg-white hover:text-kfm-navy-ink after:absolute after:inset-0"
+                  >
+                    {c.ctaLabel}
+                    <ArrowRight className="w-4 h-4 -mr-1 transition-transform duration-300 group-hover:translate-x-1" />
+                  </CardLink>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};

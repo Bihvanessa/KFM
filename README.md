@@ -48,9 +48,9 @@ Import with the `@/` alias inside the website (`@/components/ui/Button`) and
 
 | Role | Dashboard sections |
 |---|---|
-| Media Team | Sermons, Livestream, Service Gallery |
+| Media Team | Homepage Highlights (featured event + photo cards), Sermons, Livestream, Service Gallery |
 | Secretary | Events, Announcements, Contact Messages |
-| Assistant Pastor | Devotionals, Staff & Leadership (+ discipleship & prayer on overview) |
+| Assistant Pastor | Appointments, Devotionals, Staff & Leadership (+ discipleship & prayer on overview) |
 | Senior Pastor | Overview stats, review/approve Sermons, Events, Announcements, Devotionals; Giving & Finances; Activity Logs |
 | System Admin | Worker Accounts, Activity Logs |
 
@@ -60,6 +60,15 @@ To change who can see what, edit `ROLE_PERMISSIONS` / `DASHBOARD_SECTIONS` in
 > Frontend checks are for user experience only. In the backend phase every rule above must
 > also be enforced with Supabase Row Level Security, and Fapshi payments must be verified
 > server-side (Edge Function + webhook), never from the browser.
+
+## Design system
+
+- Fonts: **Fraunces** for headings (`font-display`), **Plus Jakarta Sans** for text.
+- Colours (`tailwind.config.js` → `kfm.*`): navy `#071D33`, logo blue `#1069A9`, ice `#EEF5FB`,
+  and a soft red `kfm-rose #E04F5F` for main buttons only (the deep logo red is kept for alerts).
+- Motion: wrap blocks in `<Reveal>` (fade/slide in on scroll), `<SplitWords>` for animated headlines,
+  `<CountUp>` for numbers. Everything respects the visitor's reduced-motion setting.
+- New UI uses `lucide-react` icons; brand icons are in `components/ui/SocialIcon.tsx`.
 
 ## Team rules
 

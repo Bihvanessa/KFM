@@ -36,9 +36,13 @@ import { StaffMgmtPage } from '@/features/staff/pages/StaffMgmtPage';
 import { DonationsSummaryPage } from '@/features/giving/pages/DonationsSummaryPage';
 import { WorkersMgmtPage } from '@/features/workers/pages/WorkersMgmtPage';
 import { LogsPage } from '@/features/logs/pages/LogsPage';
+import { HighlightsMgmtPage } from '@/features/highlights/pages/HighlightsMgmtPage';
+import { AppointmentsMgmtPage } from '@/features/appointments/pages/AppointmentsMgmtPage';
 
 /** Page for each dashboard section; which roles may open it lives in @kfm/shared (DASHBOARD_SECTIONS). */
 const DASHBOARD_PAGES = {
+  highlights: HighlightsMgmtPage,
+  appointments: AppointmentsMgmtPage,
   sermons: SermonsMgmtPage,
   livestream: LivestreamMgmtPage,
   gallery: GalleryMgmtPage,

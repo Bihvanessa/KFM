@@ -1,5 +1,5 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { PublicHeader } from '@/layouts/public/PublicHeader';
 import { MobileBottomNav } from '@/layouts/public/MobileBottomNav';
 import { Footer } from '@/layouts/public/Footer';
@@ -7,10 +7,14 @@ import { AudioPlayer } from '@/features/sermons/components/AudioPlayer';
 import { Toast } from '@/components/ui/Toast';
 
 export const PublicLayout = () => {
+  const { pathname } = useLocation();
+  // The homepage hero sits under the transparent header; other pages start below it.
+  const offsetForHeader = pathname !== '/';
+
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-background selection:bg-primary selection:text-white">
+    <div className="min-h-screen flex flex-col bg-white text-kfm-navy-ink selection:bg-kfm-blue selection:text-white">
       <PublicHeader />
-      <main className="flex-grow pb-20 md:pb-0">
+      <main className={`flex-grow ${offsetForHeader ? 'pt-[76px]' : ''}`}>
         <Outlet />
       </main>
       <Footer />

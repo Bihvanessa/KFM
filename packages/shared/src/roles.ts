@@ -44,6 +44,8 @@ export type Permission =
   | 'sermons.manage' // FR04
   | 'livestream.manage' // FR05
   | 'gallery.manage'
+  | 'highlights.manage' // homepage featured event + promo cards (Media Team)
+  | 'appointments.manage' // pastoral appointment bookings
   | 'events.manage' // FR06
   | 'registrations.view' // FR07
   | 'announcements.manage' // FR08
@@ -60,7 +62,7 @@ export type Permission =
   | 'logs.view'; // FR16
 
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  [ROLES.MEDIA]: ['dashboard.view', 'sermons.manage', 'livestream.manage', 'gallery.manage'],
+  [ROLES.MEDIA]: ['dashboard.view', 'highlights.manage', 'sermons.manage', 'livestream.manage', 'gallery.manage'],
   [ROLES.SECRETARY]: [
     'dashboard.view',
     'events.manage',
@@ -71,6 +73,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   ],
   [ROLES.ASSISTANT_PASTOR]: [
     'dashboard.view',
+    'appointments.manage',
     'staff.manage',
     'devotionals.manage',
     'discipleship.manage',
@@ -103,12 +106,14 @@ export const can = (role: Role | null | undefined, ...anyOf: Permission[]): bool
  */
 export const DASHBOARD_SECTIONS = [
   { key: 'overview', label: 'Dashboard', path: '', anyOf: ['dashboard.view'] },
+  { key: 'highlights', label: 'Homepage Highlights', path: 'highlights', anyOf: ['highlights.manage'] },
   { key: 'sermons', label: 'Sermons', path: 'sermons', anyOf: ['sermons.manage', 'content.approve'] },
   { key: 'livestream', label: 'Livestream', path: 'livestream', anyOf: ['livestream.manage'] },
   { key: 'gallery', label: 'Service Gallery', path: 'gallery', anyOf: ['gallery.manage'] },
   { key: 'events', label: 'Events', path: 'events', anyOf: ['events.manage', 'content.approve'] },
   { key: 'announcements', label: 'Announcements', path: 'announcements', anyOf: ['announcements.manage', 'content.approve'] },
   { key: 'messages', label: 'Contact Messages', path: 'messages', anyOf: ['contact.manage'] },
+  { key: 'appointments', label: 'Appointments', path: 'appointments', anyOf: ['appointments.manage'] },
   { key: 'devotionals', label: 'Devotionals', path: 'devotionals', anyOf: ['devotionals.manage', 'content.approve'] },
   { key: 'staff', label: 'Staff & Leadership', path: 'staff', anyOf: ['staff.manage'] },
   { key: 'donations', label: 'Giving & Finances', path: 'donations', anyOf: ['donations.view'] },

@@ -32,6 +32,35 @@ export const eventRegistrationSchema = z.object({
 });
 export type EventRegistrationInput = z.infer<typeof eventRegistrationSchema>;
 
+export const APPOINTMENT_WITH = ['Senior Pastor', 'Assistant Pastor', 'Church Office'] as const;
+export const APPOINTMENT_REASONS = [
+  'Pastoral counselling',
+  'Prayer & ministration',
+  'Marriage counselling',
+  'Baby dedication / Baptism',
+  'Membership & new believers',
+  'Other',
+] as const;
+export const APPOINTMENT_SLOTS = ['Morning (9:00 – 12:00)', 'Afternoon (14:00 – 17:00)'] as const;
+
+/** `today` is injectable so tests (and the server) decide what "today" is. */
+export const makeAppointmentSchema = (today: string = new Date().toISOString().slice(0, 10)) =>
+  z.object({
+    name,
+    email,
+    phone: cameroonPhone.optional().or(z.literal('')),
+    meetWith: z.enum(APPOINTMENT_WITH),
+    reason: z.enum(APPOINTMENT_REASONS),
+    preferredDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a date')
+      .refine((d) => d > today, 'Choose a date from tomorrow onwards'),
+    preferredTime: z.enum(APPOINTMENT_SLOTS),
+    message: z.string().trim().max(2000).optional().or(z.literal('')),
+  });
+export const appointmentSchema = makeAppointmentSchema();
+export type AppointmentInput = z.infer<typeof appointmentSchema>;
+
 export const PAYMENT_METHODS = ['MTN Mobile Money', 'Orange Money', 'Card'] as const;
 
 /** What the giver submits. Amount/status are confirmed server-side by Fapshi, never trusted from the client. */

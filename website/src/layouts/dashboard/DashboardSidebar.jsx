@@ -6,6 +6,8 @@ import { BRAND, ROLES, sectionsForRole } from '@kfm/shared';
 
 const SECTION_ICONS = {
   overview: 'home',
+  highlights: 'auto_awesome',
+  appointments: 'event_available',
   sermons: 'play_circle',
   livestream: 'live_tv',
   gallery: 'photo_library',
