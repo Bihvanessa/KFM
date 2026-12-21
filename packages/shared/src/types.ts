@@ -1,0 +1,172 @@
+/**
+ * Domain types, one per planned Supabase table (spec §8).
+ * Field names are camelCase on the client; the data layer maps them to snake_case columns.
+ * Optional `createdBy` links a record to the profile of the worker who created it.
+ */
+import type { Department, Role } from './roles';
+
+export type ID = string;
+/** ISO date `YYYY-MM-DD` */
+export type ISODate = string;
+/** ISO date-time, e.g. `2026-10-16 17:40` or full ISO string */
+export type ISODateTime = string;
+
+export type PublishStatus = 'draft' | 'published';
+export type AccountStatus = 'Active' | 'Inactive' | 'Pending';
+
+/** profiles */
+export interface Profile {
+  id: ID;
+  name: string;
+  email: string;
+  phone?: string;
+  role: Role;
+  department: Department;
+  status: AccountStatus;
+  photo?: string;
+  lastLogin?: ISODateTime;
+  submittedAt?: ISODateTime;
+  approvedAt?: ISODateTime;
+  notes?: string;
+}
+
+/** sermons */
+export interface Sermon {
+  id: ID;
+  title: string;
+  speaker: string;
+  date: ISODate;
+  series?: string;
+  category?: string;
+  scripture?: string;
+  description: string;
+  audioUrl?: string;
+  /** YouTube embed URL — videos are hosted on YouTube, not in Supabase Storage */
+  videoUrl?: string;
+  thumbnail?: string;
+  duration?: string;
+  downloads: number;
+  views: number;
+  status: PublishStatus;
+  createdBy?: ID;
+}
+
+/** events */
+export interface ChurchEvent {
+  id: ID;
+  title: string;
+  date: ISODate;
+  time: string;
+  location: string;
+  isOnline: boolean;
+  meetingLink?: string;
+  description: string;
+  category?: string;
+  registeredCount: number;
+  maxCapacity?: number;
+  status: PublishStatus;
+  banner?: string;
+  createdBy?: ID;
+}
+
+/** event_registrations */
+export interface EventRegistration {
+  id: ID;
+  eventId: ID;
+  eventTitle?: string;
+  name: string;
+  email: string;
+  phone?: string;
+  tickets: number;
+  registeredAt: ISODateTime;
+}
+
+/** staff */
+export interface StaffMember {
+  id: ID;
+  name: string;
+  /** Title / ministry position shown publicly (not a dashboard role) */
+  role: string;
+  photo?: string;
+  bio: string;
+  email?: string;
+  displayOrder: number;
+  isVisible: boolean;
+}
+
+/** devotionals */
+export interface Devotional {
+  id: ID;
+  title: string;
+  author: string;
+  date: ISODate;
+  passage?: string;
+  content: string;
+  status: PublishStatus;
+  createdBy?: ID;
+}
+
+/** announcements */
+export interface Announcement {
+  id: ID;
+  title: string;
+  message: string;
+  startDate: ISODate;
+  endDate: ISODate;
+  priority: 'High' | 'Medium' | 'Low';
+  status: 'active' | 'inactive';
+  createdBy?: ID;
+}
+
+/** livestream (single current record) */
+export interface Livestream {
+  title: string;
+  embedUrl: string;
+  isLive: boolean;
+  viewers?: number;
+  updatedBy?: ID;
+  updatedAt?: ISODateTime;
+}
+
+/** Fapshi transaction states, plus manual records entered by the treasury. */
+export type DonationStatus = 'Pending' | 'Completed' | 'Failed' | 'Expired' | 'Audited';
+
+/** donations */
+export interface Donation {
+  id: ID;
+  donorName: string;
+  donorEmail?: string;
+  donorPhone?: string;
+  amount: number;
+  currency: 'XAF';
+  purpose: string;
+  paymentMethod: string;
+  date: ISODateTime;
+  status: DonationStatus;
+  /** Fapshi transaction id — set only by the server */
+  providerTransId?: string;
+}
+
+/** contact_messages */
+export interface ContactMessage {
+  id: ID;
+  name: string;
+  email: string;
+  phone?: string;
+  subject: string;
+  message: string;
+  submittedAt: ISODateTime;
+  status: 'New' | 'Read' | 'Replied' | 'Archived' | string;
+}
+
+/** system_logs */
+export interface SystemLog {
+  id: ID;
+  user: string;
+  role: Role | 'Guest' | string;
+  action: string;
+  entity: string;
+  description: string;
+  timestamp: ISODateTime;
+  userId?: ID;
+}

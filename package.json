@@ -1,0 +1,18 @@
+{
+  "name": "kfm-global",
+  "private": true,
+  "description": "Kingdom Fellowship Ministry Global — church website, workers' dashboard and (later) mobile app.",
+  "workspaces": [
+    "website",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w website",
+    "build": "npm run build -w website",
+    "preview": "npm run preview -w website",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

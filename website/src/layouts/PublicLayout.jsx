@@ -1,10 +1,10 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
-import { PublicHeader } from '../components/public/PublicHeader';
-import { MobileBottomNav } from '../components/public/MobileBottomNav';
-import { Footer } from '../components/public/Footer';
-import { AudioPlayer } from '../components/common/AudioPlayer';
-import { Toast } from '../components/common/Toast';
+import { PublicHeader } from '@/layouts/public/PublicHeader';
+import { MobileBottomNav } from '@/layouts/public/MobileBottomNav';
+import { Footer } from '@/layouts/public/Footer';
+import { AudioPlayer } from '@/features/sermons/components/AudioPlayer';
+import { Toast } from '@/components/ui/Toast';
 
 export const PublicLayout = () => {
   return (

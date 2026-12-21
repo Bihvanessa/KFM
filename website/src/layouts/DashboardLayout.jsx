@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
-import { DashboardHeader } from '../components/dashboard/DashboardHeader';
-import { DashboardSidebar } from '../components/dashboard/DashboardSidebar';
-import { Toast } from '../components/common/Toast';
-import { ErrorBoundary } from '../components/common/ErrorBoundary';
+import { useApp } from '@/app/AppContext';
+import { DashboardHeader } from '@/layouts/dashboard/DashboardHeader';
+import { DashboardSidebar } from '@/layouts/dashboard/DashboardSidebar';
+import { Toast } from '@/components/ui/Toast';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 
 export const DashboardLayout = () => {
   const { isAuthenticated } = useApp();
