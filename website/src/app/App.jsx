@@ -1,82 +1,104 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AppProvider } from '@/app/AppContext';
+import { DASHBOARD_SECTIONS } from '@kfm/shared';
+import { Providers } from '@/app/providers';
+import { RequirePermission } from '@/app/RequirePermission';
+import { ScrollToTop } from '@/components/ui/ScrollToTop';
 
 // Layouts
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 
-// Public Pages
+// Public pages
 import { HomePage } from '@/features/home/pages/HomePage';
-import { DiscipleshipPage } from '@/features/discipleship/pages/DiscipleshipPage';
-import { PartnershipPage } from '@/features/giving/pages/PartnershipPage';
+import { AboutPage } from '@/features/about/pages/AboutPage';
 import { SermonsPage } from '@/features/sermons/pages/SermonsPage';
 import { SermonDetailPage } from '@/features/sermons/pages/SermonDetailPage';
-import { GalleryPage } from '@/features/gallery/pages/GalleryPage';
 import { EventsPage } from '@/features/events/pages/EventsPage';
 import { EventDetailPage } from '@/features/events/pages/EventDetailPage';
-import { AboutPage } from '@/features/about/pages/AboutPage';
+import { GalleryPage } from '@/features/gallery/pages/GalleryPage';
+import { GivePage } from '@/features/giving/pages/GivePage';
+import { PartnershipPage } from '@/features/giving/pages/PartnershipPage';
 import { ContactPage } from '@/features/contact/pages/ContactPage';
-import { ImNewPage } from '@/features/about/pages/ImNewPage';
+import { DiscipleshipPage } from '@/features/discipleship/pages/DiscipleshipPage';
 
-// Dashboard Pages
+// Workers' dashboard
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { OverviewPage } from '@/features/overview/pages/OverviewPage';
-import { GalleryMgmtPage } from '@/features/gallery/pages/GalleryMgmtPage';
 import { SermonsMgmtPage } from '@/features/sermons/pages/SermonsMgmtPage';
+import { LivestreamMgmtPage } from '@/features/livestream/pages/LivestreamMgmtPage';
+import { GalleryMgmtPage } from '@/features/gallery/pages/GalleryMgmtPage';
 import { EventsMgmtPage } from '@/features/events/pages/EventsMgmtPage';
-import { StaffMgmtPage } from '@/features/staff/pages/StaffMgmtPage';
-import { DevotionalsMgmtPage } from '@/features/devotionals/pages/DevotionalsMgmtPage';
 import { AnnouncementsMgmtPage } from '@/features/announcements/pages/AnnouncementsMgmtPage';
+import { ContactMessagesPage } from '@/features/contact/pages/ContactMessagesPage';
+import { DevotionalsMgmtPage } from '@/features/devotionals/pages/DevotionalsMgmtPage';
+import { StaffMgmtPage } from '@/features/staff/pages/StaffMgmtPage';
 import { DonationsSummaryPage } from '@/features/giving/pages/DonationsSummaryPage';
 import { WorkersMgmtPage } from '@/features/workers/pages/WorkersMgmtPage';
 import { LogsPage } from '@/features/logs/pages/LogsPage';
-import { ScrollToTop } from '@/components/ui/ScrollToTop';
+
+/** Page for each dashboard section; which roles may open it lives in @kfm/shared (DASHBOARD_SECTIONS). */
+const DASHBOARD_PAGES = {
+  sermons: SermonsMgmtPage,
+  livestream: LivestreamMgmtPage,
+  gallery: GalleryMgmtPage,
+  events: EventsMgmtPage,
+  announcements: AnnouncementsMgmtPage,
+  messages: ContactMessagesPage,
+  devotionals: DevotionalsMgmtPage,
+  staff: StaffMgmtPage,
+  donations: DonationsSummaryPage,
+  workers: WorkersMgmtPage,
+  logs: LogsPage,
+};
 
 export default function App() {
   return (
-    <AppProvider>
+    <Providers>
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
-          {/* Public Website Routes */}
+          {/* Public website */}
           <Route path="/" element={<PublicLayout />}>
             <Route index element={<HomePage />} />
-            <Route path="discipleship" element={<DiscipleshipPage />} />
-            <Route path="partnership" element={<PartnershipPage />} />
+            <Route path="about" element={<AboutPage />} />
             <Route path="sermons" element={<SermonsPage />} />
             <Route path="sermons/:id" element={<SermonDetailPage />} />
-            <Route path="gallery" element={<GalleryPage />} />
             <Route path="events" element={<EventsPage />} />
             <Route path="events/:id" element={<EventDetailPage />} />
-            <Route path="about" element={<AboutPage />} />
+            <Route path="gallery" element={<GalleryPage />} />
+            <Route path="give" element={<GivePage />} />
+            <Route path="partnership" element={<PartnershipPage />} />
             <Route path="contact" element={<ContactPage />} />
+            <Route path="discipleship" element={<DiscipleshipPage />} />
             <Route path="im-new" element={<Navigate to="/about" replace />} />
-            {/* Backward compatibility: /give routes to official partnership */}
-            <Route path="give" element={<Navigate to="/partnership" replace />} />
           </Route>
 
-          {/* Workers Auth */}
+          {/* Workers' login */}
           <Route path="/login" element={<LoginPage />} />
 
-          {/* Workers Private Dashboard Routes (Isolated by Department & RBAC) */}
+          {/* Workers' dashboard — every section is permission-guarded */}
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<OverviewPage />} />
-            <Route path="gallery" element={<GalleryMgmtPage />} />
-            <Route path="sermons" element={<SermonsMgmtPage />} />
-            <Route path="events" element={<EventsMgmtPage />} />
-            <Route path="staff" element={<StaffMgmtPage />} />
-            <Route path="devotionals" element={<DevotionalsMgmtPage />} />
-            <Route path="announcements" element={<AnnouncementsMgmtPage />} />
-            <Route path="donations" element={<DonationsSummaryPage />} />
-            <Route path="workers" element={<WorkersMgmtPage />} />
-            <Route path="logs" element={<LogsPage />} />
+            {DASHBOARD_SECTIONS.filter((s) => s.path).map((s) => {
+              const Page = DASHBOARD_PAGES[s.key];
+              return (
+                <Route
+                  key={s.key}
+                  path={s.path}
+                  element={
+                    <RequirePermission anyOf={s.anyOf}>
+                      <Page />
+                    </RequirePermission>
+                  }
+                />
+              );
+            })}
           </Route>
 
-          {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
-    </AppProvider>
+    </Providers>
   );
 }

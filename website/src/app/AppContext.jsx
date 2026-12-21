@@ -120,6 +120,20 @@ export const AppProvider = ({ children }) => {
     }
   ]);
 
+  // Contact form messages (FR11) — reviewed by the Secretary
+  const [contactMessages, setContactMessages] = useState([
+    {
+      id: 'msg-1',
+      name: 'Grace Tabi',
+      email: 'grace.tabi@example.com',
+      phone: '+237 677 456 789',
+      subject: 'Wedding venue enquiry',
+      message: 'Good afternoon, we would like to know whether the church hall can be booked for a wedding reception in February.',
+      submittedAt: '2026-10-28 09:40',
+      status: 'New'
+    }
+  ]);
+
   // Livestream state
   const [livestream, setLivestream] = useState({
     title: 'Sunday Main Worship Service Live',
@@ -521,6 +535,47 @@ export const AppProvider = ({ children }) => {
     showToast(`Petition status updated to: ${nextStatus}`);
   };
 
+  // --- CONTACT MESSAGES (FR11) ---
+  const submitContactMessage = (data) => {
+    const newMsg = {
+      id: `msg-${Date.now()}`,
+      name: data.name,
+      email: data.email,
+      phone: data.phone || '',
+      subject: data.subject,
+      message: data.message,
+      submittedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+      status: 'New'
+    };
+    setContactMessages(prev => [newMsg, ...prev]);
+    logActivity('Contact Message Received', newMsg.name, `Subject: ${newMsg.subject}`);
+    return newMsg;
+  };
+
+  const updateContactMessageStatus = (id, nextStatus) => {
+    setContactMessages(prev => prev.map(m => m.id === id ? { ...m, status: nextStatus } : m));
+    logActivity('Updated Contact Message', `Message ID: ${id}`, `Status: ${nextStatus}`);
+    showToast(`Message marked as ${nextStatus}.`);
+  };
+
+  const deleteContactMessage = (id) => {
+    setContactMessages(prev => prev.filter(m => m.id !== id));
+    logActivity('Deleted Contact Message', `Message ID: ${id}`, 'Removed from inbox');
+    showToast('Message deleted.', 'warning');
+  };
+
+  // --- LIVESTREAM (FR05) ---
+  const updateLivestream = (data) => {
+    setLivestream(prev => ({
+      ...prev,
+      ...data,
+      updatedBy: currentUser?.name,
+      updatedAt: new Date().toISOString().replace('T', ' ').substring(0, 16)
+    }));
+    logActivity('Updated Livestream', data.title || 'Livestream', data.isLive ? 'Stream marked LIVE' : 'Stream marked offline');
+    showToast('Livestream details updated.');
+  };
+
   // --- TREASURY & DONATION ACTIONS ---
   const addDonation = (formData) => {
     const newDonation = {
@@ -761,10 +816,17 @@ export const AppProvider = ({ children }) => {
       // Workers Management
       addWorker,
 
+      // Contact Messages
+      contactMessages,
+      submitContactMessage,
+      updateContactMessageStatus,
+      deleteContactMessage,
+
       // Logs & Livestream
       logs,
       livestream,
       setLivestream,
+      updateLivestream,
 
       // Ministry Gallery & Capturing Moments
       galleryMoments,

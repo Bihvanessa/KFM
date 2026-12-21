@@ -5,7 +5,7 @@ import { ActivityLogStream } from '@/features/logs/components/ActivityLogStream'
 import { StatCard } from '@/components/ui/StatCard';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
-import { ROLES, DEPARTMENTS } from '@/features/workers/data/mockUsers';
+import { ROLES } from '@kfm/shared';
 
 export const OverviewPage = () => {
   const {
@@ -36,15 +36,23 @@ export const OverviewPage = () => {
     approveOrdination,
     marriages,
     livestream,
-    addAnnouncement
+    addAnnouncement,
+    announcements = [],
+    eventRegistrations = [],
+    contactMessages = []
   } = useApp();
 
-  const isMedia = currentUser?.department === DEPARTMENTS.MEDIA || currentRole === ROLES.MEDIA;
-  const isSecretary = currentUser?.department === DEPARTMENTS.SECRETARIAT || currentRole === ROLES.SECRETARY;
-  const isIntercession = currentUser?.department === DEPARTMENTS.INTERCESSION || currentRole === ROLES.INTERCESSION;
-  const isPastoral = currentUser?.department === DEPARTMENTS.PASTORAL || currentRole === ROLES.ASSISTANT_PASTOR;
-  const isSeniorPastor = currentUser?.department === DEPARTMENTS.EXECUTIVE || currentRole === ROLES.SENIOR_PASTOR;
-  const isAdmin = currentUser?.department === DEPARTMENTS.ADMIN || currentRole === ROLES.SYSTEM_ADMIN;
+  // Access is decided by role only (department is an organisational label).
+  const isMedia = currentRole === ROLES.MEDIA;
+  const isSecretary = currentRole === ROLES.SECRETARY;
+  const isPastoral = currentRole === ROLES.ASSISTANT_PASTOR;
+  const isSeniorPastor = currentRole === ROLES.SENIOR_PASTOR;
+  const isAdmin = currentRole === ROLES.SYSTEM_ADMIN;
+
+  const today = new Date().toISOString().substring(0, 10);
+  const upcomingEvents = events.filter(e => e.status === 'published' && e.date >= today);
+  const registeredSeats = eventRegistrations.reduce((sum, r) => sum + (r.tickets || 1), 0);
+  const newMessages = contactMessages.filter(m => m.status === 'New');
 
   const pendingWorkers = workers.filter(w => w.status === 'Pending');
 
@@ -648,72 +656,74 @@ export const OverviewPage = () => {
       )}
 
       {/* ========================================================
-          SECRETARY / FINANCIAL SECRETARY: FINANCES RELATED ONLY
+          SECRETARY: EVENTS, ANNOUNCEMENTS & CONTACT MESSAGES
       ======================================================== */}
       {isSecretary && (
         <div className="space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             <StatCard
-              title="Total Treasury Assets"
-              value={`${(donationStats.totalAmount / 1000000).toFixed(2)}M XAF`}
-              icon="account_balance"
-              change="Audited"
+              title="Upcoming Events"
+              value={upcomingEvents.length}
+              icon="event"
+              change="Published"
               changeType="positive"
-              subtitle="Tithes, Offerings & Gifts"
-              accent="emerald"
-              progress={82}
-            />
-            <StatCard
-              title="Monthly Treasury Goal"
-              value={`${(donationStats.monthlyGoal / 1000000).toFixed(0)}M XAF`}
-              icon="flag"
-              change="74% Achieved"
-              changeType="positive"
-              subtitle="Operations & Missions"
+              subtitle="Services & programmes"
               accent="blue"
-              progress={74}
+              progress={70}
             />
             <StatCard
-              title="Charity Disbursements"
-              value="3.2M XAF"
-              icon="volunteer_activism"
-              change="Charity Arm"
-              changeType="positive"
-              subtitle="Relief for the Vulnerable"
+              title="Event Registrations"
+              value={registeredSeats}
+              icon="how_to_reg"
+              change={`${eventRegistrations.length} sign-ups`}
+              changeType="info"
+              subtitle="Seats booked online"
               accent="indigo"
-              progress={65}
+              progress={60}
             />
             <StatCard
-              title="Active Covenant Partners"
-              value={partners.length}
-              icon="handshake"
-              change="Stewardship Network"
-              changeType="positive"
-              subtitle="Voluntary Partners"
+              title="New Messages"
+              value={newMessages.length}
+              icon="mail"
+              change={newMessages.length > 0 ? 'Needs reply' : 'All read'}
+              changeType={newMessages.length > 0 ? 'warning' : 'positive'}
+              subtitle="From the contact form"
               accent="amber"
-              progress={88}
+              progress={newMessages.length > 0 ? 90 : 20}
+            />
+            <StatCard
+              title="Active Announcements"
+              value={announcements.filter(a => a.status === 'active').length}
+              icon="campaign"
+              change="Live on site"
+              changeType="positive"
+              subtitle="Church notices"
+              accent="emerald"
+              progress={55}
             />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-black text-slate-900">Recent Treasury & Offering Logs</h3>
-                <Link to="/dashboard/donations" className="text-xs font-bold text-blue-700 hover:underline">
-                  Full Ledger →
+                <h3 className="text-lg font-black text-slate-900">Latest Contact Messages</h3>
+                <Link to="/dashboard/messages" className="text-xs font-bold text-blue-700 hover:underline">
+                  All Messages →
                 </Link>
               </div>
-
               <div className="space-y-3">
-                {donations.slice(0, 5).map(item => (
-                  <div key={item.id} className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between text-xs">
-                    <div>
-                      <p className="font-bold text-slate-900">{item.donorName}</p>
-                      <p className="text-[11px] text-slate-500">{item.purpose} • {item.paymentMethod}</p>
+                {contactMessages.length === 0 && (
+                  <p className="text-sm text-slate-500">No messages yet.</p>
+                )}
+                {contactMessages.slice(0, 5).map(item => (
+                  <div key={item.id} className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-3 text-xs">
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-900 truncate">{item.subject}</p>
+                      <p className="text-[11px] text-slate-500 truncate">{item.name} • {item.email}</p>
                     </div>
-                    <div className="text-right">
-                      <p className="font-black text-emerald-700">{item.amount.toLocaleString()} XAF</p>
-                      <p className="text-[10px] text-slate-400">{item.date}</p>
+                    <div className="text-right flex-shrink-0">
+                      <Badge variant={item.status === 'New' ? 'warning' : 'default'}>{item.status}</Badge>
+                      <p className="text-[10px] text-slate-400 mt-1">{item.submittedAt}</p>
                     </div>
                   </div>
                 ))}
@@ -721,21 +731,28 @@ export const OverviewPage = () => {
             </div>
 
             <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
-              <h3 className="text-lg font-black text-slate-900">Financial Secretary Actions</h3>
+              <h3 className="text-lg font-black text-slate-900">Secretariat Actions</h3>
               <div className="space-y-2.5">
                 <Link
-                  to="/dashboard/donations"
+                  to="/dashboard/events"
                   className="w-full py-2.5 px-4 rounded-xl bg-blue-700 text-white font-bold text-xs flex items-center justify-between hover:bg-blue-800 shadow"
                 >
-                  <span>Record Treasury Transaction</span>
+                  <span>Create or Update Events</span>
                   <span className="material-symbols-outlined text-sm">add</span>
                 </Link>
                 <Link
-                  to="/dashboard/donations"
+                  to="/dashboard/announcements"
                   className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-between"
                 >
-                  <span>Review Audit Records</span>
-                  <span className="material-symbols-outlined text-sm">receipt_long</span>
+                  <span>Post an Announcement</span>
+                  <span className="material-symbols-outlined text-sm">campaign</span>
+                </Link>
+                <Link
+                  to="/dashboard/messages"
+                  className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-between"
+                >
+                  <span>Review Contact Messages</span>
+                  <span className="material-symbols-outlined text-sm">mail</span>
                 </Link>
               </div>
             </div>
@@ -861,9 +878,9 @@ export const OverviewPage = () => {
       )}
 
       {/* ========================================================
-          WATCHMEN & INTERCESSION: PRAYER ALTAR & VIGILS
+          PASTORAL CARE: PRAYER ALTAR & VIGILS (Assistant Pastor)
       ======================================================== */}
-      {isIntercession && (
+      {isPastoral && (
         <div className="space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             <StatCard

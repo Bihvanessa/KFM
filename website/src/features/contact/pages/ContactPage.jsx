@@ -1,22 +1,35 @@
 import React, { useState } from 'react';
 import { useApp } from '@/app/AppContext';
 import { Badge } from '@/components/ui/Badge';
+import { contactMessageSchema, fieldErrors } from '@kfm/shared';
+
+// Prayer and counselling requests go to pastoral care; everything else to the Secretary's inbox.
+const PASTORAL_SUBJECTS = ['Prayer Request', 'Counseling Appointment'];
 
 export const ContactPage = () => {
-  const { showToast, submitPrayerRequest } = useApp();
+  const { showToast, submitPrayerRequest, submitContactMessage } = useApp();
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', subject: 'General Inquiry', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const parsed = contactMessageSchema.safeParse(formData);
+    if (!parsed.success) {
+      showToast(Object.values(fieldErrors(parsed.error))[0], 'warning');
+      return;
+    }
     setIsSubmitting(true);
     setTimeout(() => {
-      submitPrayerRequest(formData);
+      if (PASTORAL_SUBJECTS.includes(parsed.data.subject)) {
+        submitPrayerRequest(parsed.data);
+      } else {
+        submitContactMessage(parsed.data);
+        showToast('Thank you! Your message has been sent to the church secretariat.');
+      }
       setIsSubmitting(false);
       setSubmitted(true);
-      showToast('Thank you! Your message and petition have been sent to our Pastoral Office & Secretariat.');
-    }, 800);
+    }, 600);
   };
 
   return (

@@ -2,10 +2,33 @@ import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import logoImg from '@/assets/logo.jpeg';
-import { ROLES, DEPARTMENTS } from '@/features/workers/data/mockUsers';
+import { BRAND, ROLES, sectionsForRole } from '@kfm/shared';
+
+const SECTION_ICONS = {
+  overview: 'home',
+  sermons: 'play_circle',
+  livestream: 'live_tv',
+  gallery: 'photo_library',
+  events: 'calendar_month',
+  announcements: 'campaign',
+  messages: 'mail',
+  devotionals: 'menu_book',
+  staff: 'groups',
+  donations: 'volunteer_activism',
+  workers: 'how_to_reg',
+  logs: 'receipt_long'
+};
+
+const ROLE_MENU_TITLE = {
+  [ROLES.MEDIA]: 'MEDIA & BROADCAST',
+  [ROLES.SECRETARY]: 'SECRETARIAT',
+  [ROLES.ASSISTANT_PASTOR]: 'PASTORAL CARE',
+  [ROLES.SENIOR_PASTOR]: 'SENIOR PASTOR',
+  [ROLES.SYSTEM_ADMIN]: 'SYSTEM ADMINISTRATION'
+};
 
 export const DashboardSidebar = ({ mobileOpen, onClose }) => {
-  const { currentUser, currentRole, logoutWorker } = useApp();
+  const { currentRole, logoutWorker } = useApp();
   const navigate = useNavigate();
 
   const handleSignOut = () => {
@@ -13,120 +36,17 @@ export const DashboardSidebar = ({ mobileOpen, onClose }) => {
     navigate('/login');
   };
 
-  const isMedia = currentUser?.department === DEPARTMENTS.MEDIA || currentRole === ROLES.MEDIA;
-  const isSecretary = currentUser?.department === DEPARTMENTS.SECRETARIAT || currentRole === ROLES.SECRETARY;
-  const isIntercession = currentUser?.department === DEPARTMENTS.INTERCESSION || currentRole === ROLES.INTERCESSION;
-  const isPastoral = currentUser?.department === DEPARTMENTS.PASTORAL || currentRole === ROLES.ASSISTANT_PASTOR;
-  const isSeniorPastor = currentUser?.department === DEPARTMENTS.EXECUTIVE || currentRole === ROLES.SENIOR_PASTOR;
-  const isAdmin = currentUser?.department === DEPARTMENTS.ADMIN || currentRole === ROLES.SYSTEM_ADMIN;
-
-  // Specific, Department-Tailored Navigation Menus matching reference design
-  const getDepartmentMenuItems = () => {
-    // 1. LEAD PASTOR / SENIOR PASTOR (Matching Reference Screen 2: Dashboard, Members, Events, Sermons, Finances, Reports, Messages, Settings)
-    if (isSeniorPastor) {
-      return [
-        {
-          group: 'MAIN MENU',
-          items: [
-            { name: 'Dashboard', path: '/dashboard', icon: 'home' },
-            { name: 'Members & Disciples', path: '/dashboard/devotionals', icon: 'group' },
-            { name: 'Events & Vigils', path: '/dashboard/events', icon: 'calendar_month' },
-            { name: 'Sermons Archive', path: '/dashboard/sermons', icon: 'play_circle' },
-            { name: 'Finances & Giving', path: '/dashboard/donations', icon: 'volunteer_activism' },
-            { name: 'Reports & Logs', path: '/dashboard/logs', icon: 'bar_chart' },
-            { name: 'Messages & Directives', path: '/dashboard/announcements', icon: 'mail' },
-            { name: 'Pastoral Staff', path: '/dashboard/staff', icon: 'settings' }
-          ]
-        }
-      ];
+  // Menu is generated from the shared permission map, so it always matches the route guards.
+  const menuGroups = [
+    {
+      group: ROLE_MENU_TITLE[currentRole] || 'MAIN MENU',
+      items: sectionsForRole(currentRole).map(s => ({
+        name: s.label,
+        path: s.path ? `/dashboard/${s.path}` : '/dashboard',
+        icon: SECTION_ICONS[s.key] || 'chevron_right'
+      }))
     }
-
-    // 2. SECRETARIAT (FINANCES & TREASURY STEWARDSHIP)
-    if (isSecretary) {
-      return [
-        {
-          group: 'FINANCIAL SECRETARY',
-          items: [
-            { name: 'Dashboard', path: '/dashboard', icon: 'home' },
-            { name: 'Finances & Tithes', path: '/dashboard/donations', icon: 'account_balance' },
-            { name: 'Audit Reports', path: '/dashboard/donations', icon: 'receipt_long' }
-          ]
-        }
-      ];
-    }
-
-    // 3. MEDIA & TECH DEPARTMENT
-    if (isMedia) {
-      return [
-        {
-          group: 'MEDIA & BROADCAST',
-          items: [
-            { name: 'Dashboard', path: '/dashboard', icon: 'home' },
-            { name: 'Service Gallery', path: '/dashboard/gallery', icon: 'photo_library' },
-            { name: 'Sermons Archive', path: '/dashboard/sermons', icon: 'play_circle' },
-            { name: 'Announcements', path: '/dashboard/announcements', icon: 'campaign' }
-          ]
-        }
-      ];
-    }
-
-    // 4. WATCHMEN & INTERCESSION
-    if (isIntercession) {
-      return [
-        {
-          group: 'WATCHMEN & PRAYER',
-          items: [
-            { name: 'Dashboard', path: '/dashboard', icon: 'home' },
-            { name: 'Prayer Vigils', path: '/dashboard/events', icon: 'record_voice_over' },
-            { name: 'Fasting Decrees', path: '/dashboard/announcements', icon: 'hourglass_empty' }
-          ]
-        }
-      ];
-    }
-
-    // 5. PASTORAL & DISCIPLESHIP
-    if (isPastoral) {
-      return [
-        {
-          group: 'PASTORAL CARE',
-          items: [
-            { name: 'Dashboard', path: '/dashboard', icon: 'home' },
-            { name: 'Discipleship Articles', path: '/dashboard/devotionals', icon: 'menu_book' },
-            { name: 'Pastoral Team', path: '/dashboard/staff', icon: 'groups' }
-          ]
-        }
-      ];
-    }
-
-    // 6. SYSTEM ADMINISTRATOR
-    if (isAdmin) {
-      return [
-        {
-          group: 'SYSTEM ADMINISTRATION',
-          items: [
-            { name: 'Dashboard', path: '/dashboard', icon: 'home' },
-            { name: 'Worker Approvals', path: '/dashboard/workers', icon: 'how_to_reg' },
-            { name: 'Audit & System Logs', path: '/dashboard/logs', icon: 'receipt_long' },
-            { name: 'Service Gallery', path: '/dashboard/gallery', icon: 'photo_library' },
-            { name: 'Events Roster', path: '/dashboard/events', icon: 'event' }
-          ]
-        }
-      ];
-    }
-
-    // Fallback default
-    return [
-      {
-        group: 'MAIN MENU',
-        items: [
-          { name: 'Dashboard', path: '/dashboard', icon: 'home' }
-        ]
-      }
-    ];
-  };
-
-  const menuGroups = getDepartmentMenuItems();
-
+  ];
   return (
     <>
       {/* Mobile Backdrop */}
@@ -150,10 +70,10 @@ export const DashboardSidebar = ({ mobileOpen, onClose }) => {
             </div>
             <div className="overflow-hidden">
               <span className="font-serif font-black text-sm text-white tracking-wide block truncate">
-                Kingdom Fire
+                {BRAND.abbreviation} Global
               </span>
               <span className="text-[10px] text-sky-300 font-extrabold uppercase tracking-wider block">
-                Ministry Global
+                Workers' Dashboard
               </span>
             </div>
           </div>

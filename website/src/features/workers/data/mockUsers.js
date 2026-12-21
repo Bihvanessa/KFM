@@ -1,25 +1,9 @@
 import pastorPhoto from '@/assets/im1.jpeg';
 
-export const DEPARTMENTS = {
-  MEDIA: 'Media & Tech',
-  SECRETARIAT: 'Secretariat & Records',
-  INTERCESSION: 'Watchmen & Intercession',
-  WORSHIP: 'Worship & Music (Choir)',
-  USHERS: 'Ushers & Protocol',
-  SANCTUARY: 'Sanctuary Care & Hospitality',
-  PASTORAL: 'Pastoral & Discipleship',
-  EXECUTIVE: 'Executive Leadership',
-  ADMIN: 'System Administration'
-};
+import { ROLES, DEPARTMENTS } from '@kfm/shared';
 
-export const ROLES = {
-  MEDIA: 'Media Team',
-  SECRETARY: 'Secretary',
-  INTERCESSION: 'Prayer & Watchmen Leader',
-  ASSISTANT_PASTOR: 'Assistant Pastor',
-  SENIOR_PASTOR: 'Senior Pastor',
-  SYSTEM_ADMIN: 'System Admin'
-};
+// Re-exported so existing imports keep working. Source of truth: packages/shared/src/roles.ts
+export { ROLES, DEPARTMENTS };
 
 export const initialWorkers = [
   {
@@ -43,16 +27,6 @@ export const initialWorkers = [
     lastLogin: '2026-10-16 16:15'
   },
   {
-    id: 'user-3',
-    name: 'Elder David Mbah',
-    email: 'prayer@kfmchurch.org',
-    role: ROLES.INTERCESSION,
-    phone: '+237 672 334 455',
-    department: DEPARTMENTS.INTERCESSION,
-    status: 'Active',
-    lastLogin: '2026-10-16 15:30'
-  },
-  {
     id: 'user-4',
     name: 'Pastor Mary Fon',
     email: 'apastor@kfmchurch.org',
@@ -61,6 +35,16 @@ export const initialWorkers = [
     department: DEPARTMENTS.PASTORAL,
     status: 'Active',
     lastLogin: '2026-10-16 14:10'
+  },
+  {
+    id: 'user-3',
+    name: 'Elder David Mbah',
+    email: 'prayer@kfmchurch.org',
+    role: ROLES.ASSISTANT_PASTOR,
+    phone: '+237 672 334 455',
+    department: DEPARTMENTS.INTERCESSION,
+    status: 'Active',
+    lastLogin: '2026-10-16 15:30'
   },
   {
     id: 'user-5',

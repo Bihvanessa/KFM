@@ -258,17 +258,6 @@ export const LoginPage = () => {
                   </button>
 
                   <button
-                    onClick={() => handleDemoLogin(ROLES.INTERCESSION)}
-                    className="w-full py-2.5 px-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold transition-all flex items-center justify-between border border-slate-200"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-base text-blue-700">record_voice_over</span>
-                      Watchmen & Intercession (Prayer Altar)
-                    </span>
-                    <span className="text-xs text-blue-700 font-black">Log In →</span>
-                  </button>
-
-                  <button
                     onClick={() => handleDemoLogin(ROLES.ASSISTANT_PASTOR)}
                     className="w-full py-2.5 px-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold transition-all flex items-center justify-between border border-slate-200"
                   >
