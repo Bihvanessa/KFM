@@ -1,3 +1,10 @@
+// Placeholder sermons until Supabase is connected. Thumbnails use the church's own photos.
+import im1 from '@/assets/im1.jpeg';
+import im2 from '@/assets/im2.jpeg';
+import im3 from '@/assets/im3.jpeg';
+import im5 from '@/assets/im5.jpeg';
+import im6 from '@/assets/im6.jpeg';
+
 // Short Video Excerpts (Clips containing direct link to the full YouTube message)
 export const initialShortVideos = [
   {
@@ -10,7 +17,7 @@ export const initialShortVideos = [
     youtubeFullUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     embedUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
     views: '4.8k',
-    thumbnail: 'https://images.unsplash.com/photo-1445445290350-18a3b86e0b5b?auto=format&fit=crop&w=600&q=80'
+    thumbnail: im1
   },
   {
     id: 'clip-2',
@@ -22,7 +29,7 @@ export const initialShortVideos = [
     youtubeFullUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     embedUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
     views: '6.2k',
-    thumbnail: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80'
+    thumbnail: im2
   },
   {
     id: 'clip-3',
@@ -34,7 +41,7 @@ export const initialShortVideos = [
     youtubeFullUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     embedUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
     views: '3.1k',
-    thumbnail: 'https://images.unsplash.com/photo-1519834785169-98be25ec3f84?auto=format&fit=crop&w=600&q=80'
+    thumbnail: im5
   },
   {
     id: 'clip-4',
@@ -46,7 +53,7 @@ export const initialShortVideos = [
     youtubeFullUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     embedUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
     views: '5.4k',
-    thumbnail: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=600&q=80'
+    thumbnail: im3
   }
 ];
 
@@ -67,7 +74,7 @@ export const initialSermons = [
     downloads: 342,
     views: 1250,
     status: 'published',
-    thumbnail: 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=800&q=80'
+    thumbnail: im6
   },
   {
     id: 'sermon-2',
@@ -84,7 +91,7 @@ export const initialSermons = [
     downloads: 490,
     views: 1820,
     status: 'published',
-    thumbnail: 'https://images.unsplash.com/photo-1445445290350-18a3b86e0b5b?auto=format&fit=crop&w=800&q=80'
+    thumbnail: im1
   },
   {
     id: 'sermon-3',
@@ -101,7 +108,7 @@ export const initialSermons = [
     downloads: 380,
     views: 1410,
     status: 'published',
-    thumbnail: 'https://images.unsplash.com/photo-1519834785169-98be25ec3f84?auto=format&fit=crop&w=800&q=80'
+    thumbnail: im5
   },
   {
     id: 'sermon-4',
@@ -118,7 +125,7 @@ export const initialSermons = [
     downloads: 520,
     views: 2100,
     status: 'published',
-    thumbnail: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80'
+    thumbnail: im2
   },
   {
     id: 'sermon-5',
@@ -135,6 +142,6 @@ export const initialSermons = [
     downloads: 295,
     views: 990,
     status: 'published',
-    thumbnail: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=800&q=80'
+    thumbnail: im3
   }
 ];

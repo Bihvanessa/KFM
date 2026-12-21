@@ -74,5 +74,16 @@ export const formatEventDate = (date: string, time: string) => {
   };
 };
 
+/** "6:30 PM" / "18:30" → "18:30". Falls back to "09:00" when unparseable. */
+export const to24h = (time: string) => {
+  const m = time.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  if (!m) return '09:00';
+  let h = Number(m[1]);
+  const ap = m[3]?.toUpperCase();
+  if (ap === 'PM' && h < 12) h += 12;
+  if (ap === 'AM' && h === 12) h = 0;
+  return `${String(h).padStart(2, '0')}:${m[2]}`;
+};
+
 export const mapsLink = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;

@@ -4,6 +4,7 @@ import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { BRAND, CONTACT, SERVICE_TIMES } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import logoImg from '@/assets/logo.jpeg';
+import { hasDarkHero } from '@/lib/heroRoutes';
 
 /** Links shown inline in the bar (desktop). Everything is also in the round menu. */
 const BAR_LINKS = [
@@ -45,7 +46,7 @@ const Burger = ({ open }: { open: boolean }) => (
 export const PublicHeader = () => {
   const { pathname } = useLocation();
   const { livestream } = useApp();
-  const isHome = pathname === '/';
+  const isHome = hasDarkHero(pathname); // page opens with a dark banner
 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
