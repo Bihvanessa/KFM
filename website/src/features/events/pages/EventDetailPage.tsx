@@ -31,7 +31,7 @@ export const EventDetailPage = () => {
 
   return (
     <>
-      <PageHero eyebrow={event.category || 'Event'} title={event.title} image={event.banner || fallback} intro={`${when.weekday}, ${when.dayMonthYear} · ${when.time}`}>
+      <PageHero eyebrow={event.category || 'Event'} title={event.title} image={fallback} poster={event.banner} intro={`${when.weekday}, ${when.dayMonthYear} · ${when.time}`}>
         {!past && (
           <div className="flex flex-wrap gap-3">
             <button onClick={() => setRegistering(event)} className="h-14 px-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors">
@@ -56,7 +56,8 @@ export const EventDetailPage = () => {
           <div className="mt-8 grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <Reveal className="lg:col-span-7">
               <h2 className="text-2xl font-semibold text-kfm-navy-ink">About this event</h2>
-              <p className="mt-5 text-[18px] leading-[1.75] text-slate-600">{event.description}</p>
+              <p className="mt-5 text-[18px] leading-[1.75] text-slate-600 whitespace-pre-line">{event.description}</p>
+              {event.banner && <img src={event.banner} alt={`${event.title} poster`} className="mt-10 w-full max-w-md rounded-[22px] shadow-xl shadow-kfm-navy/15 lg:hidden" />}
               {event.isOnline && event.meetingLink && (
                 <a href={event.meetingLink} target="_blank" rel="noreferrer" className="mt-8 group inline-flex items-center gap-2 h-12 px-6 rounded-full bg-kfm-navy-ink text-white font-semibold hover:bg-kfm-blue transition-colors">
                   Join online <ArrowUpRight className="w-4 h-4" />
@@ -123,7 +124,7 @@ export const EventDetailPage = () => {
                   <Reveal key={e.id} delay={i * 100}>
                     <Link to={`/events/${e.id}`} className="group block">
                       <span className="relative block aspect-[4/3] rounded-[20px] overflow-hidden bg-kfm-navy">
-                        {e.banner && <img src={e.banner} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-[1.2s] ease-out-expo group-hover:scale-110" />}
+                        {e.banner && <img src={e.banner} alt="" loading="lazy" className="w-full h-full object-cover object-top transition-transform duration-[1.2s] ease-out-expo group-hover:scale-110" />}
                         <span className="absolute left-4 top-4 px-3 py-1.5 rounded-full bg-white text-kfm-navy-ink text-xs font-bold">{w.dayMonthYear}</span>
                       </span>
                       <span className="mt-4 block text-xl font-semibold text-kfm-navy-ink group-hover:text-kfm-blue transition-colors">{e.title}</span>

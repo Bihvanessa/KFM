@@ -9,7 +9,7 @@ import { initialWorkers, ROLES, DEPARTMENTS } from '@/features/workers/data/mock
 import { initialLogs } from '@/features/logs/data/mockLogs';
 import { initialDisciples } from '@/features/discipleship/data/mockDiscipleship';
 import { initialGalleryMoments, getMomentAgeDays, isMomentExpired } from '@/features/gallery/data/mockGallery';
-import { initialFeaturedEvent, initialPromoCards } from '@/features/highlights/data/mockHighlights';
+import { initialFeaturedEvent, initialOngoingProgram, initialPromoCards } from '@/features/highlights/data/mockHighlights';
 
 const AppContext = createContext();
 
@@ -138,6 +138,7 @@ export const AppProvider = ({ children }) => {
   // Homepage highlights (Media Team)
   const [featuredEvent, setFeaturedEvent] = useState(initialFeaturedEvent);
   const [promoCards, setPromoCards] = useState(initialPromoCards);
+  const [ongoingProgram, setOngoingProgram] = useState(initialOngoingProgram);
 
   // Pastoral appointments booked from the website (Assistant Pastor)
   const [appointments, setAppointments] = useState([
@@ -607,6 +608,12 @@ export const AppProvider = ({ children }) => {
     showToast('Featured event updated on the homepage.');
   };
 
+  const updateOngoingProgram = (data) => {
+    setOngoingProgram(prev => ({ ...prev, ...data, updatedBy: currentUser?.name, updatedAt: stamp() }));
+    logActivity('Updated Ongoing Programme', data.title || 'Ongoing programme', 'Homepage countdown changed');
+    showToast('Ongoing programme updated.');
+  };
+
   const savePromoCard = (card) => {
     if (card.id) {
       setPromoCards(prev => prev.map(c => c.id === card.id ? { ...c, ...card } : c));
@@ -883,6 +890,8 @@ export const AppProvider = ({ children }) => {
       // Homepage highlights & appointments
       featuredEvent,
       updateFeaturedEvent,
+      ongoingProgram,
+      updateOngoingProgram,
       promoCards,
       savePromoCard,
       deletePromoCard,

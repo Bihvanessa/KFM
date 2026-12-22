@@ -12,6 +12,28 @@ const CardLink = ({ to, className, children }: { to: string; className: string; 
     <Link to={to} className={className}>{children}</Link>
   );
 
+/** A designed flyer: shown whole (never cropped or covered), with the text in a panel below it. */
+const PosterCard = ({ c }: { c: PromoCard }) => (
+  <article className="group relative h-full flex flex-col overflow-hidden rounded-[1.75rem] bg-kfm-navy text-white">
+    <div className="relative overflow-hidden">
+      <img src={c.image} alt={`${c.title} poster`} className="w-full h-auto block transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.04]" />
+    </div>
+    <div className="flex-1 flex flex-col p-7 sm:p-8">
+      <h3 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight leading-tight">{c.title}</h3>
+      <p className="mt-3 text-white/75 leading-relaxed">{c.text}</p>
+      <CardLink
+        to={c.ctaLink}
+        className="mt-auto pt-6 self-start inline-flex items-center gap-2 font-semibold text-white after:absolute after:inset-0"
+      >
+        <span className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover transition-colors">
+          {c.ctaLabel}
+          <ArrowRight className="w-4 h-4 -mr-1 transition-transform duration-300 group-hover:translate-x-1" />
+        </span>
+      </CardLink>
+    </div>
+  </article>
+);
+
 /** "What's happening" — large photo cards managed by the Media Team. */
 export const PromoCards = () => {
   const { promoCards } = useApp() as { promoCards: PromoCard[] };
@@ -40,8 +62,11 @@ export const PromoCards = () => {
 
         <div className={`grid gap-5 sm:gap-6 ${cards.length === 1 ? '' : cards.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'}`}>
           {cards.map((c, i) => (
-            <Reveal key={c.id} delay={i * 120} direction="zoom">
-              <article className="group relative overflow-hidden rounded-[1.75rem] aspect-[4/5] sm:aspect-square bg-kfm-navy">
+            <Reveal key={c.id} delay={i * 120} direction="zoom" className="h-full">
+              {c.kind === 'poster' ? (
+                <PosterCard c={c} />
+              ) : (
+              <article className="group relative overflow-hidden rounded-[1.75rem] aspect-[4/5] sm:aspect-square md:aspect-auto md:h-full md:min-h-[560px] bg-kfm-navy">
                 <img
                   src={c.image}
                   alt=""
@@ -60,6 +85,7 @@ export const PromoCards = () => {
                   </CardLink>
                 </div>
               </article>
+              )}
             </Reveal>
           ))}
         </div>

@@ -1,38 +1,51 @@
-import type { FeaturedEvent, PromoCard } from '@kfm/shared';
-import posterImg from '@/assets/im5.jpeg';
-import worshipImg from '@/assets/im7.jpeg';
+import type { FeaturedEvent, OngoingProgram, PromoCard } from '@kfm/shared';
+import crossoverPoster from '@/assets/posters/crossover-2026.jpg';
+import outreachPoster from '@/assets/posters/new-year-outreach-2027.jpg';
+import prayerPoster from '@/assets/posters/prayer-challenge-2026.jpg';
 import mediaTeamImg from '@/assets/im3.jpeg';
 import choirImg from '@/assets/im2.jpeg';
 
 /**
- * PLACEHOLDER content. The Media Team replaces it from Dashboard → Homepage Highlights.
- * Photos are real KFM service photos.
+ * Starting content until Supabase is connected. The Media Team edits it from
+ * Dashboard → Homepage Highlights. Posters are the church's own flyers.
  */
 export const initialFeaturedEvent: FeaturedEvent = {
   isVisible: true,
-  eyebrow: 'School of the Spirit',
-  title: 'Mountains of Influence',
-  subtitle: 'An evening of teaching, prayer and impartation for every believer called to shape their world.',
-  ministers: 'Prophet Joseph Munary & KFM ministers',
-  date: '2027-01-13',
-  startTime: '18:00',
-  endTime: '20:30',
-  venue: 'KFM Main Sanctuary',
-  address: 'Yaoundé, Centre Region, Cameroon',
-  poster: posterImg,
-  registerLink: '/events',
+  eyebrow: 'Into 2027',
+  title: 'Crossover Service',
+  subtitle: 'Theme: “Birthing forth a new season by travail.” Cross into 2027 in worship, prayer and thanksgiving.',
+  ministers: 'Prophet Joseph Munary',
+  date: '2026-12-31',
+  startTime: '20:00',
+  venue: 'Behind Gendarmerie, Mbankolo',
+  address: 'Yaoundé, Cameroon',
+  poster: crossoverPoster,
+  registerLink: '/events/event-1',
+};
+
+export const initialOngoingProgram: OngoingProgram = {
+  isVisible: true,
+  title: '30 Days Prayer Challenge',
+  focus: 'Praying in tongues every day',
+  leader: 'Prophet Joseph Munary',
+  startDate: '2026-12-02',
+  endDate: '2026-12-31',
+  poster: prayerPoster,
+  ctaLabel: 'Join the challenge',
+  ctaLink: '/contact',
 };
 
 export const initialPromoCards: PromoCard[] = [
   {
     id: 'promo-1',
-    title: 'Crossover Night 2026',
-    text: 'End the year in worship and step into 2027 in prayer. 31 December, from 21:00 — bring your family and friends.',
-    image: worshipImg,
-    ctaLabel: 'Learn more',
-    ctaLink: '/events',
+    title: 'Partner with us: New Year Outreach',
+    text: 'On 2 January 2027 we bring food, clothes and joy to orphanages and vulnerable communities. Donate, sponsor meals, give clothes and supplies, or join the outreach team.',
+    image: outreachPoster,
+    ctaLabel: 'How to partner',
+    ctaLink: '/events/event-6',
     isVisible: true,
     order: 1,
+    kind: 'poster',
   },
   {
     id: 'promo-2',

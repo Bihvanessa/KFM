@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Eye, EyeOff, Pencil, Plus, Trash2, ExternalLink } from 'lucide-react';
-import type { FeaturedEvent, PromoCard } from '@kfm/shared';
+import type { FeaturedEvent, OngoingProgram, PromoCard } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { Modal } from '@/components/ui/Modal';
 import { ImagePicker } from '@/components/ui/ImagePicker';
@@ -35,7 +35,9 @@ const EMPTY_CARD: Omit<PromoCard, 'id' | 'order'> & { id?: string } = {
 
 /** Media Team: content shown on the homepage (featured event spotlight + "What's happening" cards). */
 export const HighlightsMgmtPage = () => {
-  const { featuredEvent, updateFeaturedEvent, promoCards, savePromoCard, deletePromoCard } = useApp() as {
+  const { featuredEvent, updateFeaturedEvent, ongoingProgram, updateOngoingProgram, promoCards, savePromoCard, deletePromoCard } = useApp() as {
+    ongoingProgram: OngoingProgram;
+    updateOngoingProgram: (d: Partial<OngoingProgram>) => void;
     featuredEvent: FeaturedEvent;
     updateFeaturedEvent: (d: Partial<FeaturedEvent>) => void;
     promoCards: PromoCard[];
@@ -45,6 +47,14 @@ export const HighlightsMgmtPage = () => {
 
   const [ev, setEv] = useState<FeaturedEvent>(featuredEvent);
   const [cardForm, setCardForm] = useState<typeof EMPTY_CARD | null>(null);
+  const [prog, setProg] = useState<OngoingProgram>(ongoingProgram);
+  const setProgField = <K extends keyof OngoingProgram>(k: K) => (e: { target: { value: string } }) =>
+    setProg((p) => ({ ...p, [k]: e.target.value }));
+  const saveProgram = (e: FormEvent) => {
+    e.preventDefault();
+    if (prog.endDate < prog.startDate) return;
+    updateOngoingProgram(prog);
+  };
 
   const setField = <K extends keyof FeaturedEvent>(k: K) => (e: { target: { value: string } }) =>
     setEv((p) => ({ ...p, [k]: e.target.value }));
@@ -68,7 +78,7 @@ export const HighlightsMgmtPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-on-surface">Homepage Highlights</h1>
-          <p className="text-xs text-on-surface-variant">Media Team — the featured event and the photo cards visitors see on the homepage</p>
+          <p className="text-xs text-on-surface-variant">Media Team — the featured event, the ongoing programme countdown and the cards visitors see on the homepage</p>
         </div>
         <a href="/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
           View homepage <ExternalLink className="w-3.5 h-3.5" />
@@ -117,8 +127,47 @@ export const HighlightsMgmtPage = () => {
         </div>
       </form>
 
-      {/* Promo cards */}
-      <section className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-5">
+      {/* Ongoing programme (countdown) */}
+      <form onSubmit={saveProgram} className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-black text-on-surface">Ongoing programme</h2>
+            <p className="text-xs text-on-surface-variant">A multi-day programme with a live "days left" countdown (e.g. a 30-day prayer challenge). It hides itself after the end date.</p>
+          </div>
+          <Toggle checked={prog.isVisible} onChange={(v) => setProg((p) => ({ ...p, isVisible: v }))} label="Show on homepage" />
+        </div>
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <label className="block"><Label>Title</Label><input className={inputCls} value={prog.title} onChange={setProgField('title')} required /></label>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <label><Label hint="daily focus">Focus</Label><input className={inputCls} value={prog.focus || ''} onChange={setProgField('focus')} /></label>
+              <label><Label>Led by</Label><input className={inputCls} value={prog.leader || ''} onChange={setProgField('leader')} /></label>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <label><Label>First day</Label><input type="date" className={inputCls} value={prog.startDate} onChange={setProgField('startDate')} required /></label>
+              <label><Label>Last day</Label><input type="date" min={prog.startDate} className={inputCls} value={prog.endDate} onChange={setProgField('endDate')} required /></label>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <label><Label>Button label</Label><input className={inputCls} value={prog.ctaLabel || ''} onChange={setProgField('ctaLabel')} /></label>
+              <label><Label hint="page path or https:// link">Button link</Label><input className={inputCls} value={prog.ctaLink || ''} onChange={setProgField('ctaLink')} /></label>
+            </div>
+          </div>
+          <div>
+            <Label>Poster / flyer</Label>
+            <ImagePicker value={prog.poster || ''} onChange={(src) => setProg((p) => ({ ...p, poster: src }))} />
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <p className="text-[11px] text-on-surface-variant">
+            {ongoingProgram.updatedAt ? `Last saved ${ongoingProgram.updatedAt}${ongoingProgram.updatedBy ? ` by ${ongoingProgram.updatedBy}` : ''}` : 'The countdown updates by itself every day.'}
+          </p>
+          <button type="submit" className="px-6 py-2.5 rounded-full bg-primary text-white font-extrabold text-sm hover:bg-primary-hover shadow">
+            Save programme
+          </button>
+        </div>
+      </form>
+
+      {/* Promo cards */}      <section className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-black text-on-surface">"What's happening" cards</h2>
@@ -171,6 +220,7 @@ export const HighlightsMgmtPage = () => {
               <ImagePicker value={cardForm.image} onChange={(src) => setCardForm({ ...cardForm, image: src })} />
               {!cardForm.image && <p className="mt-1 text-xs text-red-700">Choose a photo.</p>}
             </div>
+            <Toggle checked={cardForm.kind === 'poster'} onChange={(v) => setCardForm({ ...cardForm, kind: v ? 'poster' : 'photo' })} label="This is a designed flyer (show it whole, text below)" />
             <Toggle checked={cardForm.isVisible} onChange={(v) => setCardForm({ ...cardForm, isVisible: v })} label="Show on homepage" />
             <button type="submit" disabled={!cardForm.image} className="w-full py-3 rounded-xl bg-primary text-white font-bold hover:bg-primary-hover disabled:opacity-50">
               Save card

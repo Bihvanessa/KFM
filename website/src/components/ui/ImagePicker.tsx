@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { ImagePlus, Check } from 'lucide-react';
 
 const LIBRARY = Object.values(
-  import.meta.glob('/src/assets/*.{jpeg,jpg,png,webp}', { eager: true, import: 'default' }) as Record<string, string>,
+  import.meta.glob('/src/assets/**/*.{jpeg,jpg,png,webp}', { eager: true, import: 'default' }) as Record<string, string>,
 ).filter((src) => !/logo|hero\.png/.test(src));
 
 /**

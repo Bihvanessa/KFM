@@ -3,24 +3,25 @@ import im1 from '@/assets/im1.jpeg';
 import im2 from '@/assets/im2.jpeg';
 import im3 from '@/assets/im3.jpeg';
 import im4 from '@/assets/im4.jpeg';
-import im7 from '@/assets/im7.jpeg';
+import crossoverPoster from '@/assets/posters/crossover-2026.jpg';
+import outreachPoster from '@/assets/posters/new-year-outreach-2027.jpg';
 
 export const initialEvents = [
   {
     id: 'event-1',
-    title: 'Crossover Night Service',
+    title: 'Crossover Service',
     date: '2026-12-31',
-    time: '9:00 PM',
-    location: 'KFM Main Sanctuary, Yaoundé',
+    time: '8:00 PM',
+    location: 'Behind Gendarmerie, Mbankolo, Yaoundé',
     isOnline: false,
     meetingLink: '',
     description:
-      'Cross into the new year in worship, prayer and thanksgiving. A night of prophetic declarations, testimonies and communion as one church family.',
+      'Theme: "Birthing forth a new season by travail."\n\nCross from 2026 into 2027 in worship, prayer and thanksgiving with Prophet Joseph Munary. Starts 8 pm prompt — come with your family and friends.\n\nEnquiries (call or chat): +237 673 384 168 / +237 682 168 424',
     category: 'Special',
     registeredCount: 412,
     maxCapacity: 600,
     status: 'published',
-    banner: im7,
+    banner: crossoverPoster,
   },
   {
     id: 'event-2',
@@ -81,5 +82,21 @@ export const initialEvents = [
     maxCapacity: 1000,
     status: 'published',
     banner: im1,
+  },
+  {
+    id: 'event-6',
+    title: 'Partner with us: New Year Outreach',
+    date: '2027-01-02',
+    time: '9:00 AM',
+    location: 'Orphanages & vulnerable communities, Yaoundé',
+    isOnline: false,
+    meetingLink: '',
+    description:
+      'Our annual New Year outreach to the less privileged: bringing hope, food, clothes and joy to orphanages and vulnerable communities. Let us touch lives together as we step into the new year.\n\nHow you can partner: donate funds · sponsor meals · give clothes and supplies · join the outreach team.\n\nDonations and financial partnership (Mbiniwoh Munary Anubeb):\nMTN Mobile Money: +237 672 374 397\nOrange Money: +237 696 133 719\nUBA: 06068016760\n\nInquiries, volunteering and drop-offs: 679 023 710 / 650 910 366',
+    category: 'Outreach',
+    registeredCount: 38,
+    maxCapacity: 120,
+    status: 'published',
+    banner: outreachPoster,
   },
 ];

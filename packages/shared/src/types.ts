@@ -189,6 +189,26 @@ export interface PromoCard {
   ctaLink: string;
   isVisible: boolean;
   order: number;
+  /** 'poster': a designed flyer, shown whole with the text below it. Default 'photo': text over the picture. */
+  kind?: 'photo' | 'poster';
+}
+
+/** ongoing_program — a multi-day programme in progress (e.g. a 30-day prayer challenge), Media Team. */
+export interface OngoingProgram {
+  isVisible: boolean;
+  title: string;
+  /** Short line shown with the title, e.g. the daily focus */
+  focus?: string;
+  leader?: string;
+  /** Inclusive, YYYY-MM-DD */
+  startDate: ISODate;
+  /** Inclusive, YYYY-MM-DD; the programme ends at 23:59 WAT that day */
+  endDate: ISODate;
+  poster?: string;
+  ctaLabel?: string;
+  ctaLink?: string;
+  updatedBy?: string;
+  updatedAt?: ISODateTime;
 }
 
 export type AppointmentStatus = 'Pending' | 'Confirmed' | 'Completed' | 'Cancelled';

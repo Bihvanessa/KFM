@@ -6,6 +6,7 @@ import { useApp } from '@/app/AppContext';
 import { PageHero, SectionHeading } from '@/components/ui/PageHero';
 import { Reveal } from '@/components/ui/Reveal';
 import { EventRegistrationModal, todayIso } from '@/features/events/components/EventRegistration';
+import { OngoingProgram } from '@/features/highlights/components/OngoingProgram';
 import { downloadIcs, eventStart, formatEventDate, to24h } from '@/lib/calendar';
 import heroImg from '@/assets/im3.jpeg';
 
@@ -78,7 +79,7 @@ const EventRow = ({ e, past, onRegister }: { e: ChurchEvent; past: boolean; onRe
       </div>
 
       <Link to={`/events/${e.id}`} className="relative block aspect-[16/10] md:aspect-[4/3] rounded-[20px] overflow-hidden bg-kfm-navy">
-        {e.banner && <img src={e.banner} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-[1.2s] ease-out-expo group-hover:scale-110" />}
+        {e.banner && <img src={e.banner} alt="" loading="lazy" className="w-full h-full object-cover object-top transition-transform duration-[1.2s] ease-out-expo group-hover:scale-110" />}
         {e.category && (
           <span className="absolute left-3 top-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur text-[11px] font-bold uppercase tracking-[0.12em] text-kfm-navy-ink">
             {e.category}
@@ -143,7 +144,8 @@ export const EventsPage = () => {
         size="lg"
         eyebrow={next ? 'Next up' : 'Events'}
         title={next ? next.title : 'Gather with us.'}
-        image={next?.banner || heroImg}
+        image={heroImg}
+        poster={next?.banner}
         intro={
           next ? (
             <>
@@ -171,6 +173,8 @@ export const EventsPage = () => {
           </div>
         )}
       </PageHero>
+
+      <OngoingProgram compact />
 
       {/* Every week */}
       <section className="pt-20 sm:pt-24">

@@ -13,13 +13,15 @@ interface PageHeroProps {
   /** Bottom strip inside the panel (stats, quick facts) */
   footer?: ReactNode;
   size?: 'md' | 'lg';
+  /** A poster/flyer shown whole on the right (large screens), floating. */
+  poster?: string;
 }
 
 /**
  * Rounded, inset dark photo panel used at the top of inner pages — same language as the
  * homepage hero, shorter. The transparent header sits on top of it (see lib/heroRoutes).
  */
-export const PageHero = ({ eyebrow, title, accentWords = [], intro, image, children, footer, size = 'md' }: PageHeroProps) => (
+export const PageHero = ({ eyebrow, title, accentWords = [], intro, image, children, footer, size = 'md', poster }: PageHeroProps) => (
   <section
     className={`relative m-1.5 sm:m-3 rounded-[22px] sm:rounded-[30px] overflow-hidden isolate bg-kfm-navy text-white flex flex-col ${
       size === 'lg' ? 'min-h-[max(620px,min(78svh,820px))]' : 'min-h-[max(520px,min(64svh,680px))]'
@@ -30,7 +32,8 @@ export const PageHero = ({ eyebrow, title, accentWords = [], intro, image, child
     <div className="absolute inset-0 -z-10 bg-gradient-to-r from-kfm-navy/70 via-transparent to-transparent" />
 
     <div className="flex-1 flex items-end">
-      <div className="max-w-7xl w-full mx-auto px-5 sm:px-8 pt-32 pb-10 sm:pb-14">
+      <div className="max-w-7xl w-full mx-auto px-5 sm:px-8 pt-32 pb-10 sm:pb-14 lg:grid lg:grid-cols-12 lg:gap-12 lg:items-end">
+        <div className={poster ? 'lg:col-span-8' : 'lg:col-span-12'}>
         <p className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.24em] text-sky-300 animate-[word-rise_0.9s_cubic-bezier(0.16,1,0.3,1)_both]">
           <span className="w-10 h-px bg-sky-300" /> {eyebrow}
         </p>
@@ -43,6 +46,14 @@ export const PageHero = ({ eyebrow, title, accentWords = [], intro, image, child
           </div>
         )}
         {children && <div className="mt-8 animate-[word-rise_1s_0.6s_cubic-bezier(0.16,1,0.3,1)_both]">{children}</div>}
+        </div>
+        {poster && (
+          <div className="hidden lg:block lg:col-span-4 animate-[pop-in_1s_0.3s_cubic-bezier(0.16,1,0.3,1)_both]">
+            <div className="animate-float" style={{ ['--tilt' as string]: '3deg' }}>
+              <img src={poster} alt="" className="block ml-auto w-auto max-w-full max-h-[440px] rounded-[22px] shadow-2xl shadow-black/50 ring-1 ring-white/15" />
+            </div>
+          </div>
+        )}
       </div>
     </div>
 

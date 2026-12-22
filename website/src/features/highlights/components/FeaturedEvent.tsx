@@ -157,7 +157,7 @@ export const FeaturedEvent = () => {
             <div className="absolute inset-6 rounded-[2rem] bg-sky-400/30 blur-3xl" aria-hidden="true" />
             <div className="animate-float" style={{ ['--tilt' as string]: '3deg' }}>
               <div className="group rounded-[1.75rem] overflow-hidden ring-1 ring-white/20 shadow-2xl shadow-black/50 transition-transform duration-700 ease-out-expo hover:[transform:rotateY(-8deg)_rotateX(4deg)_scale(1.02)]">
-                <img src={ev.poster} alt={`${ev.title} poster`} className="w-full aspect-[4/5] object-cover" />
+                <img src={ev.poster} alt={`${ev.title} poster`} className="w-full h-auto block" />
               </div>
             </div>
           </div>
