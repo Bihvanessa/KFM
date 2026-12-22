@@ -53,7 +53,7 @@ export const EventRegistrationModal = ({ event, onClose }: { event: ChurchEvent 
           </span>
           <p className="mt-6 text-xl font-semibold text-kfm-navy-ink">See you at {event.title}!</p>
           <p className="mt-2 text-slate-600">
-            {when.weekday}, {when.dayMonthYear} at {when.time}. A confirmation will be sent to <strong>{form.email}</strong>.
+            {when.weekday}, {when.dayMonthYear}{when.time && <> at {when.time}</>}. A confirmation will be sent to <strong>{form.email}</strong>.
           </p>
           <button onClick={onClose} className="mt-7 h-12 px-7 rounded-full bg-kfm-navy-ink text-white font-semibold hover:bg-kfm-blue transition-colors">
             Done
@@ -66,7 +66,7 @@ export const EventRegistrationModal = ({ event, onClose }: { event: ChurchEvent 
             <div className="min-w-0">
               <p className="font-semibold text-kfm-navy-ink truncate">{event.title}</p>
               <p className="text-sm text-slate-500">
-                {when.dayMonthYear} · {when.time} · {event.location}
+                {when.dayMonthYear}{when.at} · {event.location}
               </p>
             </div>
           </div>

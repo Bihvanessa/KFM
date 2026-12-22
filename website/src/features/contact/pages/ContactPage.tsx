@@ -66,7 +66,7 @@ export const ContactPage = () => {
   const channels = [
     { icon: <Phone className="w-5 h-5" />, label: 'Call the office', value: CONTACT.phone, href: `tel:${tel}` },
     { icon: <Phone className="w-5 h-5" />, label: 'Second line', value: CONTACT.phoneAlt, href: `tel:${CONTACT.phoneAlt.replace(/\s/g, '')}` },
-    { icon: <SocialIcon name="whatsapp" className="w-5 h-5" />, label: 'WhatsApp', value: 'Chat with us', href: whatsapp, external: true },
+    { icon: <SocialIcon name="whatsapp" className="w-5 h-5" />, label: 'WhatsApp group', value: 'Join our community', href: whatsapp, external: true },
     { icon: <Mail className="w-5 h-5" />, label: 'Email', value: CONTACT.email, href: `mailto:${CONTACT.email}` },
     { icon: <MapPin className="w-5 h-5" />, label: 'Visit', value: 'Get directions', href: CONTACT.mapsUrl, external: true },
   ];

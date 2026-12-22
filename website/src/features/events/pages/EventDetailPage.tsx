@@ -25,13 +25,13 @@ export const EventDetailPage = () => {
     .slice(0, 3);
 
   const facts = [
-    { icon: Clock, label: when.weekday, value: `${when.dayMonthYear} · ${when.time}` },
+    { icon: Clock, label: when.weekday, value: `${when.dayMonthYear}${when.at}` },
     { icon: event.isOnline ? Wifi : MapPin, label: event.isOnline ? 'Online' : 'Venue', value: event.location },
   ];
 
   return (
     <>
-      <PageHero eyebrow={event.category || 'Event'} title={event.title} image={fallback} poster={event.banner} intro={`${when.weekday}, ${when.dayMonthYear} · ${when.time}`}>
+      <PageHero eyebrow={event.category || 'Event'} title={event.title} image={fallback} poster={event.banner} intro={`${when.weekday}, ${when.dayMonthYear}${when.at}`}>
         {!past && (
           <div className="flex flex-wrap gap-3">
             <button onClick={() => setRegistering(event)} className="h-14 px-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors">
@@ -128,7 +128,7 @@ export const EventDetailPage = () => {
                         <span className="absolute left-4 top-4 px-3 py-1.5 rounded-full bg-white text-kfm-navy-ink text-xs font-bold">{w.dayMonthYear}</span>
                       </span>
                       <span className="mt-4 block text-xl font-semibold text-kfm-navy-ink group-hover:text-kfm-blue transition-colors">{e.title}</span>
-                      <span className="mt-1 block text-sm text-slate-500">{w.weekday} · {w.time}</span>
+                      <span className="mt-1 block text-sm text-slate-500">{w.weekday}{w.at}</span>
                     </Link>
                   </Reveal>
                 );

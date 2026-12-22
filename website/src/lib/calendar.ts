@@ -27,8 +27,13 @@ const endOrDefault = (e: CalendarEvent) => {
 /** The event's start as a Date (used for countdowns). */
 export const eventStart = (date: string, startTime: string) => {
   const [y, m, d] = date.split('-').map(Number);
-  const [hh, mm] = startTime.split(':').map(Number);
+  const [hh, mm] = (startTime || '00:00').split(':').map(Number);
   return new Date(Date.UTC(y, m - 1, d, hh - WAT_OFFSET_HOURS, mm));
+};
+
+const nextDay = (date: string) => {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10).replace(/-/g, '');
 };
 
 const escapeIcs = (s = '') => s.replace(/\\/g, '\\\\').replace(/[,;]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
@@ -42,8 +47,10 @@ export const downloadIcs = (e: CalendarEvent) => {
     'BEGIN:VEVENT',
     `UID:${Date.now()}@kfmchurch.org`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`,
-    `DTSTART:${toUtcStamp(e.date, e.startTime)}`,
-    `DTEND:${toUtcStamp(e.date, endOrDefault(e))}`,
+    // No start time → an all-day event
+    ...(e.startTime
+      ? [`DTSTART:${toUtcStamp(e.date, e.startTime)}`, `DTEND:${toUtcStamp(e.date, endOrDefault(e))}`]
+      : [`DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${nextDay(e.date)}`]),
     `SUMMARY:${escapeIcs(e.title)}`,
     `DESCRIPTION:${escapeIcs(e.description)}`,
     `LOCATION:${escapeIcs(e.location)}`,
@@ -60,7 +67,7 @@ export const downloadIcs = (e: CalendarEvent) => {
   URL.revokeObjectURL(url);
 };
 
-/** "Friday", "8th Jan, 2027", "6:00 PM" style parts for display. */
+/** "Friday", "8th Jan, 2027", "6:00 PM" style parts for display. 	ime and t are empty when the event has no set time. */
 export const formatEventDate = (date: string, time: string) => {
   const d = eventStart(date, time);
   const opts = { timeZone: 'Africa/Douala' } as const;
@@ -70,12 +77,15 @@ export const formatEventDate = (date: string, time: string) => {
     weekday: d.toLocaleDateString('en-GB', { ...opts, weekday: 'long' }),
     dayMonthYear: `${day}${suffix} ${d.toLocaleDateString('en-GB', { ...opts, month: 'short' })}, ${date.slice(0, 4)}`,
     monthYear: d.toLocaleDateString('en-GB', { ...opts, month: 'long', year: 'numeric' }),
-    time: d.toLocaleTimeString('en-US', { ...opts, hour: 'numeric', minute: '2-digit' }),
+    time: time ? d.toLocaleTimeString('en-US', { ...opts, hour: 'numeric', minute: '2-digit' }) : '',
+    /** " · 6:00 PM", or "" with no set time — append after the date */
+    at: time ? ` · ${d.toLocaleTimeString('en-US', { ...opts, hour: 'numeric', minute: '2-digit' })}` : '',
   };
 };
 
-/** "6:30 PM" / "18:30" → "18:30". Falls back to "09:00" when unparseable. */
+/** "6:30 PM" / "18:30" → "18:30". Empty when no time is set; "09:00" when unparseable. */
 export const to24h = (time: string) => {
+  if (!time?.trim()) return '';
   const m = time.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
   if (!m) return '09:00';
   let h = Number(m[1]);

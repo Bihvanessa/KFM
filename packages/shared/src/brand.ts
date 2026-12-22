@@ -31,7 +31,7 @@ export const SOCIAL_LINKS = [
   { key: 'youtube', label: 'YouTube', url: '' },
   { key: 'facebook', label: 'Facebook', url: '' },
   { key: 'instagram', label: 'Instagram', url: '' },
-  { key: 'whatsapp', label: 'WhatsApp', url: 'https://wa.me/237680770818' },
+  { key: 'whatsapp', label: 'WhatsApp', url: 'https://chat.whatsapp.com/FdMQ12HdbOQIJ9VY3rMj3D' },
 ] as const;
 
 export type SocialKey = (typeof SOCIAL_LINKS)[number]['key'];

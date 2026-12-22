@@ -92,7 +92,7 @@ const EventRow = ({ e, past, onRegister }: { e: ChurchEvent; past: boolean; onRe
           {e.title}
         </Link>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-slate-500">
-          <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4" /> {when.weekday}, {when.time}</span>
+          <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4" /> {when.weekday}{when.time && `, ${when.time}`}</span>
           <span className="inline-flex items-center gap-1.5">
             {e.isOnline ? <Wifi className="w-4 h-4" /> : <MapPin className="w-4 h-4" />} {e.location}
           </span>
@@ -149,7 +149,7 @@ export const EventsPage = () => {
         intro={
           next ? (
             <>
-              {formatEventDate(next.date, to24h(next.time)).weekday}, {formatEventDate(next.date, to24h(next.time)).dayMonthYear} · {formatEventDate(next.date, to24h(next.time)).time} — {next.location}
+              {formatEventDate(next.date, to24h(next.time)).weekday}, {formatEventDate(next.date, to24h(next.time)).dayMonthYear}{formatEventDate(next.date, to24h(next.time)).at} — {next.location}
             </>
           ) : (
             'Services, conferences and fellowship days — there is always a seat for you.'

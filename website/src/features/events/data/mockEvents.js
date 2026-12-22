@@ -87,7 +87,7 @@ export const initialEvents = [
     id: 'event-6',
     title: 'Partner with us: New Year Outreach',
     date: '2027-01-02',
-    time: '9:00 AM',
+    time: '', // no set time — only the date is shown
     location: 'Orphanages & vulnerable communities, Yaoundé',
     isOnline: false,
     meetingLink: '',
