@@ -35,7 +35,9 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
  * photo fills the screen, then the headline, buttons and service times come in. The hero is sticky
  * inside a tall track; progress comes from useScrollProgress. Reduced motion: a normal, static hero.
  */
-export const HeroSection = () => {
+export type HeroVariant = 'words' | 'window';
+
+export const HeroSection = ({ variant = 'words' }: { variant?: HeroVariant }) => {
   // Landscape group photos first; portraits later (they crop tightly on wide screens).
   const images: string[] = [...getHeroImages()].sort((a: string, b: string) => rank(a) - rank(b));
   const [active, setActive] = useState(0);
@@ -57,6 +59,11 @@ export const HeroSection = () => {
   const cueRef = useRef<HTMLDivElement>(null);
   const geo = useRef<{ ox: number; oy: number; target: number } | null>(null);
   const revealedRef = useRef(reduced);
+  // "window" variant
+  const winRef = useRef<HTMLDivElement>(null);
+  const gapRef = useRef<HTMLDivElement>(null);
+  const wordARef = useRef<HTMLSpanElement>(null);
+  const wordBRef = useRef<HTMLSpanElement>(null);
 
   const go = (i: number) => {
     const next = (i + images.length) % images.length;
@@ -104,6 +111,36 @@ export const HeroSection = () => {
 
   const onProgress = useCallback((p: number) => {
     if (reduced) return;
+    const win = winRef.current;
+    if (win) {
+      // A small photo window in the middle opens out to the whole hero; the words slide apart.
+      const W = win.offsetWidth;
+      const H = win.offsetHeight;
+      const wide = W >= 1024;
+      const w0 = wide ? Math.min(W * 0.34, 540) : W * 0.64;
+      const h0 = wide ? Math.min(H * 0.54, 580) : Math.min(H * 0.3, w0 * 1.05);
+      const t = smooth(clamp((p - ZOOM_FROM) / (ZOOM_TO - ZOOM_FROM)));
+      const e = t;
+      const ix = ((W - w0) / 2) * (1 - e);
+      const iy = ((H - h0) / 2) * (1 - e);
+      const rad = 28 * (1 - e);
+      win.style.clipPath = `inset(${iy.toFixed(1)}px ${ix.toFixed(1)}px round ${rad.toFixed(1)}px)`;
+      if (gapRef.current) {
+        gapRef.current.style.width = `${w0}px`;
+        gapRef.current.style.height = `${h0}px`;
+      }
+      const push = (wide ? W : H) * 0.55 * e;
+      const fade = String(1 - clamp(t * 1.6));
+      const axis = wide ? 'X' : 'Y';
+      if (wordARef.current) {
+        wordARef.current.style.transform = `translate${axis}(${-push}px)`;
+        wordARef.current.style.opacity = fade;
+      }
+      if (wordBRef.current) {
+        wordBRef.current.style.transform = `translate${axis}(${push}px)`;
+        wordBRef.current.style.opacity = fade;
+      }
+    }
     const layer = maskRef.current;
     if (layer) {
       if (!geo.current) geo.current = measure();
@@ -150,7 +187,12 @@ export const HeroSection = () => {
         }}
       >
         {/* Photos: scroll "camera" layer › per slide fade › settle › slow drift */}
-        <div className="absolute inset-0" aria-hidden="true">
+        <div
+          ref={winRef}
+          className="absolute inset-0"
+          aria-hidden="true"
+          style={reduced || variant !== 'window' ? undefined : { clipPath: 'inset(30% 33% round 28px)' }}
+        >
           <div ref={photosRef} className="absolute inset-0" style={reduced ? undefined : { transform: 'scale(1.18)' }}>
             {images.map((src, i) => {
               const state = !ready ? 'waiting' : i === active ? 'active' : i === leaving ? 'leaving' : 'waiting';
@@ -258,7 +300,7 @@ export const HeroSection = () => {
         </div>
 
         {/* The words: navy layer, white letters, multiply → the photos show through the letters */}
-        {!reduced && (
+        {!reduced && variant === 'words' && (
           <div
             ref={maskRef}
             aria-hidden="true"
@@ -276,10 +318,24 @@ export const HeroSection = () => {
           </div>
         )}
 
+        {/* The window: KNOW · [photos] · JESUS. — the words part as the window opens */}
+        {!reduced && variant === 'window' && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 z-10 flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-8 pointer-events-none text-white font-extrabold uppercase leading-[0.85] tracking-[-0.04em] text-[min(17vw,10svh)] lg:text-[min(8vw,17svh)] animate-[pop-in_1.2s_cubic-bezier(0.16,1,0.3,1)_both]"
+          >
+            <span ref={wordARef} className="block">Know</span>
+            <div ref={gapRef} className="shrink-0" />
+            <span ref={wordBRef} className="block">
+              Jesus<span className="text-kfm-rose">.</span>
+            </span>
+          </div>
+        )}
+
         {/* Intro caption + scroll cue (above the words, fades on first scroll) */}
         {!reduced && (
           <div ref={cueRef} className="absolute inset-x-0 bottom-0 z-20 pointer-events-none px-6 pb-28 lg:pb-10 flex flex-col items-center gap-4 text-center">
-            <p className="text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.28em] text-sky-200/90 animate-word-rise" style={{ animationDelay: '500ms' }}>
+            <p className={`${variant === 'window' ? 'hidden lg:block' : ''} text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.28em] text-sky-200/90 animate-word-rise`} style={{ animationDelay: '500ms' }}>
               {BRAND.name} · {BRAND.city}
             </p>
             <span className="flex flex-col items-center gap-2 text-white/70 text-xs font-semibold animate-word-rise" style={{ animationDelay: '800ms' }}>
