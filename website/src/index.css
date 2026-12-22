@@ -60,6 +60,19 @@ html, body {
   transform: none;
 }
 
+/* ---------- Scroll-linked assembly (see components/ui/Assemble.tsx) ----------
+   --t (0 → 1) is set from JS as the piece scrolls into place; --e is an ease-out of it. */
+.assemble {
+  --e: calc(1 - (1 - var(--t, 0)) * (1 - var(--t, 0)) * (1 - var(--t, 0)));
+  --u: calc(1 - var(--e));
+  transform:
+    translate3d(calc(var(--ax, 0px) * var(--u)), calc(var(--ay, 0px) * var(--u)), 0)
+    rotate(calc(var(--ar, 0deg) * var(--u)))
+    scale(calc(1 - (1 - var(--as, 1)) * var(--u)));
+  opacity: calc(var(--t, 0) * 2.2);
+  will-change: transform, opacity;
+}
+
 /* Hero: very slow push-in of the active photo (inline animation in HeroSection) */
 @keyframes hero-drift {
   from { transform: scale(1) translate(0, 0); }
@@ -93,6 +106,7 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal, .reveal[data-reveal] { opacity: 1; transform: none; transition: none; }
+  .assemble { opacity: 1; transform: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

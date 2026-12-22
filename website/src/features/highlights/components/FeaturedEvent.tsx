@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarPlus, MapPin } from 'lucide-react';
 import type { FeaturedEvent as FeaturedEventData } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
-import { Reveal } from '@/components/ui/Reveal';
+import { Assemble } from '@/components/ui/Assemble';
 import { downloadIcs, eventStart, formatEventDate, mapsLink } from '@/lib/calendar';
 
 const useCountdown = (target: Date) => {
@@ -93,70 +93,75 @@ export const FeaturedEvent = () => {
       />
 
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-16 items-center">
+        {/* Everything flies in from different sides and comes together as you scroll */}
         <div className="lg:col-span-7">
-          <Reveal>
+          <Assemble x={-140}>
             <p className="flex items-center gap-3 text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.22em] text-sky-300">
               <span className="w-10 h-px bg-sky-300" />
               {ev.eyebrow} · {when.monthYear}
             </p>
-          </Reveal>
-          <Reveal delay={80}>
+          </Assemble>
+          <Assemble x={-260} rotate={-3} delay={0.06}>
             <h2
               id="featured-title"
               className="mt-5 font-display text-[clamp(2.8rem,6.5vw,5.4rem)] leading-[0.95] font-semibold tracking-tight bg-gradient-to-br from-white via-white to-sky-300 bg-clip-text text-transparent pb-2"
             >
               {ev.title}
             </h2>
-          </Reveal>
+          </Assemble>
           {ev.ministers && (
-            <Reveal delay={140}>
+            <Assemble x={-180} delay={0.12}>
               <p className="mt-4 text-white/75 text-lg">
                 Ministering: <strong className="text-white">{ev.ministers}</strong>
               </p>
-            </Reveal>
+            </Assemble>
           )}
           {ev.subtitle && (
-            <Reveal delay={180}>
+            <Assemble y={70} delay={0.16}>
               <p className="mt-3 text-white/60 max-w-xl leading-relaxed">{ev.subtitle}</p>
-            </Reveal>
+            </Assemble>
           )}
 
-          {/* Date / venue card */}
-          <Reveal delay={240}>
-            <div className="mt-9 flex flex-col sm:flex-row rounded-2xl overflow-hidden shadow-2xl shadow-black/30 max-w-xl">
-              <div className="sm:w-[42%] bg-white/10 backdrop-blur-md px-6 py-5 border border-white/10 sm:border-r-0 rounded-t-2xl sm:rounded-none sm:rounded-l-2xl">
+          {/* Date / venue card — the two halves slide in from opposite sides and snap together */}
+          <div className="mt-9 flex flex-col sm:flex-row max-w-xl drop-shadow-2xl">
+            <Assemble x={-300} rotate={-6} delay={0.1} className="sm:w-[42%]">
+              <div className="h-full bg-white/10 backdrop-blur-md px-6 py-5 border border-white/10 sm:border-r-0 rounded-t-2xl sm:rounded-none sm:rounded-l-2xl">
                 <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-sky-200">{when.weekday}</p>
                 <p className="mt-1 font-display text-2xl font-semibold">{when.dayMonthYear}</p>
                 <p className="mt-0.5 text-sky-200 font-semibold">{when.time} (WAT)</p>
               </div>
-              <div className="flex-1 bg-kfm-blue px-6 py-5">
+            </Assemble>
+            <Assemble x={320} rotate={6} delay={0.14} className="flex-1">
+              <div className="h-full bg-kfm-blue px-6 py-5 rounded-b-2xl sm:rounded-none sm:rounded-r-2xl">
                 <p className="font-display text-2xl font-semibold leading-tight">{ev.venue}</p>
                 {ev.address && <p className="mt-1.5 text-white/80 text-sm leading-relaxed">{ev.address}</p>}
               </div>
-            </div>
-          </Reveal>
+            </Assemble>
+          </div>
 
-          {/* Countdown */}
-          <Reveal delay={300}>
-            {done ? (
+          {/* Countdown — the boxes tumble up from below, one after another */}
+          {done ? (
+            <Assemble y={60} delay={0.2}>
               <p className="mt-7 inline-flex items-center gap-2 text-sky-200 font-semibold">
                 <span className="w-2 h-2 rounded-full bg-kfm-rose animate-pulse" /> Happening now — join us!
               </p>
-            ) : (
-              <div className="mt-7 flex gap-3" aria-label="Time until the event">
-                {parts.map((p) => (
-                  <div key={p.label} className="w-[4.5rem] sm:w-20 rounded-xl border border-white/15 bg-white/5 py-3 text-center">
+            </Assemble>
+          ) : (
+            <div className="mt-7 flex gap-3" aria-label="Time until the event">
+              {parts.map((p, i) => (
+                <Assemble key={p.label} y={120 + i * 30} rotate={i % 2 ? 10 : -10} scale={0.7} delay={0.18 + i * 0.05}>
+                  <div className="w-[4.5rem] sm:w-20 rounded-xl border border-white/15 bg-white/5 py-3 text-center">
                     <p className="font-display text-2xl sm:text-3xl font-semibold tabular-nums">{String(p.value).padStart(2, '0')}</p>
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">{p.label}</p>
                   </div>
-                ))}
-              </div>
-            )}
-          </Reveal>
+                </Assemble>
+              ))}
+            </div>
+          )}
 
           {/* Actions */}
-          <Reveal delay={360}>
-            <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Assemble y={90} delay={0.26}>
               {isExternal(ev.registerLink) ? (
                 <a href={ev.registerLink} target="_blank" rel="noreferrer" className={registerClass}>
                   Register <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -166,6 +171,8 @@ export const FeaturedEvent = () => {
                   Register <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               )}
+            </Assemble>
+            <Assemble y={90} delay={0.3}>
               <button
                 onClick={() =>
                   downloadIcs({
@@ -181,6 +188,8 @@ export const FeaturedEvent = () => {
               >
                 <CalendarPlus className="w-4 h-4" /> Add to calendar
               </button>
+            </Assemble>
+            <Assemble y={90} delay={0.34}>
               <a
                 href={mapsLink(location)}
                 target="_blank"
@@ -189,12 +198,12 @@ export const FeaturedEvent = () => {
               >
                 <MapPin className="w-4 h-4" /> Get directions
               </a>
-            </div>
-          </Reveal>
+            </Assemble>
+          </div>
         </div>
 
-        {/* Poster */}
-        <Reveal direction="right" delay={150} className="lg:col-span-5">
+        {/* Poster — swings in from the right */}
+        <Assemble x={360} y={60} rotate={14} scale={0.8} delay={0.04} className="lg:col-span-5">
           <div className="relative mx-auto max-w-md [perspective:1200px]">
             <div className="absolute inset-6 rounded-[2rem] bg-sky-400/30 blur-3xl" aria-hidden="true" />
             <div className="animate-float" style={{ ['--tilt' as string]: '3deg' }}>
@@ -203,7 +212,7 @@ export const FeaturedEvent = () => {
               </TiltCard>
             </div>
           </div>
-        </Reveal>
+        </Assemble>
       </div>
     </section>
   );

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import type { PromoCard } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
-import { Reveal } from '@/components/ui/Reveal';
+import { Assemble } from '@/components/ui/Assemble';
 
 const CardLink = ({ to, className, children }: { to: string; className: string; children: ReactNode }) =>
   /^https?:\/\//.test(to) ? (
@@ -41,28 +41,28 @@ export const PromoCards = () => {
   if (cards.length === 0) return null;
 
   return (
-    <section id="happening" className="bg-white py-24 sm:py-32">
+    <section id="happening" className="bg-white py-24 sm:py-32 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
-          <Reveal>
+          <Assemble x={-160}>
             <p className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.24em] text-kfm-blue">
               <span className="w-10 h-px bg-kfm-blue" /> Events & moments
             </p>
             <h2 className="mt-4 font-display text-[clamp(2.2rem,4.5vw,3.5rem)] leading-[1.02] font-medium tracking-tight text-kfm-navy-ink">
               What's happening
             </h2>
-          </Reveal>
-          <Reveal delay={100}>
+          </Assemble>
+          <Assemble x={160} delay={0.08}>
             <Link to="/events" className="group inline-flex items-center gap-2 font-bold text-kfm-navy-ink">
               <span className="link-underline">See all events</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
-          </Reveal>
+          </Assemble>
         </div>
 
         <div className={`grid gap-5 sm:gap-6 ${cards.length === 1 ? '' : cards.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'}`}>
           {cards.map((c, i) => (
-            <Reveal key={c.id} delay={i * 120} direction="zoom" className="h-full">
+            <Assemble key={c.id} x={i % 2 ? 240 : -240} y={140} rotate={i % 2 ? 7 : -7} scale={0.85} delay={0.05 + i * 0.08} className="h-full">
               {c.kind === 'poster' ? (
                 <PosterCard c={c} />
               ) : (
@@ -86,7 +86,7 @@ export const PromoCards = () => {
                 </div>
               </article>
               )}
-            </Reveal>
+            </Assemble>
           ))}
         </div>
       </div>
