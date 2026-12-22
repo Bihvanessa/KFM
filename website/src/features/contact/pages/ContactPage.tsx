@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Check, Mail, MapPin, Phone } from 'lucide-rea
 import { CONTACT, SERVICE_TIMES, SOCIAL_LINKS, contactMessageSchema, fieldErrors } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { PageHero } from '@/components/ui/PageHero';
-import { Reveal } from '@/components/ui/Reveal';
+import { Assemble } from '@/components/ui/Assemble';
 import { SocialIcon } from '@/components/ui/SocialIcon';
 import heroImg from '@/assets/im4.jpeg';
 
@@ -82,10 +82,10 @@ export const ContactPage = () => {
       />
 
       {/* Quick channels */}
-      <section className="pt-6 sm:pt-8">
+      <section className="pt-6 sm:pt-8 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {channels.map((c, i) => (
-            <Reveal key={c.label} delay={i * 70}>
+            <Assemble key={c.label} y={150 + (i % 5) * 25} rotate={i % 2 ? 9 : -9} scale={0.8} delay={(i % 5) * 0.05}>
               <a
                 href={c.href}
                 {...(c.external ? { target: '_blank', rel: 'noreferrer' } : {})}
@@ -95,10 +95,10 @@ export const ContactPage = () => {
                   {c.icon}
                 </span>
                 <span className="mt-8 text-sm text-slate-500 transition-colors group-hover:text-white/60">{c.label}</span>
-                <span className="mt-1 font-semibold text-kfm-navy-ink break-all sm:break-normal transition-colors group-hover:text-white">{c.value}</span>
+                <span className="mt-1 text-[15px] sm:text-base font-semibold text-kfm-navy-ink [overflow-wrap:anywhere] transition-colors group-hover:text-white">{c.value}</span>
                 <ArrowUpRight className="absolute right-5 top-5 w-5 h-5 text-slate-400 transition-all duration-300 group-hover:text-white group-hover:rotate-45" />
               </a>
-            </Reveal>
+            </Assemble>
           ))}
         </div>
       </section>
@@ -106,7 +106,7 @@ export const ContactPage = () => {
       {/* Form */}
       <section className="py-24 sm:py-28 overflow-x-clip">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-14 lg:gap-16">
-          <Reveal direction="left" className="lg:col-span-5">
+          <Assemble x={-240} className="lg:col-span-5">
             <p className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.24em] text-kfm-blue">
               <span className="w-10 h-px bg-kfm-blue" /> Send a message
             </p>
@@ -134,9 +134,9 @@ export const ContactPage = () => {
                 </ul>
               </div>
             </div>
-          </Reveal>
+          </Assemble>
 
-          <Reveal direction="right" delay={100} className="lg:col-span-7">
+          <Assemble x={240} rotate={3} delay={0.06} className="lg:col-span-7">
             {sent ? (
               <div className="rounded-[24px] bg-kfm-ice/70 p-10 text-center">
                 <span className="mx-auto w-16 h-16 rounded-full bg-kfm-blue text-white flex items-center justify-center animate-pop-in">
@@ -192,14 +192,14 @@ export const ContactPage = () => {
                 </button>
               </form>
             )}
-          </Reveal>
+          </Assemble>
         </div>
       </section>
 
       {/* Map + appointment */}
-      <section className="pb-24 sm:pb-28">
+      <section className="pb-24 sm:pb-28 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-4">
-          <Reveal className="lg:col-span-8 relative rounded-[26px] overflow-hidden bg-kfm-ice min-h-[380px]">
+          <Assemble x={-260} rotate={-4} scale={0.9} className="lg:col-span-8"><div className="relative h-full rounded-[26px] overflow-hidden bg-kfm-ice min-h-[380px]">
             <iframe
               title="Map to KFM Global"
               src={MAP_EMBED}
@@ -215,8 +215,8 @@ export const ContactPage = () => {
             >
               <MapPin className="w-4 h-4" /> Open in Google Maps
             </a>
-          </Reveal>
-          <Reveal delay={100} className="lg:col-span-4 rounded-[26px] bg-kfm-navy text-white p-8 sm:p-10 flex flex-col">
+          </div></Assemble>
+          <Assemble x={260} rotate={6} scale={0.9} delay={0.08} className="lg:col-span-4"><div className="h-full rounded-[26px] bg-kfm-navy text-white p-8 sm:p-10 flex flex-col">
             <p className="text-[12px] font-bold uppercase tracking-[0.24em] text-sky-300">Pastoral care</p>
             <h3 className="mt-4 text-3xl font-semibold leading-tight tracking-tight">Need to talk with a pastor?</h3>
             <p className="mt-4 text-white/70 leading-relaxed">
@@ -230,7 +230,7 @@ export const ContactPage = () => {
                 Book an appointment <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>
-          </Reveal>
+          </div></Assemble>
         </div>
       </section>
     </>

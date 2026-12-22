@@ -6,7 +6,7 @@ import { useApp } from '@/app/AppContext';
 import { Modal } from '@/components/ui/Modal';
 import { SocialIcon } from '@/components/ui/SocialIcon';
 import { PageHero, SectionHeading } from '@/components/ui/PageHero';
-import { Reveal } from '@/components/ui/Reveal';
+import { Assemble } from '@/components/ui/Assemble';
 import { SermonRow, fmtSermonDate, usePlaySermon } from '@/features/sermons/components/SermonRow';
 import heroImg from '@/assets/im6.jpeg';
 
@@ -101,9 +101,9 @@ export const SermonsPage = () => {
 
       {/* Latest message */}
       {latest && (
-        <section className="py-24 sm:py-28">
+        <section className="py-24 sm:py-28 overflow-x-clip">
           <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-            <Reveal direction="left" className="lg:col-span-7">
+            <Assemble x={-280} rotate={-5} scale={0.88} className="lg:col-span-7">
               <Link to={`/sermons/${latest.id}`} className="group relative block rounded-[26px] overflow-hidden aspect-[16/10] bg-kfm-navy">
                 <img src={latest.thumbnail} alt="" className="w-full h-full object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-kfm-navy/70 via-transparent to-transparent" />
@@ -117,8 +117,8 @@ export const SermonsPage = () => {
                   </span>
                 </span>
               </Link>
-            </Reveal>
-            <Reveal direction="right" delay={120} className="lg:col-span-5">
+            </Assemble>
+            <Assemble x={240} y={40} delay={0.08} className="lg:col-span-5">
               <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-kfm-blue">
                 {latest.series} · {fmtSermonDate(latest.date)}
               </p>
@@ -149,7 +149,7 @@ export const SermonsPage = () => {
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
-            </Reveal>
+            </Assemble>
           </div>
         </section>
       )}
@@ -158,7 +158,7 @@ export const SermonsPage = () => {
       {shortVideos.length > 0 && (
         <section className="mx-1.5 sm:mx-3 rounded-[22px] sm:rounded-[30px] bg-kfm-navy text-white py-24 sm:py-28 overflow-hidden">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
-            <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <Assemble x={-160}><div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
               <div>
                 <p className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.24em] text-sky-300">
                   <span className="w-10 h-px bg-sky-300" /> In a minute or two
@@ -169,11 +169,11 @@ export const SermonsPage = () => {
                 <span className="link-underline">Full sermons on YouTube</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </a>
-            </Reveal>
+            </div></Assemble>
 
             <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {shortVideos.map((c, i) => (
-                <Reveal key={c.id} delay={i * 90}>
+                <Assemble key={c.id} y={170 + (i % 4) * 30} rotate={i % 2 ? 8 : -8} scale={0.8} delay={(i % 4) * 0.06}>
                   <button onClick={() => setClip(c)} className="group block w-full text-left">
                     <span className="relative block aspect-[4/5] rounded-[20px] overflow-hidden bg-kfm-navy-mid">
                       <img src={c.thumbnail} alt="" loading="lazy" className="w-full h-full object-cover opacity-90 transition-all duration-[1.2s] ease-out-expo group-hover:scale-110 group-hover:opacity-100" />
@@ -189,7 +189,7 @@ export const SermonsPage = () => {
                       </span>
                     </span>
                   </button>
-                </Reveal>
+                </Assemble>
               ))}
             </div>
           </div>
@@ -197,9 +197,9 @@ export const SermonsPage = () => {
       )}
 
       {/* Archive */}
-      <section id="archive" className="py-24 sm:py-28 scroll-mt-24">
+      <section id="archive" className="py-24 sm:py-28 scroll-mt-24 overflow-x-clip">
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+          <Assemble y={70}><div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <SectionHeading eyebrow="Audio archive" title="Every message">
               Search by title, scripture or minister, or filter by the four arms of our ministry.
             </SectionHeading>
@@ -213,9 +213,9 @@ export const SermonsPage = () => {
                 className="w-full h-14 pl-12 pr-5 rounded-full border border-slate-200 bg-white text-[15px] outline-none transition focus:border-kfm-navy-ink focus:ring-4 focus:ring-kfm-blue/10"
               />
             </label>
-          </Reveal>
+          </div></Assemble>
 
-          <Reveal delay={80} className="mt-10 flex flex-wrap items-center gap-2">
+          <Assemble x={-120} delay={0.06} className="mt-10"><div className="flex flex-wrap items-center gap-2">
             {['All', ...ARMS].map((a) => (
               <button
                 key={a}
@@ -238,7 +238,7 @@ export const SermonsPage = () => {
                 <option key={s}>{s}</option>
               ))}
             </select>
-          </Reveal>
+          </div></Assemble>
 
           {archive.length > 0 ? (
             <ul className="mt-6 border-t border-slate-200">

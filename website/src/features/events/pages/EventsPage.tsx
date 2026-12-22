@@ -4,7 +4,7 @@ import { ArrowUpRight, CalendarPlus, Clock, MapPin, Users, Wifi } from 'lucide-r
 import { SERVICE_TIMES, type ChurchEvent } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { PageHero, SectionHeading } from '@/components/ui/PageHero';
-import { Reveal } from '@/components/ui/Reveal';
+import { Assemble } from '@/components/ui/Assemble';
 import { EventRegistrationModal, todayIso } from '@/features/events/components/EventRegistration';
 import { OngoingProgram } from '@/features/highlights/components/OngoingProgram';
 import { downloadIcs, eventStart, formatEventDate, to24h } from '@/lib/calendar';
@@ -177,24 +177,26 @@ export const EventsPage = () => {
       <OngoingProgram compact />
 
       {/* Every week */}
-      <section className="pt-20 sm:pt-24">
+      <section className="pt-20 sm:pt-24 overflow-x-clip">
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <Reveal className="grid sm:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-3 gap-4">
             {SERVICE_TIMES.map((s, i) => (
-              <div key={s.day} className="rounded-[22px] bg-kfm-ice/70 p-6 transition-transform duration-500 hover:-translate-y-1" style={{ transitionDelay: `${i * 40}ms` }}>
+              <Assemble key={s.day} x={(i - 1) * 200} y={(i - 1) === 0 ? 140 : 60} rotate={(i - 1) * 7} scale={0.85} delay={i * 0.05}>
+              <div className="h-full rounded-[22px] bg-kfm-ice/70 p-6 transition-transform duration-500 hover:-translate-y-1">
                 <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-kfm-blue">Every {s.day}</p>
                 <p className="mt-3 text-2xl font-semibold text-kfm-navy-ink tabular-nums">{s.time}</p>
                 <p className="mt-1 text-slate-500">{s.label}</p>
               </div>
+              </Assemble>
             ))}
-          </Reveal>
+          </div>
         </div>
       </section>
 
       {/* Calendar */}
-      <section className="py-20 sm:py-24">
+      <section className="py-20 sm:py-24 overflow-x-clip">
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <Assemble y={70}><div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <SectionHeading eyebrow="Calendar" title="What's coming up">
               Register ahead so we can prepare a seat — and add events straight to your phone's calendar.
             </SectionHeading>
@@ -211,14 +213,14 @@ export const EventsPage = () => {
                 </button>
               ))}
             </div>
-          </Reveal>
+          </div></Assemble>
 
           <div className="mt-8 border-t border-slate-200">
             {list.length > 0 ? (
               list.map((e, i) => (
-                <Reveal key={`${tab}-${e.id}`} delay={Math.min(i, 4) * 80}>
+                <Assemble key={`${tab}-${e.id}`} x={i % 2 ? 180 : -180} y={60} rotate={i % 2 ? 2 : -2} delay={0.04}>
                   <EventRow e={e} past={tab === 'Past'} onRegister={setRegistering} />
-                </Reveal>
+                </Assemble>
               ))
             ) : (
               <div className="mt-8 rounded-[22px] bg-kfm-ice/70 px-6 py-16 text-center">

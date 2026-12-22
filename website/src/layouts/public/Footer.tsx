@@ -106,10 +106,10 @@ export const Footer = () => {
           {COLUMNS.map((col) => (
             <div key={col.title} className="lg:col-span-3">
               <h3 className="text-[13px] font-extrabold uppercase tracking-[0.14em] text-[#4AA5DF] mb-4">{col.title}</h3>
-              <ul className="space-y-3">
+              <ul className="space-y-1">
                 {col.links.map((l) => (
                   <li key={l.name}>
-                    <Link to={l.to} className="link-underline text-[15px] text-slate-700 hover:text-kfm-navy-ink">
+                    <Link to={l.to} className="inline-block py-1.5 link-underline text-[15px] text-slate-700 hover:text-kfm-navy-ink">
                       {l.name}
                     </Link>
                   </li>
@@ -130,15 +130,15 @@ export const Footer = () => {
             </ul>
             <ul className="mt-6 space-y-2.5 text-sm text-slate-600">
               <li className="flex gap-2.5"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-kfm-blue" />{CONTACT.address}</li>
-              <li className="flex gap-2.5"><Phone className="w-4 h-4 mt-0.5 shrink-0 text-kfm-blue" /><a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className="link-underline">{CONTACT.phone}</a><span className="text-slate-300">/</span><a href={`tel:${CONTACT.phoneAlt.replace(/\s/g, '')}`} className="link-underline">{CONTACT.phoneAlt}</a></li>
-              <li className="flex gap-2.5"><Mail className="w-4 h-4 mt-0.5 shrink-0 text-kfm-blue" /><a href={`mailto:${CONTACT.email}`} className="link-underline">{CONTACT.email}</a></li>
+              <li className="flex gap-2.5"><Phone className="w-4 h-4 mt-0.5 shrink-0 text-kfm-blue" /><a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className="link-underline py-1.5 -my-1.5">{CONTACT.phone}</a><span className="text-slate-300">/</span><a href={`tel:${CONTACT.phoneAlt.replace(/\s/g, '')}`} className="link-underline py-1.5 -my-1.5">{CONTACT.phoneAlt}</a></li>
+              <li className="flex gap-2.5"><Mail className="w-4 h-4 mt-0.5 shrink-0 text-kfm-blue" /><a href={`mailto:${CONTACT.email}`} className="link-underline py-1.5 -my-1.5">{CONTACT.email}</a></li>
             </ul>
           </div>
         </div>
 
         {/* Bottom bar */}
         <div className="mt-14 pt-6 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-5">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 -ml-2.5">
             {SOCIAL_LINKS.map((s) => (
               <a
                 key={s.key}
@@ -146,7 +146,7 @@ export const Footer = () => {
                 target={s.url ? '_blank' : undefined}
                 rel="noreferrer"
                 aria-label={s.label}
-                className="text-kfm-navy-ink hover:text-kfm-blue transition-colors"
+                className="w-11 h-11 flex items-center justify-center text-kfm-navy-ink hover:text-kfm-blue transition-colors"
               >
                 <SocialIcon name={s.key} className="w-[22px] h-[22px]" />
               </a>
@@ -154,8 +154,8 @@ export const Footer = () => {
           </div>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm text-slate-600">
             <span>© {year} {BRAND.name}</span>
-            <Link to="/about" className="link-underline hover:text-kfm-navy-ink">Constitution & By-Laws</Link>
-            <Link to="/login" className="link-underline hover:text-kfm-navy-ink sm:hidden">Workers' Dashboard</Link>
+            <Link to="/about" className="py-2 link-underline hover:text-kfm-navy-ink">Constitution & By-Laws</Link>
+            <Link to="/login" className="py-2 link-underline hover:text-kfm-navy-ink sm:hidden">Workers' Dashboard</Link>
           </div>
         </div>
       </div>

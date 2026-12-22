@@ -68,11 +68,15 @@ html, body {
   --e: calc(1 - (1 - var(--t, 0)) * (1 - var(--t, 0)) * (1 - var(--t, 0)));
   --u: calc(1 - var(--e));
   transform:
-    translate3d(calc(var(--ax, 0px) * var(--u)), calc(var(--ay, 0px) * var(--u)), 0)
+    translate3d(calc(var(--ax, 0px) * var(--ak, 1) * var(--u)), calc(var(--ay, 0px) * var(--u)), 0)
     rotate(calc(var(--ar, 0deg) * var(--u)))
     scale(calc(1 - (1 - var(--as, 1)) * var(--u)));
   opacity: calc(var(--t, 0) * 2.2);
   will-change: transform, opacity;
+}
+/* Phones: shorter sideways travel so text never looks cut off while it slides in */
+@media (max-width: 639px) {
+  .assemble { --ak: 0.35; }
 }
 
 /* Hero: very slow push-in of the active photo (inline animation in HeroSection) */
