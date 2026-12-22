@@ -171,6 +171,20 @@ export default {
           '0%': { transform: 'scaleX(0)' },
           '100%': { transform: 'scaleX(1)' },
         },
+        // Hero: soft light ray drifting side to side
+        'light-ray': {
+          '0%': { transform: 'translateX(-14%) rotate(18deg)' },
+          '100%': { transform: 'translateX(14%) rotate(18deg)' },
+        },
+        // Featured event: background glows drifting like mist
+        'mist-a': {
+          '0%': { transform: 'translate(0, 0)' },
+          '100%': { transform: 'translate(38px, -30px)' },
+        },
+        'mist-b': {
+          '0%': { transform: 'translate(0, 0)' },
+          '100%': { transform: 'translate(-34px, 32px)' },
+        },
         'pop-in': {
           '0%': { transform: 'scale(0.6)', opacity: '0' },
           '70%': { transform: 'scale(1.08)', opacity: '1' },
@@ -183,6 +197,9 @@ export default {
         'word-rise': 'word-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both',
         float: 'float 7s ease-in-out infinite',
         'pop-in': 'pop-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both',
+        'light-ray': 'light-ray 14s ease-in-out infinite alternate',
+        'mist-a': 'mist-a 12s ease-in-out infinite alternate',
+        'mist-b': 'mist-b 16s ease-in-out infinite alternate',
       }
     },
   },

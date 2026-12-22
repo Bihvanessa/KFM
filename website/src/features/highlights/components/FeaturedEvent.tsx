@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarPlus, MapPin } from 'lucide-react';
 import type { FeaturedEvent as FeaturedEventData } from '@kfm/shared';
@@ -24,6 +24,48 @@ const useCountdown = (target: Date) => {
   };
 };
 
+/**
+ * Leans up to 6° towards the cursor on devices with a mouse, and eases back to flat on leave.
+ * Touch screens and reduced motion get no tilt.
+ */
+const MAX_TILT = 6;
+const TiltCard = ({ children }: { children: ReactNode }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const enabled = useRef(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const sync = () => { enabled.current = mq.matches; };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+  const move = (e: PointerEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el || !enabled.current || e.pointerType !== 'mouse') return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5; // -0.5 … 0.5
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transition = 'transform 0.25s ease-out';
+    el.style.transform = `perspective(900px) rotateX(${(-y * MAX_TILT * 2).toFixed(2)}deg) rotateY(${(x * MAX_TILT * 2).toFixed(2)}deg)`;
+  };
+  const leave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.transition = 'transform 0.9s cubic-bezier(0.16, 1, 0.3, 1)';
+    el.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+  };
+  return (
+    <div
+      ref={ref}
+      onPointerMove={move}
+      onPointerLeave={leave}
+      className="rounded-[1.75rem] overflow-hidden ring-1 ring-white/20 shadow-2xl shadow-black/50 will-change-transform"
+    >
+      {children}
+    </div>
+  );
+};
+
 const isExternal = (link?: string) => !!link && /^https?:\/\//.test(link);
 
 /** Homepage spotlight for one event. Content is managed by the Media Team (Dashboard → Homepage Highlights). */
@@ -42,8 +84,8 @@ export const FeaturedEvent = () => {
   return (
     <section id="featured" className="relative overflow-hidden isolate mx-1.5 sm:mx-3 rounded-[22px] sm:rounded-[30px] bg-kfm-navy text-white py-24 sm:py-32 scroll-mt-0" aria-labelledby="featured-title">
       {/* Atmosphere */}
-      <div className="absolute -top-40 -left-40 w-[36rem] h-[36rem] rounded-full bg-kfm-blue/40 blur-[120px]" aria-hidden="true" />
-      <div className="absolute -bottom-48 right-0 w-[30rem] h-[30rem] rounded-full bg-sky-400/15 blur-[120px]" aria-hidden="true" />
+      <div className="absolute -top-40 -left-40 w-[36rem] h-[36rem] rounded-full bg-kfm-blue/40 blur-[120px] animate-mist-a motion-reduce:animate-none" aria-hidden="true" />
+      <div className="absolute -bottom-48 right-0 w-[30rem] h-[30rem] rounded-full bg-sky-400/15 blur-[120px] animate-mist-b motion-reduce:animate-none" aria-hidden="true" />
       <div
         className="absolute inset-0 opacity-[0.07]"
         style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.9) 1px, transparent 1px)', backgroundSize: '28px 28px' }}
@@ -156,9 +198,9 @@ export const FeaturedEvent = () => {
           <div className="relative mx-auto max-w-md [perspective:1200px]">
             <div className="absolute inset-6 rounded-[2rem] bg-sky-400/30 blur-3xl" aria-hidden="true" />
             <div className="animate-float" style={{ ['--tilt' as string]: '3deg' }}>
-              <div className="group rounded-[1.75rem] overflow-hidden ring-1 ring-white/20 shadow-2xl shadow-black/50 transition-transform duration-700 ease-out-expo hover:[transform:rotateY(-8deg)_rotateX(4deg)_scale(1.02)]">
+              <TiltCard>
                 <img src={ev.poster} alt={`${ev.title} poster`} className="w-full h-auto block" />
-              </div>
+              </TiltCard>
             </div>
           </div>
         </Reveal>

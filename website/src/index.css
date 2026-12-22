@@ -60,6 +60,12 @@ html, body {
   transform: none;
 }
 
+/* Hero: very slow push-in of the active photo (inline animation in HeroSection) */
+@keyframes hero-drift {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.07) translate(-1%, -0.6%); }
+}
+
 @keyframes progress {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
