@@ -14,7 +14,7 @@
 
 @layer base {
   body {
-    font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background-color: #F6F9FC;
     color: #0B2239;
     font-size: 16px;
@@ -39,7 +39,9 @@ html, body {
 
 /* ---------- Display type (headings) ---------- */
 .font-display {
-  letter-spacing: -0.025em;
+  /* DM Serif Display has a single (regular) weight — never fake-bold it */
+  letter-spacing: -0.01em;
+  font-synthesis: none;
 }
 
 /* ---------- Scroll reveal (see components/ui/Reveal.tsx) ---------- */

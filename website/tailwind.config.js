@@ -143,9 +143,9 @@ export default {
         'on-error-container': '#8F0D16'
       },
       fontFamily: {
-        // One clean geometric family for everything (headings use font-display = same family, tighter)
-        sans: ['Urbanist', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
-        display: ['Urbanist', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        // DM Sans for text/UI, DM Serif Display for headings (same design family, made to pair)
+        sans: ['"DM Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        display: ['"DM Serif Display"', 'Georgia', '"Times New Roman"', 'serif'],
       },
       transitionTimingFunction: {
         'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',
