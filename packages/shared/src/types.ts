@@ -82,6 +82,8 @@ export interface ChurchEvent {
   registeredCount: number;
   maxCapacity?: number;
   status: PublishStatus;
+  /** The Lead Pastor's note when an event is sent back */
+  reviewNote?: string;
   banner?: string;
   createdBy?: ID;
 }

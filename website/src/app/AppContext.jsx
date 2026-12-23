@@ -43,7 +43,13 @@ export const AppProvider = ({ children }) => {
       status: 'Welcomed'
     }
   ]);
-  const [eventRegistrations, setEventRegistrations] = useState([]);
+  // Sample online registrations (names are placeholders)
+  const [eventRegistrations, setEventRegistrations] = useState([
+    { id: 'evt-reg-1', eventId: 'event-1', eventTitle: 'Crossover Service', name: 'Paul Mbah', email: 'paul.mbah@example.com', phone: '+237 670 221 845', tickets: 4, registeredAt: '2026-12-20 19:14' },
+    { id: 'evt-reg-2', eventId: 'event-1', eventTitle: 'Crossover Service', name: 'Blessing Tchoffo', email: 'blessing.t@example.com', phone: '+237 655 908 112', tickets: 2, registeredAt: '2026-12-21 08:02' },
+    { id: 'evt-reg-3', eventId: 'event-1', eventTitle: 'Crossover Service', name: 'Joseph Nana', email: 'jnana@example.com', phone: '+237 677 340 990', tickets: 1, registeredAt: '2026-12-22 13:47' },
+    { id: 'evt-reg-4', eventId: 'event-3', eventTitle: 'Church Fellowship Day', name: 'Mary Fon', email: 'mary.fon@example.com', phone: '+237 681 004 512', tickets: 5, registeredAt: '2026-12-19 16:30' }
+  ]);
   const [partners, setPartners] = useState([
     {
       id: 'partner-1',
@@ -134,6 +140,26 @@ export const AppProvider = ({ children }) => {
       message: 'Good afternoon, we would like to know whether the church hall can be booked for a wedding reception in February.',
       submittedAt: '2026-10-28 09:40',
       status: 'New'
+    },
+    {
+      id: 'msg-2',
+      name: 'Emmanuel Nkwenti',
+      email: 'e.nkwenti@example.com',
+      phone: '+237 699 112 340',
+      subject: 'Service times in January',
+      message: 'Hello, I am visiting Yaoundé from Bamenda in January. Please what time does the Sunday service start, and is there an English service?',
+      submittedAt: '2026-12-21 18:05',
+      status: 'New'
+    },
+    {
+      id: 'msg-3',
+      name: 'Florence Ayuk',
+      email: 'florence.ayuk@example.com',
+      phone: '',
+      subject: 'Thank you for the outreach',
+      message: 'God bless the church for visiting our orphanage last year. The children still talk about it. We will be happy to welcome you again.',
+      submittedAt: '2026-12-18 11:22',
+      status: 'Replied'
     }
   ]);
 
@@ -360,13 +386,30 @@ export const AppProvider = ({ children }) => {
     };
     setEvents(prev => [eventObj, ...prev]);
     logActivity('Created event', `Event: ${eventObj.title}`, 'Scheduled new church event');
-    showToast('Event created successfully!');
+    showToast(
+      eventObj.status === 'pending' ? 'Event sent to the Lead Pastor for approval.' : eventObj.status === 'draft' ? 'Event saved as a draft.' : 'Event published.',
+      'success'
+    );
   };
 
   const updateEvent = (id, updatedData) => {
     setEvents(prev => prev.map(e => e.id === id ? { ...e, ...updatedData } : e));
-    logActivity('Updated event', `Event ID: ${id}`, 'Modified event parameters');
-    showToast('Event details updated.');
+    logActivity('Updated event', updatedData.title || `Event ID: ${id}`, 'Changed event details');
+    showToast('Event saved.', 'success');
+  };
+
+  /** Same approval flow as sermons: draft → pending → published, or back to draft with a note. */
+  const setEventStatus = (id, status, note) => {
+    const ev = events.find(x => x.id === id);
+    if (!ev) return;
+    setEvents(prev => prev.map(x => x.id === id ? { ...x, status, reviewNote: status === 'draft' ? note || '' : undefined } : x));
+    const words = {
+      pending: ['Sent event for approval', 'Sent to the Lead Pastor for approval.'],
+      published: ['Approved event', 'Event approved and published.'],
+      draft: ['Returned event', note ? 'Sent back to the Secretariat with your note.' : 'Moved back to drafts.'],
+    }[status];
+    logActivity(words[0], ev.title, note || `Status: ${status}`);
+    showToast(words[1], 'success');
   };
 
   const deleteEvent = (id) => {
@@ -518,8 +561,11 @@ export const AppProvider = ({ children }) => {
 
   const updateContactMessageStatus = (id, nextStatus) => {
     setContactMessages(prev => prev.map(m => m.id === id ? { ...m, status: nextStatus } : m));
-    logActivity('Updated Contact Message', `Message ID: ${id}`, `Status: ${nextStatus}`);
-    showToast(`Message marked as ${nextStatus}.`);
+    // Opening a message marks it read quietly; other changes confirm with a toast
+    if (nextStatus === 'Read') return;
+    const msg = contactMessages.find(m => m.id === id);
+    logActivity('Updated Contact Message', msg ? `${msg.name}: ${msg.subject}` : `Message ID: ${id}`, `Marked as ${nextStatus}`);
+    showToast({ Replied: 'Marked as replied.', Archived: 'Message archived.', New: 'Marked as unread.' }[nextStatus] || `Message marked as ${nextStatus}.`, 'success');
   };
 
   const deleteContactMessage = (id) => {
@@ -668,7 +714,15 @@ export const AppProvider = ({ children }) => {
     };
     setAnnouncements(prev => [annObj, ...prev]);
     logActivity('Created announcement', `Announcement: ${annObj.title}`, 'Published announcement banner');
-    showToast('Announcement posted.');
+    showToast('Announcement posted.', 'success');
+  };
+
+  const updateAnnouncement = (id, data) => {
+    const a = announcements.find(x => x.id === id);
+    setAnnouncements(prev => prev.map(x => x.id === id ? { ...x, ...data } : x));
+    const onlyVisibility = Object.keys(data).length === 1 && 'status' in data;
+    logActivity(onlyVisibility ? (data.status === 'active' ? 'Showed announcement' : 'Hid announcement') : 'Updated announcement', data.title || a?.title || 'Announcement', onlyVisibility ? `Now ${data.status}` : 'Changed the announcement');
+    showToast(onlyVisibility ? (data.status === 'active' ? 'Announcement is showing again.' : 'Announcement hidden.') : 'Announcement saved.', 'success');
   };
 
   const deleteAnnouncement = (id) => {
@@ -826,6 +880,7 @@ export const AppProvider = ({ children }) => {
       eventRegistrations,
       addEvent,
       updateEvent,
+      setEventStatus,
       deleteEvent,
       registerForEvent,
       staff,
@@ -839,6 +894,7 @@ export const AppProvider = ({ children }) => {
       deleteDevotional,
       announcements,
       addAnnouncement,
+      updateAnnouncement,
       deleteAnnouncement,
 
       // Donations (Preserved for Financial Secretary)

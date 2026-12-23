@@ -16,7 +16,8 @@ import {
 import { can, type PublishStatus, type Role, type Sermon, type ShortClip } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { youTubeEmbed, youTubeThumb, youTubeWatch } from '@/lib/youtube';
-import { EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatCard, StatusPill, rise, type PillTone } from '@/features/dashboard/ui/kit';
+import { EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatCard, StatusPill, rise } from '@/features/dashboard/ui/kit';
+import { fmtDate, PUBLISH_STATUS } from '@/features/dashboard/ui/format';
 import {
   ConfirmDialog,
   IconButton,
@@ -29,16 +30,7 @@ import {
 
 const CATEGORIES = ['Study of the Word', 'Prayer & Intercession', 'Fasting & Consecration', 'Charity & Compassion', 'Kingdom Destiny'];
 
-const STATUS: Record<PublishStatus, { label: string; tone: PillTone }> = {
-  published: { label: 'Published', tone: 'green' },
-  pending: { label: 'Waiting for approval', tone: 'amber' },
-  draft: { label: 'Draft', tone: 'neutral' },
-};
-
-const fmtDate = (d: string) => {
-  const date = new Date(d);
-  return Number.isNaN(date.getTime()) ? d : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-};
+const STATUS = PUBLISH_STATUS;
 
 type SermonForm = Omit<Sermon, 'id' | 'downloads' | 'views' | 'status'> & { id?: string; status?: PublishStatus };
 const newSermon = (speaker: string): SermonForm => ({

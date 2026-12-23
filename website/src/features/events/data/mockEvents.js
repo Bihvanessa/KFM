@@ -99,4 +99,20 @@ export const initialEvents = [
     status: 'published',
     banner: outreachPoster,
   },
+  {
+    // Sample of an event the Secretariat has sent to the Lead Pastor for approval
+    id: 'event-7',
+    title: 'Couples’ Evening',
+    date: '2027-02-13',
+    time: '5:00 PM',
+    location: 'KFM Multipurpose Hall, Yaoundé',
+    isOnline: false,
+    meetingLink: '',
+    description: 'An evening of teaching, prayer and dinner for married and engaged couples. Registration is per couple.',
+    category: 'Fellowship',
+    registeredCount: 0,
+    maxCapacity: 80,
+    status: 'pending',
+    banner: '',
+  },
 ];
