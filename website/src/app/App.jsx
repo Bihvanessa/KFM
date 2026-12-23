@@ -26,6 +26,7 @@ import { DiscipleshipPage } from '@/features/discipleship/pages/DiscipleshipPage
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { ChoosePasswordPage } from '@/features/auth/pages/ChoosePasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
+import { SecurityPage } from '@/features/account/pages/SecurityPage';
 import { OverviewPage } from '@/features/overview/pages/OverviewPage';
 import { SermonsMgmtPage } from '@/features/sermons/pages/SermonsMgmtPage';
 import { LivestreamMgmtPage } from '@/features/livestream/pages/LivestreamMgmtPage';
@@ -88,6 +89,8 @@ export default function App() {
           {/* Workers' dashboard — every section is permission-guarded */}
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<OverviewPage />} />
+            {/* Every worker's own account page, whatever their role */}
+            <Route path="account" element={<SecurityPage />} />
             {DASHBOARD_SECTIONS.filter((s) => s.path).map((s) => {
               const Page = DASHBOARD_PAGES[s.key];
               return (

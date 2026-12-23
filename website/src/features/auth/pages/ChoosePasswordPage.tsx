@@ -31,7 +31,7 @@ export const ChoosePasswordPage = () => {
   };
 
   return (
-    <AuthShell back={firstTime ? { to: '/login', label: 'Sign out' } : { to: '/dashboard', label: 'Back to the dashboard' }}>
+    <AuthShell back={firstTime ? { to: '/', label: 'Back to the website' } : { to: '/dashboard/account', label: 'Back to sign-in & security' }}>
       <AuthHeading title={firstTime ? `Welcome, ${user.name.split(' ')[0]}.` : 'Change your password'}>
         {firstTime
           ? 'Before you start, choose your own password. The one in the email was only temporary.'

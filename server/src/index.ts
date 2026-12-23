@@ -8,6 +8,7 @@ import { sameOriginOnly } from './http.js';
 import { authRoutes } from './auth/routes.js';
 import { purgeExpired } from './auth/session.js';
 import { workerRoutes } from './workers/routes.js';
+import { checkLaunchSafety } from './launch-check.js';
 
 const app = new Hono();
 
@@ -28,6 +29,8 @@ app.onError((err, c) => {
   console.error('[server error]', err);
   return c.json({ error: 'Something went wrong on our side. Please try again.' }, 500);
 });
+
+await checkLaunchSafety();
 
 purgeExpired().catch(() => {});
 setInterval(() => purgeExpired().catch(() => {}), 6 * 3_600_000).unref();

@@ -24,6 +24,9 @@ const writeCookie = (c: Context, token: string, maxAgeMs: number) =>
   });
 
 export async function startSession(c: Context, user: User) {
+  // Signing in again on the same browser replaces its old session instead of piling up
+  const previous = getCookie(c, config.session.cookie);
+  if (previous) await db.session.deleteMany({ where: { tokenHash: sha256(previous) } });
   const token = newToken();
   const ttl = lifetimeMs(user);
   await db.session.create({

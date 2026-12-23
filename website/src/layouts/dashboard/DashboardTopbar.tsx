@@ -42,7 +42,11 @@ export const DashboardTopbar = ({ onMenu, onSearch }: { onMenu: () => void; onSe
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const section = sectionForPath(pathname);
-  const title = section.key === 'overview' ? 'Overview' : section.label;
+  const title = pathname.startsWith('/dashboard/account')
+    ? 'Sign-in & security'
+    : section.key === 'overview'
+      ? 'Overview'
+      : section.label;
 
   const attention = useAttention(currentRole);
   const [read, setRead] = useState<string[]>(loadRead);
@@ -187,8 +191,8 @@ export const DashboardTopbar = ({ onMenu, onSearch }: { onMenu: () => void; onSe
               <ExternalLink className="h-4 w-4 text-slate-400" /> View website
             </a>
 
-            <Link to="/account/password" onClick={() => setMeOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
-              <KeyRound className="h-4 w-4 text-slate-400" /> Change password
+            <Link to="/dashboard/account" onClick={() => setMeOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+              <KeyRound className="h-4 w-4 text-slate-400" /> Sign-in & security
             </Link>
 
             <div className="my-1 h-px bg-slate-100" />

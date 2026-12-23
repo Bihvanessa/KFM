@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { createHash, randomInt } from 'node:crypto';
 import { hash, verify } from '@node-rs/argon2';
 
 // Argon2id with OWASP-recommended settings: slow to guess, fine for a person signing in.
@@ -46,5 +46,45 @@ export function passwordProblem(password: string, user: { email: string; name: s
   if (emailName.length >= 4 && lower.includes(emailName)) return "Don't use your email in your password.";
   const first = user.name.split(/\s+/).find((w) => w.length >= 4 && !/^(prophet|pastor|elder|brother|sister)$/i.test(w))?.toLowerCase();
   if (first && lower.includes(first)) return "Don't use your name in your password.";
+  return null;
+}
+
+/**
+ * Has this password appeared in a data leak from another website? Criminals try those first.
+ * Uses the free "Have I Been Pwned" service privately: only the first 5 characters of the
+ * password's SHA-1 code leave the server, and the match happens here. If the service can't
+ * be reached the check is skipped, so nobody is ever stuck.
+ */
+export async function isLeakedPassword(password: string) {
+  const code = createHash('sha1').update(password).digest('hex').toUpperCase();
+  const prefix = code.slice(0, 5);
+  const rest = code.slice(5);
+  try {
+    const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+      headers: { 'Add-Padding': 'true', 'User-Agent': 'kfm-workers-dashboard' },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) {
+      console.warn(`[password] leak check skipped (service answered ${res.status})`);
+      return false;
+    }
+    const body = await res.text();
+    return body.split('\n').some((line) => {
+      const [suffix, count] = line.trim().split(':');
+      return suffix === rest && Number(count) > 0; // padding lines have a count of 0
+    });
+  } catch (err) {
+    console.warn('[password] leak check unavailable, skipped:', (err as Error).message);
+    return false;
+  }
+}
+
+/** All checks for a password the worker is choosing. */
+export async function newPasswordProblem(password: string, user: { email: string; name: string }) {
+  const problem = passwordProblem(password, user);
+  if (problem) return problem;
+  if (await isLeakedPassword(password)) {
+    return 'This password has appeared in leaked password lists from other websites, so it is not safe. Please choose a different one.';
+  }
   return null;
 }

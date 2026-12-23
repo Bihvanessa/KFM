@@ -62,8 +62,24 @@ workerRoutes.use('*', requirePermission('workers.manage'));
 
 /* List */
 workerRoutes.get('/', async (c) => {
-  const users = await db.user.findMany({ orderBy: [{ status: 'asc' }, { name: 'asc' }] });
-  return c.json({ workers: users.map(listItem) });
+  const [users, open] = await Promise.all([
+    db.user.findMany({ orderBy: [{ status: 'asc' }, { name: 'asc' }] }),
+    db.session.findMany({ where: { expiresAt: { gt: new Date() } }, select: { userId: true } }),
+  ]);
+  const devices = new Map<string, number>();
+  for (const s of open) devices.set(s.userId, (devices.get(s.userId) ?? 0) + 1);
+  return c.json({ workers: users.map((u) => ({ ...listItem(u), signedInDevices: devices.get(u.id) ?? 0 })) });
+});
+
+/* Sign a worker out on every device at once (lost phone, someone leaving, a suspicious sign-in) */
+workerRoutes.post('/:id/sign-out', async (c) => {
+  const admin = c.get('user');
+  const target = await db.user.findUnique({ where: { id: c.req.param('id') } });
+  if (!target) return fail(c, 404, 'Worker not found.');
+  const keep = target.id === admin.id ? c.get('session').id : undefined; // don't sign yourself out of this page
+  const { count } = await endAllSessions(target.id, keep);
+  await audit(admin, 'Signed worker out everywhere', target.name, `${count} device${count === 1 ? '' : 's'} signed out`);
+  return c.json({ ok: true, count });
 });
 
 /* Add a worker: account is active at once and the login details go to their email */

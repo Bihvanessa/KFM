@@ -4,8 +4,9 @@ import { db } from '../db.js';
 import { config } from '../config.js';
 import { audit, clientIp, fail, limiter } from '../http.js';
 import { publicUser } from '../roles.js';
-import { sendPasswordChanged, sendResetLink } from '../mail.js';
-import { hashPassword, passwordProblem, verifyPassword } from './password.js';
+import { sendNewDeviceAlert, sendPasswordChanged, sendResetLink } from '../mail.js';
+import { hashPassword, newPasswordProblem, verifyPassword } from './password.js';
+import { describeDevice, deviceHash, rememberDevice } from './device.js';
 import { endAllSessions, endSession, newToken, readSession, sha256, startSession } from './session.js';
 import { requireAuth, type AuthVars } from './guard.js';
 
@@ -55,12 +56,25 @@ authRoutes.post('/login', async (c) => {
     return fail(c, 410, 'This temporary password has expired. Use "Forgot password" to get a new one.');
   }
 
+  // Is this a phone or computer they've used before?
+  const device = deviceHash(c);
+  const isNewDevice = !user.knownDevices.includes(device);
+  const deviceName = describeDevice(c.req.header('user-agent'));
+  const now = new Date();
+
   const fresh = await db.user.update({
     where: { id: user.id },
-    data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() },
+    data: {
+      failedLoginCount: 0,
+      lockedUntil: null,
+      lastLoginAt: now,
+      ...(isNewDevice ? { knownDevices: rememberDevice(user.knownDevices, device) } : {}),
+    },
   });
   await startSession(c, fresh);
-  await audit(fresh, 'Signed in', 'Sign-in', `From ${clientIp(c)}`);
+  await audit(fresh, 'Signed in', 'Sign-in', `${deviceName}${isNewDevice ? ' (new device)' : ''} · ${clientIp(c)}`);
+  // Warn them by email, except on the very first sign-in (they just received their login details).
+  if (isNewDevice && user.lastLoginAt) sendNewDeviceAlert(fresh, deviceName, now).catch(() => {});
   return c.json({ user: publicUser(fresh) });
 });
 
@@ -78,6 +92,40 @@ authRoutes.get('/me', async (c) => {
   return c.json({ user: publicUser(found.user) });
 });
 
+/* ───────── Where am I signed in? ───────── */
+authRoutes.get('/sessions', requireAuth, async (c) => {
+  const current = c.get('session').id;
+  const sessions = await db.session.findMany({ where: { userId: c.get('user').id }, orderBy: { lastSeenAt: 'desc' } });
+  return c.json({
+    sessions: sessions.map((s) => ({
+      id: s.id,
+      device: describeDevice(s.userAgent),
+      signedInAt: s.createdAt,
+      lastActiveAt: s.lastSeenAt,
+      current: s.id === current,
+    })),
+  });
+});
+
+/* Sign out one other device (e.g. a phone that was lost or shared) */
+authRoutes.delete('/sessions/:id', requireAuth, async (c) => {
+  const user = c.get('user');
+  const id = c.req.param('id');
+  if (id === c.get('session').id) return fail(c, 400, 'Use "Sign out" for this device.');
+  const { count } = await db.session.deleteMany({ where: { id, userId: user.id } }); // only their own
+  if (!count) return fail(c, 404, 'That device is already signed out.');
+  await audit(user, 'Signed out a device', 'Account', 'From the sign-in & security page');
+  return c.json({ ok: true });
+});
+
+/* Sign out everywhere except here */
+authRoutes.post('/sessions/end-others', requireAuth, async (c) => {
+  const user = c.get('user');
+  const { count } = await endAllSessions(user.id, c.get('session').id);
+  if (count) await audit(user, 'Signed out other devices', 'Account', `${count} device${count === 1 ? '' : 's'}`);
+  return c.json({ ok: true, count });
+});
+
 /* ───────── Choose / change password (signed in) ───────── */
 authRoutes.post('/password', requireAuth, async (c) => {
   const user = c.get('user');
@@ -89,9 +137,10 @@ authRoutes.post('/password', requireAuth, async (c) => {
 
   // After the first sign-in with a temporary password they've just proved it; otherwise ask again.
   if (!user.mustChangePassword && !(await verifyPassword(user.passwordHash, currentPassword ?? ''))) {
-    return fail(c, 401, 'Your current password is not correct.');
+    // 400, not 401: a 401 tells the website the session has ended
+    return fail(c, 400, 'Your current password is not correct.');
   }
-  const problem = passwordProblem(newPassword, user);
+  const problem = await newPasswordProblem(newPassword, user);
   if (problem) return fail(c, 400, problem);
   if (await verifyPassword(user.passwordHash, newPassword)) return fail(c, 400, 'Choose a password different from the one you were given.');
 
@@ -135,7 +184,7 @@ authRoutes.post('/reset', async (c) => {
   if (!record || record.usedAt || record.expiresAt < new Date() || record.user.status !== 'ACTIVE') {
     return fail(c, 410, 'This link has expired or was already used. Ask for a new one.');
   }
-  const problem = passwordProblem(body.data.newPassword, record.user);
+  const problem = await newPasswordProblem(body.data.newPassword, record.user);
   if (problem) return fail(c, 400, problem);
 
   const user = await db.user.update({

@@ -102,8 +102,11 @@ model User {
   passwordChangedAt     DateTime?
   failedLoginCount      Int       @default(0)
   lockedUntil           DateTime?
+  /// SHA-256 of the device keys this worker has signed in from (newest last, at most 10).
+  /// Signing in from a device not on this list sends a "new sign-in" email.
+  knownDevices          String[]  @default([])
 
-  sermons       Sermon[]
+  sermons      Sermon[]
   events        Event[]
   devotionals   Devotional[]
   announcements Announcement[]

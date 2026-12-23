@@ -9,6 +9,7 @@
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit -p .",
     "create-admin": "tsx --env-file=.env scripts/create-admin.ts",
+    "backup": "tsx --env-file=.env scripts/backup.ts",
     "dev-accounts": "tsx --env-file=.env scripts/dev-accounts.ts",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",

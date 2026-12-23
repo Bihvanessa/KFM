@@ -5,6 +5,8 @@ dist-ssr/
 .env
 .env.*
 !.env.example
+# Database backups hold personal data: keep them off GitHub
+server/backups/
 *.local
 *.log
 .DS_Store

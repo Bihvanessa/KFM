@@ -70,6 +70,33 @@ export function sendResetLink(to: { name: string; email: string }, token: string
   );
 }
 
+/** Sent when someone signs in from a phone or computer we haven't seen for this worker. */
+export function sendNewDeviceAlert(to: { name: string; email: string }, device: string, when: Date) {
+  const time = when.toLocaleString('en-GB', {
+    timeZone: 'Africa/Douala',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const reset = `${config.appUrl}/login?forgot=1`;
+  return send(
+    to.email,
+    'New sign-in to your KFM account',
+    layout(
+      'New sign-in to your account',
+      p(`Hello ${esc(to.name.split(' ')[0]!)}, your KFM workers’ dashboard account was just opened on a new device.`) +
+        `<table role="presentation" style="margin:8px 0 18px;background:#F3F6FA;border-radius:14px;width:100%"><tr><td style="padding:16px 18px;font-size:15px;line-height:1.8">
+Device: <strong>${esc(device)}</strong><br>When: <strong>${esc(time)}</strong> (Cameroon time)</td></tr></table>` +
+        p('<strong>Was this you?</strong> Then there is nothing to do.') +
+        p('<strong>Not you?</strong> Someone may know your password. Choose a new one now (this signs everyone else out), then tell the System Admin.') +
+        button(reset, 'Choose a new password'),
+    ),
+    `Your KFM workers' dashboard account was just opened on a new device.\n\nDevice: ${device}\nWhen: ${time} (Cameroon time)\n\nWas this you? Then there is nothing to do.\nNot you? Choose a new password now (this signs everyone else out), then tell the System Admin: ${reset}`,
+  );
+}
+
 export function sendPasswordChanged(to: { name: string; email: string }) {
   return send(
     to.email,
