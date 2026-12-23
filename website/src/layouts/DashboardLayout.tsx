@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
-import { useAuth } from '@/app/auth';
+import { PORTAL } from '@kfm/shared';
+import { isWorkerDevice, useAuth } from '@/app/auth';
+import { useNoIndex } from '@/lib/useNoIndex';
 import { Skeleton } from '@/features/dashboard/ui/kit';
 import { DashboardSidebar } from '@/layouts/dashboard/DashboardSidebar';
 import { DashboardTopbar } from '@/layouts/dashboard/DashboardTopbar';
@@ -33,6 +35,7 @@ const DashboardLoading = () => (
 export const DashboardLayout = () => {
   const { isAuthenticated } = useApp();
   const auth = useAuth();
+  useNoIndex();
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -74,8 +77,11 @@ export const DashboardLayout = () => {
 
   // Wait for the server to say who this is, then send people to the right place
   if (auth.status === 'loading') return <DashboardLoading />;
-  if (!isAuthenticated || !auth.user) return <Navigate to="/login" replace state={{ from: pathname }} />;
-  if (auth.user.mustChangePassword) return <Navigate to="/account/password" replace />;
+  if (!isAuthenticated || !auth.user) {
+    // Workers' own devices go back to sign-in; anyone else just lands on the home page
+    return isWorkerDevice() ? <Navigate to={PORTAL.signIn} replace state={{ from: pathname }} /> : <Navigate to="/" replace />;
+  }
+  if (auth.user.mustChangePassword) return <Navigate to={PORTAL.choosePassword} replace />;
 
   return (
     <div className="min-h-screen bg-[#F3F6FA] text-kfm-navy-ink">

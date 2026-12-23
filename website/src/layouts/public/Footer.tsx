@@ -3,7 +3,6 @@ import { ArrowRight, MapPin, Phone, Mail } from 'lucide-react';
 import { BRAND, CONTACT, SERVICE_TIMES, SOCIAL_LINKS } from '@kfm/shared';
 import { Reveal } from '@/components/ui/Reveal';
 import { SocialIcon } from '@/components/ui/SocialIcon';
-import { SwapContent } from '@/components/ui/buttons';
 import logoImg from '@/assets/logo.jpeg';
 
 const BIG_LINKS = [
@@ -80,12 +79,6 @@ export const Footer = () => {
               {BRAND.name}
             </span>
           </Link>
-          <Link
-            to="/login"
-            className="btn-swap btn-swap--ink hidden sm:inline-flex h-12 text-sm font-bold"
-          >
-            <SwapContent>Workers' Dashboard</SwapContent>
-          </Link>
         </div>
 
         {/* Link grid */}
@@ -156,7 +149,6 @@ export const Footer = () => {
           <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm text-slate-600">
             <span>© {year} {BRAND.name}</span>
             <Link to="/about" className="py-2 link-underline hover:text-kfm-navy-ink">Constitution & By-Laws</Link>
-            <Link to="/login" className="py-2 link-underline hover:text-kfm-navy-ink sm:hidden">Workers' Dashboard</Link>
           </div>
         </div>
       </div>

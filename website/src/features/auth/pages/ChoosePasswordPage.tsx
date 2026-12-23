@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { PORTAL } from '@kfm/shared';
 import { useAuth } from '@/app/auth';
 import { ApiError } from '@/lib/api';
 import { SubmitButton, useSubmitStatus } from '@/components/ui/buttons';
@@ -17,7 +18,7 @@ export const ChoosePasswordPage = () => {
   const [status, run] = useSubmitStatus();
 
   if (authStatus === 'loading') return null;
-  if (authStatus === 'signedOut' || !user) return <Navigate to="/login" replace />;
+  if (authStatus === 'signedOut' || !user) return <Navigate to={PORTAL.signIn} replace />;
   const firstTime = user.mustChangePassword;
 
   const submit = (e: FormEvent) => {
@@ -62,7 +63,7 @@ export const ChoosePasswordPage = () => {
             type="button"
             onClick={async () => {
               await signOut();
-              navigate('/login', { replace: true });
+              navigate(PORTAL.signIn, { replace: true });
             }}
             className="mx-auto block text-sm font-semibold text-slate-500 hover:text-kfm-navy-ink"
           >

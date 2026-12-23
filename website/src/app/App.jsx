@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { DASHBOARD_SECTIONS } from '@kfm/shared';
+import { DASHBOARD_SECTIONS, PORTAL } from '@kfm/shared';
 import { Providers } from '@/app/providers';
 import { RequirePermission } from '@/app/RequirePermission';
 import { ScrollToTop } from '@/components/ui/ScrollToTop';
@@ -81,10 +81,10 @@ export default function App() {
             <Route path="im-new" element={<Navigate to="/about" replace />} />
           </Route>
 
-          {/* Workers' sign-in */}
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/account/password" element={<ChoosePasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          {/* Workers' sign-in: not linked from the public site (address lives in @kfm/shared PORTAL) */}
+          <Route path={PORTAL.signIn} element={<LoginPage />} />
+          <Route path={PORTAL.choosePassword} element={<ChoosePasswordPage />} />
+          <Route path={PORTAL.resetPassword} element={<ResetPasswordPage />} />
 
           {/* Workers' dashboard — every section is permission-guarded */}
           <Route path="/dashboard" element={<DashboardLayout />}>

@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { PORTAL } from '@kfm/shared';
 import { config } from './config.js';
 
 const resend = config.resendApiKey ? new Resend(config.resendApiKey) : null;
@@ -38,7 +39,7 @@ async function send(to: string, subject: string, html: string, text: string) {
 
 export function sendWelcome(to: { name: string; email: string }, role: string, tempPassword: string) {
   const first = to.name.split(' ')[0];
-  const link = `${config.appUrl}/login`;
+  const link = `${config.appUrl}${PORTAL.signIn}`;
   return send(
     to.email,
     'Your KFM workers’ dashboard account',
@@ -49,14 +50,15 @@ export function sendWelcome(to: { name: string; email: string }, role: string, t
 Email: <strong>${esc(to.email)}</strong><br>Temporary password: <strong style="font-family:Consolas,monospace;font-size:17px">${esc(tempPassword)}</strong></td></tr></table>` +
         button(link, 'Sign in') +
         p(`The first time you sign in, you will choose your own password. This temporary password stops working after ${config.tempPasswordDays} days.`) +
-        p('Please don’t share this email or your password with anyone.'),
+        p(`<strong>Save this link:</strong> ${esc(link)}<br>The sign-in page is not shown on the public website. On your phone, open the link and choose “Add to Home screen” so it is always one tap away.`) +
+        p('Please don’t share this email, the link or your password with anyone.'),
     ),
-    `Welcome, ${first}.\n\nAn account has been created for you on the KFM Global workers' dashboard (${role}).\n\nEmail: ${to.email}\nTemporary password: ${tempPassword}\n\nSign in: ${link}\n\nThe first time you sign in, you will choose your own password. This temporary password stops working after ${config.tempPasswordDays} days.`,
+    `Welcome, ${first}.\n\nAn account has been created for you on the KFM Global workers' dashboard (${role}).\n\nEmail: ${to.email}\nTemporary password: ${tempPassword}\n\nSign in: ${link}\n\nThe first time you sign in, you will choose your own password. This temporary password stops working after ${config.tempPasswordDays} days.\n\nSave this link: the sign-in page is not shown on the public website. On your phone, open it and choose "Add to Home screen".`,
   );
 }
 
 export function sendResetLink(to: { name: string; email: string }, token: string) {
-  const link = `${config.appUrl}/reset-password?token=${encodeURIComponent(token)}`;
+  const link = `${config.appUrl}${PORTAL.resetPassword}?token=${encodeURIComponent(token)}`;
   return send(
     to.email,
     'Set a new password',
@@ -80,7 +82,7 @@ export function sendNewDeviceAlert(to: { name: string; email: string }, device: 
     hour: '2-digit',
     minute: '2-digit',
   });
-  const reset = `${config.appUrl}/login?forgot=1`;
+  const reset = `${config.appUrl}${PORTAL.forgot}`;
   return send(
     to.email,
     'New sign-in to your KFM account',
@@ -105,8 +107,8 @@ export function sendPasswordChanged(to: { name: string; email: string }) {
       'Your password was changed',
       p(`Hello ${esc(to.name.split(' ')[0]!)}, the password for your KFM workers’ dashboard account was just changed, and other devices were signed out.`) +
         p(`If this wasn’t you, reset your password straight away and tell the System Admin.`) +
-        button(`${config.appUrl}/login?forgot=1`, 'Reset my password'),
+        button(`${config.appUrl}${PORTAL.forgot}`, 'Reset my password'),
     ),
-    `The password for your KFM workers' dashboard account was just changed. If this wasn't you, reset it now: ${config.appUrl}/login?forgot=1 and tell the System Admin.`,
+    `The password for your KFM workers' dashboard account was just changed. If this wasn't you, reset it now: ${config.appUrl}${PORTAL.forgot} and tell the System Admin.`,
   );
 }

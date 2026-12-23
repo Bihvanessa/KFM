@@ -8,12 +8,15 @@ Fapshi are connected in later phases.
 
 ```bash
 npm install        # run once, from this root folder (npm workspaces)
-npm run dev        # website at http://localhost:5173
+npm run dev        # website at http://localhost:5173 + API server at :4000
 npm run build      # production build -> website/dist
 npm run typecheck  # TypeScript check for all packages
 ```
 
-Demo login: open `/login` and use the one-click role buttons.
+Workers' sign-in: `/team-portal` (set in `packages/shared/src/portal.ts`). It is deliberately
+not linked from the public site; workers receive it in their welcome email. While developing,
+`npm run dev-accounts -w server` creates test accounts (buttons appear on the sign-in page,
+only on your own computer).
 
 ## Repository layout
 

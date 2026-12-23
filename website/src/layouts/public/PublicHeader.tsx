@@ -226,11 +226,7 @@ export const PublicHeader = () => {
                 className="flex items-center justify-between w-full h-14 px-6 rounded-full bg-kfm-navy-ink text-white font-semibold hover:bg-kfm-blue transition-colors"
               >
                 Book an appointment <ArrowUpRight className="w-5 h-5" />
-              </Link>
-              <Link to="/login" tabIndex={menuOpen ? 0 : -1} className="inline-block text-sm text-slate-400 hover:text-kfm-navy-ink">
-                Workers' login
-              </Link>
-            </div>
+              </Link>            </div>
           </div>
         </div>
       </div>

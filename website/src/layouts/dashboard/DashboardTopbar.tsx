@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, Check, ChevronDown, ExternalLink, KeyRound, LogOut, Menu, Search } from 'lucide-react';
 import { useApp } from '@/app/AppContext';
+import { PORTAL } from '@kfm/shared';
 import { sectionForPath, TEAM_NAME } from '@/features/dashboard/nav';
 import { useAttention } from '@/features/dashboard/useAttention';
 import { Avatar } from '@/features/dashboard/ui/kit';
@@ -71,7 +72,7 @@ export const DashboardTopbar = ({ onMenu, onSearch }: { onMenu: () => void; onSe
   const signOut = async () => {
     setMeOpen(false);
     await logoutWorker();
-    navigate('/login', { replace: true });
+    navigate(PORTAL.signIn, { replace: true });
   };
 
   return (

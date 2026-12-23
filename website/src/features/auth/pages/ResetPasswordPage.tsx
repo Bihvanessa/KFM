@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { PORTAL } from '@kfm/shared';
 import { useAuth } from '@/app/auth';
 import { ApiError } from '@/lib/api';
 import { SubmitButton, useSubmitStatus } from '@/components/ui/buttons';
@@ -19,7 +20,7 @@ export const ResetPasswordPage = () => {
 
   // Remove the secret link from the address bar and browser history straight away
   useEffect(() => {
-    if (params.get('token')) window.history.replaceState(null, '', '/reset-password');
+    if (params.get('token')) window.history.replaceState(null, '', PORTAL.resetPassword);
   }, [params]);
 
   const submit = (e: FormEvent) => {
@@ -28,15 +29,15 @@ export const ResetPasswordPage = () => {
     if (next !== confirm) return setError('The two passwords are not the same.');
     run(
       () => resetPassword(token, next),
-      () => navigate('/login', { replace: true, state: { notice: 'Your new password is saved. Sign in with it now.' } }),
+      () => navigate(PORTAL.signIn, { replace: true, state: { notice: 'Your new password is saved. Sign in with it now.' } }),
     ).catch((err: unknown) => setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.'));
   };
 
   if (!token) {
     return (
-      <AuthShell back={{ to: '/login', label: 'Back to sign in' }}>
+      <AuthShell back={{ to: PORTAL.signIn, label: 'Back to sign in' }}>
         <AuthHeading title="This link is not complete">Open the link from your email again, or ask for a new one.</AuthHeading>
-        <Link to="/login?forgot=1" className="btn-main mt-8 inline-flex h-12 items-center rounded-full px-6 text-sm font-semibold">
+        <Link to={PORTAL.forgot} className="btn-main mt-8 inline-flex h-12 items-center rounded-full px-6 text-sm font-semibold">
           Send me a new link
         </Link>
       </AuthShell>
@@ -44,7 +45,7 @@ export const ResetPasswordPage = () => {
   }
 
   return (
-    <AuthShell back={{ to: '/login', label: 'Back to sign in' }}>
+    <AuthShell back={{ to: PORTAL.signIn, label: 'Back to sign in' }}>
       <AuthHeading title="Choose a new password">You'll use it the next time you sign in. Other devices will be signed out.</AuthHeading>
       <form onSubmit={submit} className="dash-rise mt-8 space-y-5" style={{ ['--i' as string]: 1 }}>
         {error && (
@@ -53,7 +54,7 @@ export const ResetPasswordPage = () => {
             {/expired|used|invalid/i.test(error) && (
               <>
                 {' '}
-                <Link to="/login?forgot=1" className="underline">
+                <Link to={PORTAL.forgot} className="underline">
                   Get a new link
                 </Link>
               </>

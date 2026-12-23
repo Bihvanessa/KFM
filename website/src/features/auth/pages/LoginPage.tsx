@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, MailCheck } from 'lucide-react';
+import { PORTAL } from '@kfm/shared';
 import { useAuth } from '@/app/auth';
 import { ApiError } from '@/lib/api';
 import { SubmitButton, useSubmitStatus } from '@/components/ui/buttons';
@@ -40,7 +41,7 @@ export const LoginPage = () => {
 
   // Already signed in (e.g. pressed Back): go straight to the right place
   if (authStatus === 'signedIn' && user && status === 'idle') {
-    return <Navigate to={user.mustChangePassword ? '/account/password' : from || '/dashboard'} replace />;
+    return <Navigate to={user.mustChangePassword ? PORTAL.choosePassword : from || '/dashboard'} replace />;
   }
 
   const submit = (e: FormEvent) => {
@@ -51,7 +52,7 @@ export const LoginPage = () => {
       async () => {
         signedIn = await signIn(email, password);
       },
-      () => navigate(signedIn?.mustChangePassword ? '/account/password' : from || '/dashboard', { replace: true }),
+      () => navigate(signedIn?.mustChangePassword ? PORTAL.choosePassword : from || '/dashboard', { replace: true }),
     ).catch((err: unknown) => setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.'));
   };
 

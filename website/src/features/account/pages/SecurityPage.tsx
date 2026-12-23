@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, KeyRound, Laptop, LogOut, MailCheck, ShieldCheck, Smartphone } from 'lucide-react';
+import { PORTAL } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { useAuth } from '@/app/auth';
 import { api, ApiError } from '@/lib/api';
@@ -130,7 +131,7 @@ export const SecurityPage = () => {
               Changing it signs you out everywhere else. A short sentence is easy to remember and hard to guess.
             </p>
             <Link
-              to="/account/password"
+              to={PORTAL.choosePassword}
               className="btn-main mt-5 inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold"
             >
               <KeyRound className="h-4 w-4" /> Change password <ArrowRight className="h-4 w-4" />

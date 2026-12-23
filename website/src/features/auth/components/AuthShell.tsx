@@ -1,14 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, Eye, EyeOff } from 'lucide-react';
-import { BRAND, ROLES } from '@kfm/shared';
-import { TEAM_NAME } from '@/features/dashboard/nav';
+import { BRAND } from '@kfm/shared';
 import { fieldCls } from '@/features/dashboard/ui/kit';
+import { useNoIndex } from '@/lib/useNoIndex';
 import logoImg from '@/assets/logo.jpeg';
 import photo from '@/assets/im3.jpeg';
 
 /** Split screen used by every sign-in screen: church photo on the left, the form on the right. */
-export const AuthShell = ({ children, back = { to: '/', label: 'Back to the website' } }: { children: ReactNode; back?: { to: string; label: string } }) => (
+export const AuthShell = ({ children, back = { to: '/', label: 'Back to the website' } }: { children: ReactNode; back?: { to: string; label: string } }) => {
+  useNoIndex();
+  return (
   <div className="min-h-screen bg-[#F3F6FA] p-3">
     <div className="grid min-h-[calc(100vh-24px)] gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <aside className="relative hidden overflow-hidden rounded-[22px] bg-kfm-navy-ink text-white lg:flex lg:flex-col">
@@ -29,13 +31,6 @@ export const AuthShell = ({ children, back = { to: '/', label: 'Back to the webs
           <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/65">
             Sermons, events, giving, appointments and the people who serve. Each team sees what it looks after.
           </p>
-          <ul className="mt-8 flex flex-wrap gap-2">
-            {Object.values(ROLES).map((r) => (
-              <li key={r} className="rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white/80 ring-1 ring-white/10 backdrop-blur">
-                {TEAM_NAME[r]}
-              </li>
-            ))}
-          </ul>
         </div>
       </aside>
 
@@ -50,7 +45,8 @@ export const AuthShell = ({ children, back = { to: '/', label: 'Back to the webs
       </main>
     </div>
   </div>
-);
+  );
+};
 
 export const AuthHeading = ({ title, children }: { title: string; children?: ReactNode }) => (
   <div className="dash-rise">

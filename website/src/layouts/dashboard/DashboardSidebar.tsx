@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronsLeft, LogOut, X } from 'lucide-react';
-import { BRAND } from '@kfm/shared';
+import { BRAND, PORTAL } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import logoImg from '@/assets/logo.jpeg';
 import { navForRole, TEAM_NAME } from '@/features/dashboard/nav';
@@ -40,7 +40,7 @@ export const DashboardSidebar = ({
 
   const signOut = async () => {
     await logoutWorker();
-    navigate('/login', { replace: true });
+    navigate(PORTAL.signIn, { replace: true });
   };
 
   // On phones the drawer always shows labels

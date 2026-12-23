@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CornerDownLeft, ExternalLink, LogOut, Search } from 'lucide-react';
+import { PORTAL } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { navForRole } from '@/features/dashboard/nav';
 import { useAttention } from '@/features/dashboard/useAttention';
@@ -39,7 +40,7 @@ export const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () =
         Icon: LogOut,
         run: async () => {
           await logoutWorker();
-          navigate('/login', { replace: true });
+          navigate(PORTAL.signIn, { replace: true });
         },
       },
     ];

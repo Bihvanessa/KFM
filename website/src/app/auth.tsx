@@ -30,6 +30,28 @@ interface AuthValue {
 const AuthContext = createContext<AuthValue | null>(null);
 
 /**
+ * Remembers that a worker has signed in on this browser, only so that opening /dashboard
+ * after the session ends leads back to the sign-in page. Visitors who never signed in are
+ * sent to the home page instead, so the dashboard never points strangers to the sign-in page.
+ * This is about directions, not access: the server checks every request.
+ */
+const DEVICE_MARK = 'kfm-worker-device';
+const markWorkerDevice = () => {
+  try {
+    localStorage.setItem(DEVICE_MARK, '1');
+  } catch {
+    /* private mode: fine */
+  }
+};
+export const isWorkerDevice = () => {
+  try {
+    return localStorage.getItem(DEVICE_MARK) === '1';
+  } catch {
+    return false;
+  }
+};
+
+/**
  * The signed-in worker, as the server says. The website never decides who someone is
  * or what they may do: it only shows what the server allows.
  */
@@ -38,6 +60,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
 
   const setSignedIn = (u: AuthUser) => {
+    markWorkerDevice();
     setUser(u);
     setStatus('signedIn');
     return u;
