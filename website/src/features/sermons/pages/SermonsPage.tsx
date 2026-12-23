@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Download, Pause, Play, Search, X } from 'lucide-react';
+import { ArrowRight, Pause, Play, Search, X } from 'lucide-react';
 import type { Sermon } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { Modal } from '@/components/ui/Modal';
 import { SocialIcon } from '@/components/ui/SocialIcon';
 import { PageHero, SectionHeading } from '@/components/ui/PageHero';
 import { Assemble } from '@/components/ui/Assemble';
+import { DownloadButton, SwapContent } from '@/components/ui/buttons';
 import { SermonRow, fmtSermonDate, usePlaySermon } from '@/features/sermons/components/SermonRow';
 import heroImg from '@/assets/im6.jpeg';
 
@@ -85,15 +86,15 @@ export const SermonsPage = () => {
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => toggle(latest)}
-              className="group inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors"
+              className="btn-sweep group inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors"
             >
               <span className="w-10 h-10 rounded-full bg-white text-kfm-rose flex items-center justify-center">
                 {isPlaying(latest) ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
               </span>
               {isPlaying(latest) ? 'Pause latest message' : 'Play latest message'}
             </button>
-            <a href="#archive" className="inline-flex items-center gap-2 h-14 px-7 rounded-full ring-1 ring-white/40 hover:bg-white hover:text-kfm-navy-ink font-semibold transition-colors">
-              Browse the archive
+            <a href="#archive" className="btn-swap btn-swap--light h-14">
+              <SwapContent>Browse the archive</SwapContent>
             </a>
           </div>
         )}
@@ -138,12 +139,7 @@ export const SermonsPage = () => {
                   {isPlaying(latest) ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
                   {isPlaying(latest) ? 'Pause' : 'Listen now'}
                 </button>
-                <button
-                  onClick={() => downloadSermon(latest)}
-                  className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-slate-300 text-kfm-navy-ink font-semibold hover:border-kfm-navy-ink transition-colors"
-                >
-                  <Download className="w-4 h-4" /> Download MP3
-                </button>
+                <DownloadButton onDownload={() => downloadSermon(latest)} />
                 <Link to={`/sermons/${latest.id}`} className="group inline-flex items-center gap-2 h-12 px-2 font-semibold text-kfm-navy-ink">
                   <span className="link-underline">Notes & video</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -281,7 +277,7 @@ export const SermonsPage = () => {
                 href={clip.youtubeFullUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white font-semibold transition-colors"
+                className="btn-sweep inline-flex items-center gap-2 h-12 px-6 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white font-semibold transition-colors"
               >
                 <SocialIcon name="youtube" className="w-5 h-5" /> Watch the full sermon
               </a>

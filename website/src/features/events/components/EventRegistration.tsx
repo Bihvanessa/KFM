@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, Check, Minus, Plus } from 'lucide-react';
+import { Check, Minus, Plus } from 'lucide-react';
 import { eventRegistrationSchema, fieldErrors, type ChurchEvent } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { Modal } from '@/components/ui/Modal';
+import { SubmitButton, useSubmitStatus } from '@/components/ui/buttons';
 import { formatEventDate, to24h } from '@/lib/calendar';
 
 const EMPTY = { name: '', email: '', phone: '', tickets: 1 };
@@ -15,6 +16,7 @@ export const EventRegistrationModal = ({ event, onClose }: { event: ChurchEvent 
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
+  const [status, run] = useSubmitStatus();
 
   useEffect(() => {
     if (event) {
@@ -40,8 +42,10 @@ export const EventRegistrationModal = ({ event, onClose }: { event: ChurchEvent 
       setErrors(fieldErrors(parsed.error));
       return;
     }
-    registerForEvent(event.id, { ...parsed.data, eventTitle: event.title });
-    setDone(true);
+    run(
+      () => registerForEvent(event.id, { ...parsed.data, eventTitle: event.title }),
+      () => setDone(true),
+    );
   };
 
   return (
@@ -98,9 +102,9 @@ export const EventRegistrationModal = ({ event, onClose }: { event: ChurchEvent 
             </div>
           </div>
 
-          <button type="submit" className="group w-full inline-flex items-center justify-center gap-2 h-14 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white font-semibold transition-colors">
-            Confirm registration <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-          </button>
+          <SubmitButton status={status} shrink={false} doneLabel="Registered" className="w-full">
+            Confirm registration
+          </SubmitButton>
         </form>
       )}
     </Modal>

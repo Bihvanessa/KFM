@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   APPOINTMENT_REASONS,
   APPOINTMENT_SLOTS,
@@ -11,6 +11,7 @@ import {
 } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { Reveal } from '@/components/ui/Reveal';
+import { SubmitButton, useSubmitStatus } from '@/components/ui/buttons';
 
 const isoDay = (offsetDays = 0) => {
   const d = new Date();
@@ -54,7 +55,7 @@ export const AppointmentSection = () => {
   const { bookAppointment } = useApp();
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [sending, setSending] = useState(false);
+  const [status, run] = useSubmitStatus();
   const [booked, setBooked] = useState<AppointmentInput | null>(null);
 
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => {
@@ -69,13 +70,13 @@ export const AppointmentSection = () => {
       setErrors(fieldErrors(parsed.error));
       return;
     }
-    setSending(true);
-    setTimeout(() => {
-      bookAppointment(parsed.data);
-      setBooked(parsed.data);
-      setSending(false);
-      setForm(EMPTY);
-    }, 700);
+    run(
+      () => bookAppointment(parsed.data),
+      () => {
+        setBooked(parsed.data);
+        setForm(EMPTY);
+      },
+    );
   };
 
   return (
@@ -173,14 +174,7 @@ export const AppointmentSection = () => {
                     placeholder="Anything you'd like us to know beforehand (optional)"
                   />
                 </Field>
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="group inline-flex items-center gap-3 px-8 py-4 bg-kfm-navy-mid hover:bg-kfm-blue text-white font-bold rounded-md transition-colors duration-300 disabled:opacity-60"
-                >
-                  {sending ? 'Sending…' : 'Request appointment'}
-                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </button>
+                <SubmitButton status={status} doneLabel="Requested">Request appointment</SubmitButton>
               </form>
             )}
           </Reveal>

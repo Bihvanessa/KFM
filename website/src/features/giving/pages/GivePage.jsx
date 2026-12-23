@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useApp } from '@/app/AppContext';
 import { Badge } from '@/components/ui/Badge';
+import { GiveButton } from '@/components/ui/buttons';
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export const GivePage = () => {
   const { processDonation } = useApp();
@@ -17,29 +20,32 @@ export const GivePage = () => {
     purpose: 'Tithe'
   });
 
-  const [isProcessing, setIsProcessing] = useState(false);
+  // idle → busy (Processing) → phone (Confirm on your phone, mobile money only) → done (Thank you) → receipt
+  const [giveStatus, setGiveStatus] = useState('idle');
   const [receipt, setReceipt] = useState(null);
 
   const finalAmount = useCustom ? Number(customAmount) || 0 : selectedAmount;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (finalAmount <= 0) {
       alert('Please enter a valid donation amount.');
       return;
     }
 
-    setIsProcessing(true);
-
-    // Simulate 2-second payment processing delay
-    setTimeout(() => {
-      const donationResult = processDonation({
-        ...formData,
-        amount: finalAmount
-      });
-      setIsProcessing(false);
-      setReceipt(donationResult);
-    }, 2000);
+    // Prototype: simulated steps. With Fapshi the server starts the payment, the giver approves it
+    // on their phone, and the server confirms it before we show "Thank you".
+    setGiveStatus('busy');
+    await wait(1300);
+    if (formData.paymentMethod !== 'Credit/Debit Card') {
+      setGiveStatus('phone');
+      await wait(2200);
+    }
+    const donationResult = processDonation({ ...formData, amount: finalAmount });
+    setGiveStatus('done');
+    await wait(1200);
+    setReceipt(donationResult);
+    setGiveStatus('idle');
   };
 
   const resetForm = () => {
@@ -197,23 +203,7 @@ export const GivePage = () => {
                 <span className="text-2xl font-black text-red-600">{finalAmount.toLocaleString()} XAF</span>
               </div>
 
-              <button
-                type="submit"
-                disabled={isProcessing || finalAmount <= 0}
-                className="w-full py-4 rounded-full bg-red-600 text-white font-black text-base hover:bg-red-700 shadow-xl transition-all active:scale-95 touch-target flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {isProcessing ? (
-                  <>
-                    <span className="material-symbols-outlined animate-spin">progress_activity</span>
-                    Processing Mobile Payment Simulation...
-                  </>
-                ) : (
-                  <>
-                    <span className="material-symbols-outlined">favorite</span>
-                    Proceed to Complete Giving ({finalAmount.toLocaleString()} XAF)
-                  </>
-                )}
-              </button>
+              <GiveButton status={giveStatus} amount={finalAmount} disabled={finalAmount <= 0} className="w-full text-base" />
               
               <p className="text-[11px] text-center text-slate-500 font-medium">
                 🔒 Frontend Prototype Mode — Simulated Checkout Flow

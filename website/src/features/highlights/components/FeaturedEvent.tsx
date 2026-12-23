@@ -78,8 +78,13 @@ export const FeaturedEvent = () => {
 
   const when = formatEventDate(ev.date, ev.startTime);
   const location = [ev.venue, ev.address].filter(Boolean).join(', ');
-  const registerClass =
-    'group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white font-bold shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-0.5';
+  // Special button: light travels round the edge (btn-beam) + sweep on hover
+  const registerClass = 'btn-beam sweep-host group shadow-lg shadow-black/20 transition-transform duration-300 hover:-translate-y-0.5';
+  const registerInner = (
+    <span className="btn-sweep inline-flex items-center gap-2 px-7 py-3 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover text-white font-bold transition-colors">
+      Register <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+    </span>
+  );
 
   return (
     <section id="featured" className="relative overflow-hidden isolate mx-1.5 sm:mx-3 rounded-[22px] sm:rounded-[30px] bg-kfm-navy text-white py-24 sm:py-32 scroll-mt-0" aria-labelledby="featured-title">
@@ -164,11 +169,11 @@ export const FeaturedEvent = () => {
             <Assemble y={90} delay={0.26}>
               {isExternal(ev.registerLink) ? (
                 <a href={ev.registerLink} target="_blank" rel="noreferrer" className={registerClass}>
-                  Register <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  {registerInner}
                 </a>
               ) : (
                 <Link to={ev.registerLink || '/events'} className={registerClass}>
-                  Register <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  {registerInner}
                 </Link>
               )}
             </Assemble>

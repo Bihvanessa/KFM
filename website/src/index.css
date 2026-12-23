@@ -109,6 +109,105 @@ html, body {
   -webkit-text-stroke: 1.2px #1069A9;
 }
 
+/* ───────────── Buttons (see components/ui/buttons.tsx) ─────────────
+   In the components layer so Tailwind utilities (hidden, sm:inline-flex, w-full, h-12…) still win. */
+@layer components {
+
+/* Main rose buttons: a beam of light passes across on hover */
+.btn-sweep { position: relative; overflow: hidden; isolation: isolate; }
+.btn-sweep::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -75%; width: 50%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+  transform: skewX(-20deg); pointer-events: none;
+}
+.btn-sweep:hover::after, .btn-sweep:focus-visible::after,
+.sweep-host:hover .btn-sweep::after, .sweep-host:focus-visible .btn-sweep::after { animation: btn-sweep .85s ease-in-out; }
+.btn-sweep:disabled::after { display: none; }
+@keyframes btn-sweep { to { left: 130%; } }
+
+/* Special buttons (Watch live, featured event): rose-and-gold light travels round the edge */
+.btn-beam { position: relative; isolation: isolate; display: inline-flex; padding: 2px; border-radius: 9999px; overflow: hidden; }
+.btn-beam::before {
+  content: ""; position: absolute; inset: -300%; z-index: -1;
+  background: conic-gradient(from 90deg, #F2C46D 0%, #E04F5F 35%, #fff 50%, #E04F5F 65%, #F2C46D 100%);
+  animation: btn-beam-spin 3s linear infinite;
+}
+@keyframes btn-beam-spin { to { transform: rotate(360deg); } }
+
+/* Secondary outline buttons: fills from the centre, the arrow jumps to the front */
+.btn-swap {
+  --ease-swap: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding-inline: 2.4rem; border-radius: 9999px; font-weight: 600; white-space: nowrap;
+  color: var(--sc); box-shadow: inset 0 0 0 1.5px var(--sr);
+  transition: color .6s var(--ease-swap), box-shadow .6s var(--ease-swap);
+}
+.btn-swap--light { --sc: #fff; --st: #0B2239; --sr: rgba(255,255,255,.45); }
+.btn-swap--ink { --sc: #0B2239; --st: #fff; --sr: rgba(11,34,57,.35); }
+.btn-swap .swap-a { position: absolute; width: 1.05rem; height: 1.05rem; transition: all .8s var(--ease-swap); }
+.btn-swap .swap-a1 { right: 1rem; }
+.btn-swap .swap-a2 { left: -25%; }
+.btn-swap .swap-text { transform: translateX(-.55rem); transition: transform .8s var(--ease-swap); }
+.btn-swap .swap-dot {
+  position: absolute; z-index: -1; top: 50%; left: 50%; width: 20px; height: 20px; translate: -50% -50%;
+  border-radius: 9999px; background: var(--sc); opacity: 0; transition: all .8s var(--ease-swap);
+}
+.btn-swap:hover, .btn-swap:focus-visible { color: var(--st); box-shadow: inset 0 0 0 1.5px var(--sc); }
+.btn-swap:hover .swap-a1, .btn-swap:focus-visible .swap-a1 { right: -25%; }
+.btn-swap:hover .swap-a2, .btn-swap:focus-visible .swap-a2 { left: 1rem; }
+.btn-swap:hover .swap-text, .btn-swap:focus-visible .swap-text { transform: translateX(.55rem); }
+.btn-swap:hover .swap-dot, .btn-swap:focus-visible .swap-dot { width: 26rem; height: 26rem; opacity: 1; }
+.btn-swap:active { scale: .97; }
+@media (hover: none) { .btn-swap .swap-text { transform: none; } .btn-swap { padding-inline: 2rem 2.6rem; } }
+
+/* Buttons with states (sending → sent, processing → confirm → thank you, downloading → downloaded) */
+.sb {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-grid; place-items: center; place-content: center; border-radius: 9999px; white-space: nowrap; font-weight: 600;
+  transition: width .38s cubic-bezier(0.23, 1, 0.32, 1), padding .38s cubic-bezier(0.23, 1, 0.32, 1), background-color .3s, color .3s, box-shadow .3s, transform .15s;
+}
+.sb:active:not(:disabled) { transform: scale(.97); }
+.sb:disabled { cursor: default; }
+.sb-st {
+  grid-area: 1 / 1; display: inline-flex; align-items: center; gap: .5rem; position: relative;
+  opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .3s cubic-bezier(0.23, 1, 0.32, 1); pointer-events: none;
+}
+.sb-st.is-on { opacity: 1; transform: none; }
+
+.sb-submit { height: 3.5rem; padding-inline: 2rem; background: #E04F5F; color: #fff; box-shadow: 0 10px 22px -8px rgba(224,79,95,.55); }
+.sb-submit:hover:not(:disabled) { background: #CB4352; }
+.sb-submit .sb-arrow { transition: transform .3s; }
+.sb-submit:hover .sb-arrow { transform: translateX(4px); }
+.sb-submit[data-s=busy] { background: #0B2C4D; box-shadow: none; }
+.sb-shrink[data-s=busy] { padding-inline: 0; }
+.sb-submit[data-s=done] { background: #1F9D6B; box-shadow: 0 10px 22px -8px rgba(31,157,107,.5); }
+
+.sb-give { height: 3.75rem; padding-inline: 2rem; background: #071D33; color: #fff; font-weight: 700; box-shadow: 0 12px 24px -10px rgba(7,29,51,.55); }
+.sb-give:hover:not(:disabled) { background: #0B2C4D; }
+.sb-give:disabled[data-s=idle] { opacity: .5; }
+.sb-give[data-s=phone] { background: #F2C46D; color: #071D33; }
+.sb-give[data-s=done] { background: #1F9D6B; }
+.sb-buzz { animation: sb-buzz 1s ease-in-out infinite; }
+@keyframes sb-buzz { 0%, 50%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(-12deg); } 20%, 40% { transform: rotate(12deg); } }
+
+.sb-dl .sb-dl-bar { position: absolute; z-index: -1; inset: 0 auto 0 0; width: 0; }
+.sb-dl[data-s=busy] .sb-dl-bar { width: 100%; transition: width 1.6s linear; }
+.sb-dl[data-s=done] .sb-dl-bar { width: 100%; opacity: 0; transition: opacity .6s .4s; }
+.sb-dl--pill { height: 3rem; padding-inline: 1.5rem; }
+.sb-dl--icon { width: 2.75rem; height: 2.75rem; }
+.sb-dl--ink { color: #0B2239; box-shadow: inset 0 0 0 1px #CBD5E1; }
+.sb-dl--ink:hover { box-shadow: inset 0 0 0 1px #0B2239; }
+.sb-dl--ink .sb-dl-bar { background: #FDEDEF; }
+.sb-dl--ink[data-s=busy] { color: #CB4352; }
+.sb-dl--ink[data-s=done] { color: #1F9D6B; }
+.sb-dl--light { color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+.sb-dl--light:hover { box-shadow: inset 0 0 0 1px #fff; }
+.sb-dl--light .sb-dl-bar { background: rgba(255,255,255,.16); }
+.sb-dl--light[data-s=done] { color: #7EE2B8; }
+.sb-dl--pill.sb-dl--light { height: 3.5rem; padding-inline: 1.75rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal, .reveal[data-reveal] { opacity: 1; transform: none; transition: none; }

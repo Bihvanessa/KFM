@@ -202,7 +202,7 @@ export const HeroSection = () => {
               <div className="mt-9 flex flex-col sm:flex-row gap-3 animate-word-rise" style={{ animationDelay: '800ms' }}>
                 <a
                   href="#visit"
-                  className="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-bold shadow-xl shadow-kfm-rose/25 transition-all duration-300 hover:-translate-y-0.5"
+                  className="btn-sweep group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-bold shadow-xl shadow-kfm-rose/25 transition-all duration-300 hover:-translate-y-0.5"
                 >
                   Plan your visit
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />

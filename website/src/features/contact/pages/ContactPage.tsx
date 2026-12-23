@@ -6,6 +6,7 @@ import { useApp } from '@/app/AppContext';
 import { PageHero } from '@/components/ui/PageHero';
 import { Assemble } from '@/components/ui/Assemble';
 import { SocialIcon } from '@/components/ui/SocialIcon';
+import { SubmitButton, useSubmitStatus } from '@/components/ui/buttons';
 import heroImg from '@/assets/im4.jpeg';
 
 /** Prayer requests go to pastoral care; everything else to the Secretary's inbox. */
@@ -38,7 +39,7 @@ export const ContactPage = () => {
   const { submitPrayerRequest, submitContactMessage } = useApp();
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [sending, setSending] = useState(false);
+  const [status, run] = useSubmitStatus();
   const [sent, setSent] = useState<string | null>(null);
 
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => {
@@ -53,14 +54,16 @@ export const ContactPage = () => {
       setErrors(fieldErrors(parsed.error));
       return;
     }
-    setSending(true);
-    setTimeout(() => {
-      if (SUBJECTS.find((s) => s.value === parsed.data.subject)?.pastoral) submitPrayerRequest(parsed.data);
-      else submitContactMessage(parsed.data);
-      setSent(parsed.data.name.split(' ')[0]);
-      setSending(false);
-      setForm(EMPTY);
-    }, 600);
+    run(
+      () => {
+        if (SUBJECTS.find((s) => s.value === parsed.data.subject)?.pastoral) submitPrayerRequest(parsed.data);
+        else submitContactMessage(parsed.data);
+      },
+      () => {
+        setSent(parsed.data.name.split(' ')[0]);
+        setForm(EMPTY);
+      },
+    );
   };
 
   const channels = [
@@ -182,14 +185,7 @@ export const ContactPage = () => {
                 <Field label="Message" required error={errors.message} htmlFor="c-msg">
                   <textarea id="c-msg" rows={6} className={`${inputCls} h-auto py-3 resize-y`} value={form.message} onChange={set('message')} />
                 </Field>
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="group inline-flex items-center gap-3 px-8 py-4 bg-kfm-navy-mid hover:bg-kfm-blue text-white font-semibold rounded-md transition-colors duration-300 disabled:opacity-60"
-                >
-                  {sending ? 'Sending…' : 'Send message'}
-                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </button>
+                <SubmitButton status={status}>{form.subject === 'Prayer Request' ? 'Send prayer request' : 'Send message'}</SubmitButton>
               </form>
             )}
           </Assemble>
@@ -224,9 +220,9 @@ export const ContactPage = () => {
             </p>
             <Link
               to="/#appointment"
-              className="group mt-auto pt-10 inline-flex items-center justify-between"
+              className="sweep-host group mt-auto pt-10 inline-flex items-center justify-between"
             >
-              <span className="h-14 px-7 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover font-semibold inline-flex items-center gap-2 transition-colors">
+              <span className="btn-sweep h-14 px-7 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover font-semibold inline-flex items-center gap-2 transition-colors">
                 Book an appointment <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>

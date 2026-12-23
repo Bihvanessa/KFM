@@ -102,7 +102,7 @@ const EventRow = ({ e, past, onRegister }: { e: ChurchEvent; past: boolean; onRe
         <div className="mt-auto pt-6 flex flex-wrap items-center gap-3">
           {!past && (
             <>
-              <button onClick={() => onRegister(e)} className="h-11 px-6 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white text-sm font-semibold transition-colors">
+              <button onClick={() => onRegister(e)} className="btn-sweep h-11 px-6 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white text-sm font-semibold transition-colors">
                 Register
               </button>
               <button
@@ -160,7 +160,7 @@ export const EventsPage = () => {
           <div className="flex flex-col sm:flex-row sm:items-center gap-6">
             <Countdown event={next} />
             <div className="flex gap-3">
-              <button onClick={() => setRegistering(next)} className="h-14 px-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors">
+              <button onClick={() => setRegistering(next)} className="btn-sweep h-14 px-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors">
                 Reserve a seat
               </button>
               <button

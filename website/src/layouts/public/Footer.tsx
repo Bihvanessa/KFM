@@ -3,6 +3,7 @@ import { ArrowRight, MapPin, Phone, Mail } from 'lucide-react';
 import { BRAND, CONTACT, SERVICE_TIMES, SOCIAL_LINKS } from '@kfm/shared';
 import { Reveal } from '@/components/ui/Reveal';
 import { SocialIcon } from '@/components/ui/SocialIcon';
+import { SwapContent } from '@/components/ui/buttons';
 import logoImg from '@/assets/logo.jpeg';
 
 const BIG_LINKS = [
@@ -81,9 +82,9 @@ export const Footer = () => {
           </Link>
           <Link
             to="/login"
-            className="hidden sm:inline-flex px-6 py-3 rounded-full border-2 border-kfm-blue text-kfm-navy-ink font-bold text-sm hover:bg-kfm-blue hover:text-white transition-colors duration-300"
+            className="btn-swap btn-swap--ink hidden sm:inline-flex h-12 text-sm font-bold"
           >
-            Workers' Dashboard
+            <SwapContent>Workers' Dashboard</SwapContent>
           </Link>
         </div>
 

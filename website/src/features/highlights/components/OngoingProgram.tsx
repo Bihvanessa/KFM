@@ -40,7 +40,7 @@ const useProgress = (p: Program) => {
 };
 
 const CtaLink = ({ to, children }: { to: string; children: ReactNode }) => {
-  const cls = 'group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white font-semibold shadow-lg shadow-kfm-rose/25 transition-colors';
+  const cls = 'btn-sweep group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white font-semibold shadow-lg shadow-kfm-rose/25 transition-colors';
   return /^https?:\/\//.test(to) ? (
     <a href={to} target="_blank" rel="noreferrer" className={cls}>{children}</a>
   ) : (

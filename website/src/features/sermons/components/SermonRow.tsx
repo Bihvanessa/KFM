@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Download, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import type { Sermon } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
+import { DownloadButton } from '@/components/ui/buttons';
 import fallback from '@/assets/im6.jpeg';
 
 export const fmtSermonDate = (d: string) =>
@@ -66,13 +67,12 @@ export const SermonRow = ({ sermon, index }: { sermon: Sermon; index: number }) 
 
       <div className="relative z-10 flex items-center gap-2">
         {sermon.duration && <span className="hidden lg:inline mr-3 text-sm tabular-nums text-slate-500">{sermon.duration}</span>}
-        <button
-          onClick={() => downloadSermon(sermon)}
-          aria-label={`Download ${sermon.title}`}
-          className="hidden sm:flex w-11 h-11 rounded-full border border-slate-200 items-center justify-center text-kfm-navy-ink hover:bg-kfm-navy-ink hover:text-white hover:border-kfm-navy-ink transition-colors"
-        >
-          <Download className="w-4 h-4" />
-        </button>
+        <DownloadButton
+          variant="icon"
+          onDownload={() => downloadSermon(sermon)}
+          ariaLabel={`Download ${sermon.title}`}
+          className="hidden sm:inline-grid"
+        />
         <Link
           to={`/sermons/${sermon.id}`}
           aria-label={`Open ${sermon.title}`}

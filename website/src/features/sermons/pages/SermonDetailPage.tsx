@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Calendar, Clock, Download, Pause, Play, Share2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, Calendar, Clock, Pause, Play, Share2 } from 'lucide-react';
 import type { Sermon } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
+import { DownloadButton } from '@/components/ui/buttons';
 import { PageHero, SectionHeading } from '@/components/ui/PageHero';
 import { Reveal } from '@/components/ui/Reveal';
 import { SermonRow, fmtSermonDate, usePlaySermon } from '@/features/sermons/components/SermonRow';
@@ -50,19 +51,14 @@ export const SermonDetailPage = () => {
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => toggle(sermon)}
-            className="inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors"
+            className="btn-sweep inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors"
           >
             <span className="w-10 h-10 rounded-full bg-white text-kfm-rose flex items-center justify-center">
               {playing ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
             </span>
             {playing ? 'Pause' : 'Listen now'}
           </button>
-          <button
-            onClick={() => downloadSermon(sermon)}
-            className="inline-flex items-center gap-2 h-14 px-7 rounded-full ring-1 ring-white/40 hover:bg-white hover:text-kfm-navy-ink font-semibold transition-colors"
-          >
-            <Download className="w-4 h-4" /> Download MP3
-          </button>
+          <DownloadButton tone="light" onDownload={() => downloadSermon(sermon)} />
         </div>
       </PageHero>
 

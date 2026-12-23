@@ -151,14 +151,16 @@ export const PublicHeader = () => {
               href={watchUrl(livestream?.embedUrl)}
               target="_blank"
               rel="noreferrer"
-              className="group inline-flex items-center gap-2.5 h-[46px] sm:h-[52px] px-4 sm:px-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white text-[15px] font-semibold shadow-lg shadow-kfm-rose/25 transition-all duration-300"
+              className="btn-beam sweep-host group rounded-full shadow-lg shadow-kfm-rose/25"
             >
-              <span className="relative flex w-2 h-2">
-                {isLive && <span className="absolute inset-0 rounded-full bg-white animate-ping opacity-75" />}
-                <span className="relative w-2 h-2 rounded-full bg-white" />
+              <span className="btn-sweep inline-flex items-center gap-2.5 h-[42px] sm:h-[48px] px-4 sm:px-6 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover text-white text-[15px] font-semibold transition-colors duration-300">
+                <span className="relative flex w-2 h-2">
+                  {isLive && <span className="absolute inset-0 rounded-full bg-white animate-ping opacity-75" />}
+                  <span className="relative w-2 h-2 rounded-full bg-white" />
+                </span>
+                <span className="hidden sm:inline">{isLive ? 'Watch Live' : 'Watch Online'}</span>
+                <span className="sm:hidden">Live</span>
               </span>
-              <span className="hidden sm:inline">{isLive ? 'Watch Live' : 'Watch Online'}</span>
-              <span className="sm:hidden">Live</span>
             </a>
           </div>
         </div>

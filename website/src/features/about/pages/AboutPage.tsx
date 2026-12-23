@@ -7,6 +7,7 @@ import { CONTACT, SERVICE_TIMES } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { PageHero, SectionHeading } from '@/components/ui/PageHero';
 import { Assemble } from '@/components/ui/Assemble';
+import { SubmitButton, SwapContent, useSubmitStatus } from '@/components/ui/buttons';
 import heroImg from '@/assets/im2.jpeg';
 import photoA from '@/assets/im7.jpeg';
 import photoB from '@/assets/im5.jpeg';
@@ -85,13 +86,19 @@ export const AboutPage = () => {
   const leaders = staff.filter((s) => s.isVisible).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
   const [form, setForm] = useState(EMPTY);
   const [sent, setSent] = useState<string | null>(null);
+  const [status, run] = useSubmitStatus();
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    submitConnectCard(form);
-    setSent(form.name.split(' ')[0] || 'friend');
-    setForm(EMPTY);
+    const data = form;
+    run(
+      () => submitConnectCard(data),
+      () => {
+        setSent(data.name.split(' ')[0] || 'friend');
+        setForm(EMPTY);
+      },
+    );
   };
 
   return (
@@ -114,11 +121,11 @@ export const AboutPage = () => {
         }
       >
         <div className="flex flex-wrap gap-3">
-          <a href="#expect" className="inline-flex items-center gap-2 h-14 px-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors">
+          <a href="#expect" className="btn-sweep inline-flex items-center gap-2 h-14 px-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors">
             Plan your first visit <ArrowRight className="w-4 h-4" />
           </a>
-          <a href="#connect" className="inline-flex items-center h-14 px-7 rounded-full ring-1 ring-white/40 hover:bg-white hover:text-kfm-navy-ink font-semibold transition-colors">
-            Connect with us
+          <a href="#connect" className="btn-swap btn-swap--light h-14">
+            <SwapContent>Connect with us</SwapContent>
           </a>
         </div>
       </PageHero>
@@ -332,8 +339,8 @@ export const AboutPage = () => {
                 <a href={CONTACT.mapsUrl} target="_blank" rel="noreferrer" className="h-12 px-6 rounded-full bg-white text-kfm-navy-ink font-semibold inline-flex items-center gap-2 hover:bg-sky-100 transition-colors">
                   <MapPin className="w-4 h-4" /> Directions
                 </a>
-                <Link to="/events" className="h-12 px-6 rounded-full ring-1 ring-white/30 font-semibold inline-flex items-center hover:bg-white/10 transition-colors">
-                  Events calendar
+                <Link to="/events" className="btn-swap btn-swap--light h-12">
+                  <SwapContent>Events calendar</SwapContent>
                 </Link>
               </div>
             </div>
@@ -389,9 +396,7 @@ export const AboutPage = () => {
                   <Field label="Prayer request or note" htmlFor="g-note">
                     <textarea id="g-note" rows={4} className={`${inputCls} h-auto py-3 resize-y`} value={form.prayerRequest} onChange={set('prayerRequest')} placeholder="How can we pray for you?" />
                   </Field>
-                  <button type="submit" className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white font-semibold transition-colors">
-                    Send my card <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </button>
+                  <SubmitButton status={status}>Send my card</SubmitButton>
                 </form>
               )}
             </div>

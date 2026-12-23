@@ -14,7 +14,7 @@ const CardLink = ({ to, className, children }: { to: string; className: string; 
 
 /** A designed flyer: shown whole (never cropped or covered), with the text in a panel below it. */
 const PosterCard = ({ c }: { c: PromoCard }) => (
-  <article className="group relative h-full flex flex-col overflow-hidden rounded-[1.75rem] bg-kfm-navy text-white">
+  <article className="sweep-host group relative h-full flex flex-col overflow-hidden rounded-[1.75rem] bg-kfm-navy text-white">
     <div className="relative overflow-hidden">
       <img src={c.image} alt={`${c.title} poster`} className="w-full h-auto block transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.04]" />
     </div>
@@ -25,7 +25,7 @@ const PosterCard = ({ c }: { c: PromoCard }) => (
         to={c.ctaLink}
         className="mt-auto pt-6 self-start inline-flex items-center gap-2 font-semibold text-white after:absolute after:inset-0"
       >
-        <span className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover transition-colors">
+        <span className="btn-sweep inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover transition-colors">
           {c.ctaLabel}
           <ArrowRight className="w-4 h-4 -mr-1 transition-transform duration-300 group-hover:translate-x-1" />
         </span>
