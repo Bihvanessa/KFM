@@ -1,9 +1,10 @@
 {
   "name": "kfm-global",
   "private": true,
-  "description": "Kingdom Fellowship Ministry Global — church website, workers' dashboard and (later) mobile app.",
+  "description": "Kingdom Fellowship Ministry Global â€” church website, workers' dashboard and (later) mobile app.",
   "workspaces": [
     "website",
+    "server",
     "packages/*"
   ],
   "scripts": {
