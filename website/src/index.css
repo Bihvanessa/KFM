@@ -223,6 +223,34 @@ html, body {
 .sb-dl--light .sb-dl-bar { background: rgba(255,255,255,.16); }
 .sb-dl--light[data-s=done] { color: #7EE2B8; }
 .sb-dl--pill.sb-dl--light { height: 3.5rem; padding-inline: 1.75rem; }
+
+/* ───────── Workers' dashboard ───────── */
+/* Entrance: blocks rise in one after another (set --i on each) */
+.dash-rise { animation: dash-rise .7s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes dash-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* Loading placeholder that shimmers (used while data loads from the server) */
+.dash-skeleton { position: relative; overflow: hidden; background: #E9EEF4; border-radius: .75rem; }
+.dash-skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent);
+  animation: dash-shimmer 1.6s linear infinite;
+}
+@keyframes dash-shimmer { to { transform: translateX(100%); } }
+
+/* Sliding highlight behind the active menu item / tab */
+.dash-indicator { position: absolute; left: 0; right: 0; top: 0; border-radius: .875rem; transition: transform .45s cubic-bezier(0.16, 1, 0.3, 1), height .45s cubic-bezier(0.16, 1, 0.3, 1), opacity .2s; }
+.dash-tab-indicator { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 9999px; background: #0B2239; box-shadow: 0 8px 18px -8px rgba(11,34,57,.6); transition: transform .45s cubic-bezier(0.16, 1, 0.3, 1), width .45s cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Dropdowns and dialogs */
+.dash-pop { animation: dash-pop .22s cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: top right; }
+@keyframes dash-pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+.dash-fade { animation: dash-fade .2s ease-out both; }
+@keyframes dash-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Toast: slides up, never bounces */
+.dash-toast { animation: dash-toast .45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes dash-toast { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
 }
 
 @media (prefers-reduced-motion: reduce) {

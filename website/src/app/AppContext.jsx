@@ -177,9 +177,9 @@ export const AppProvider = ({ children }) => {
   };
 
   // Activity logger helper
-  const logActivity = (action, entity, description) => {
-    const actorName = currentUser ? currentUser.name : 'System';
-    const actorRole = currentRole || 'Guest';
+  const logActivity = (action, entity, description, actor) => {
+    const actorName = actor ? actor.name : currentUser ? currentUser.name : 'System';
+    const actorRole = actor ? actor.role : currentRole || 'Guest';
     const newLog = {
       id: `log-${Date.now()}`,
       user: actorName,
@@ -246,7 +246,7 @@ export const AppProvider = ({ children }) => {
     setCurrentUser(worker);
     setCurrentRole(worker.role);
     setIsAuthenticated(true);
-    logActivity('Worker Login', worker.name, `Logged into ${worker.department} dashboard`);
+    logActivity('Signed in', worker.department, `Logged into ${worker.department} dashboard`, worker);
     showToast(`Welcome back, ${worker.name}! Logged into ${worker.department}.`);
     return { success: true, worker };
   };
@@ -257,7 +257,7 @@ export const AppProvider = ({ children }) => {
       setCurrentUser(worker);
       setCurrentRole(worker.role);
       setIsAuthenticated(true);
-      logActivity('Demo Login', worker.name, `Logged into ${worker.department} as ${role}`);
+      logActivity('Signed in', worker.department, `Preview sign-in as ${role}`, worker);
       showToast(`Logged in as ${worker.name} (${worker.department})`);
       return worker;
     }
