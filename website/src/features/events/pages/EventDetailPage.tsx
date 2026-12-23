@@ -34,7 +34,7 @@ export const EventDetailPage = () => {
       <PageHero eyebrow={event.category || 'Event'} title={event.title} image={fallback} poster={event.banner} intro={`${when.weekday}, ${when.dayMonthYear}${when.at}`}>
         {!past && (
           <div className="flex flex-wrap gap-3">
-            <button onClick={() => setRegistering(event)} className="btn-sweep h-14 px-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors">
+            <button onClick={() => setRegistering(event)} className="btn-sweep btn-main-light btn-shine-idle h-14 px-7 rounded-full font-semibold">
               Reserve a seat
             </button>
             <button
@@ -94,7 +94,7 @@ export const EventDetailPage = () => {
                 </dl>
                 <div className="mt-4 grid gap-3">
                   {!past && (
-                    <button onClick={() => setRegistering(event)} className="h-12 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white font-semibold transition-colors">
+                    <button onClick={() => setRegistering(event)} className="btn-sweep btn-main h-12 rounded-full font-semibold">
                       Register now
                     </button>
                   )}

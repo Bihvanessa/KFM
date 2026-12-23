@@ -86,9 +86,9 @@ export const SermonsPage = () => {
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => toggle(latest)}
-              className="btn-sweep group inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors"
+              className="btn-sweep btn-main-light btn-shine-idle group inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full font-semibold"
             >
-              <span className="w-10 h-10 rounded-full bg-white text-kfm-rose flex items-center justify-center">
+              <span className="w-10 h-10 rounded-full bg-kfm-navy-ink text-white flex items-center justify-center">
                 {isPlaying(latest) ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
               </span>
               {isPlaying(latest) ? 'Pause latest message' : 'Play latest message'}
@@ -113,7 +113,7 @@ export const SermonsPage = () => {
                 </span>
                 <span className="absolute left-6 bottom-6 right-6 flex items-end justify-between text-white">
                   <span className="text-sm text-white/80">{latest.duration}</span>
-                  <span className="w-16 h-16 rounded-full bg-white text-kfm-navy-ink flex items-center justify-center shadow-xl transition-all duration-500 group-hover:scale-110 group-hover:bg-kfm-rose group-hover:text-white">
+                  <span className="w-16 h-16 rounded-full bg-white text-kfm-navy-ink flex items-center justify-center shadow-xl transition-all duration-500 group-hover:scale-110 group-hover:bg-kfm-blue group-hover:text-white">
                     <Play className="w-5 h-5 fill-current ml-0.5" />
                   </span>
                 </span>
@@ -175,7 +175,7 @@ export const SermonsPage = () => {
                       <img src={c.thumbnail} alt="" loading="lazy" className="w-full h-full object-cover opacity-90 transition-all duration-[1.2s] ease-out-expo group-hover:scale-110 group-hover:opacity-100" />
                       <span className="absolute inset-0 bg-gradient-to-t from-kfm-navy via-kfm-navy/10 to-transparent" />
                       <span className="absolute left-4 top-4 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-semibold">{c.duration}</span>
-                      <span className="absolute right-4 top-4 w-11 h-11 rounded-full bg-white text-kfm-navy-ink flex items-center justify-center transition-all duration-500 group-hover:bg-kfm-rose group-hover:text-white group-hover:scale-110">
+                      <span className="absolute right-4 top-4 w-11 h-11 rounded-full bg-white text-kfm-navy-ink flex items-center justify-center transition-all duration-500 group-hover:bg-kfm-blue group-hover:text-white group-hover:scale-110">
                         <Play className="w-4 h-4 fill-current ml-0.5" />
                       </span>
                       <span className="absolute inset-x-4 bottom-4">
@@ -277,7 +277,7 @@ export const SermonsPage = () => {
                 href={clip.youtubeFullUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="btn-sweep inline-flex items-center gap-2 h-12 px-6 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover text-white font-semibold transition-colors"
+                className="btn-sweep btn-main inline-flex items-center gap-2 h-12 px-6 rounded-full font-semibold"
               >
                 <SocialIcon name="youtube" className="w-5 h-5" /> Watch the full sermon
               </a>

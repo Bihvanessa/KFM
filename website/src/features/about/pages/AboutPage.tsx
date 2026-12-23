@@ -121,7 +121,7 @@ export const AboutPage = () => {
         }
       >
         <div className="flex flex-wrap gap-3">
-          <a href="#expect" className="btn-sweep inline-flex items-center gap-2 h-14 px-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors">
+          <a href="#expect" className="btn-sweep inline-flex items-center gap-2 h-14 px-7 rounded-full btn-main-light btn-shine-idle font-semibold">
             Plan your first visit <ArrowRight className="w-4 h-4" />
           </a>
           <a href="#connect" className="btn-swap btn-swap--light h-14">
@@ -241,7 +241,7 @@ export const AboutPage = () => {
               <Assemble key={name} y={160 + i * 30} rotate={i % 2 ? 9 : -9} scale={0.8} delay={0.08 + i * 0.06}>
                 <article className="group h-full rounded-[22px] bg-white/[0.06] ring-1 ring-white/10 p-7 transition-colors duration-500 hover:bg-white/[0.12]">
                   <div className="flex items-center justify-between">
-                    <span className="w-12 h-12 rounded-full bg-white text-kfm-navy-ink flex items-center justify-center transition-colors duration-500 group-hover:bg-kfm-rose group-hover:text-white">
+                    <span className="w-12 h-12 rounded-full bg-white text-kfm-navy-ink flex items-center justify-center transition-colors duration-500 group-hover:bg-kfm-blue group-hover:text-white">
                       <Icon className="w-5 h-5" />
                     </span>
                     <span className="font-display text-3xl text-white/25">0{i + 1}</span>

@@ -25,7 +25,7 @@ const PosterCard = ({ c }: { c: PromoCard }) => (
         to={c.ctaLink}
         className="mt-auto pt-6 self-start inline-flex items-center gap-2 font-semibold text-white after:absolute after:inset-0"
       >
-        <span className="btn-sweep inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover transition-colors">
+        <span className="btn-sweep btn-main-light inline-flex items-center gap-2 px-7 py-3.5 rounded-full">
           {c.ctaLabel}
           <ArrowRight className="w-4 h-4 -mr-1 transition-transform duration-300 group-hover:translate-x-1" />
         </span>

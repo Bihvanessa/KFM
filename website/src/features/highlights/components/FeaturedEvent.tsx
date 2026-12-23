@@ -81,7 +81,7 @@ export const FeaturedEvent = () => {
   // Special button: light travels round the edge (btn-beam) + sweep on hover
   const registerClass = 'btn-beam sweep-host group shadow-lg shadow-black/20 transition-transform duration-300 hover:-translate-y-0.5';
   const registerInner = (
-    <span className="btn-sweep inline-flex items-center gap-2 px-7 py-3 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover text-white font-bold transition-colors">
+    <span className="btn-sweep btn-main-light inline-flex items-center gap-2 px-7 py-3 rounded-full font-bold">
       Register <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
     </span>
   );
@@ -189,7 +189,7 @@ export const FeaturedEvent = () => {
                     endTime: ev.endTime,
                   })
                 }
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-kfm-navy-ink font-bold hover:bg-sky-100 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-white/30 font-bold hover:bg-white/10 transition-colors"
               >
                 <CalendarPlus className="w-4 h-4" /> Add to calendar
               </button>

@@ -51,9 +51,9 @@ export const SermonDetailPage = () => {
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => toggle(sermon)}
-            className="btn-sweep inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full bg-kfm-rose hover:bg-kfm-rose-hover font-semibold shadow-lg shadow-kfm-rose/30 transition-colors"
+            className="btn-sweep btn-main-light btn-shine-idle inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full font-semibold"
           >
-            <span className="w-10 h-10 rounded-full bg-white text-kfm-rose flex items-center justify-center">
+            <span className="w-10 h-10 rounded-full bg-kfm-navy-ink text-white flex items-center justify-center">
               {playing ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
             </span>
             {playing ? 'Pause' : 'Listen now'}

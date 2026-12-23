@@ -222,7 +222,7 @@ export const ContactPage = () => {
               to="/#appointment"
               className="sweep-host group mt-auto pt-10 inline-flex items-center justify-between"
             >
-              <span className="btn-sweep h-14 px-7 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover font-semibold inline-flex items-center gap-2 transition-colors">
+              <span className="btn-sweep btn-main-light h-14 px-7 rounded-full font-semibold inline-flex items-center gap-2">
                 Book an appointment <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>

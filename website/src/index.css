@@ -113,7 +113,24 @@ html, body {
    In the components layer so Tailwind utilities (hidden, sm:inline-flex, w-full, h-12…) still win. */
 @layer components {
 
-/* Main rose buttons: a beam of light passes across on hover */
+/* Main buttons — one calm colour per background (red is kept only for "Watch Live"):
+   .btn-main        navy on white sections → logo blue on hover
+   .btn-main-light  white on photos / navy sections → pale blue on hover */
+.btn-main, .btn-main-light {
+  transition: background-color .3s, color .3s, box-shadow .3s, transform .3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.btn-main { background: #0B2239; color: #fff; box-shadow: 0 10px 22px -10px rgba(11,34,57,.55); }
+.btn-main:hover, .sweep-host:hover .btn-main { background: #1069A9; box-shadow: 0 14px 28px -12px rgba(16,105,169,.6); transform: translateY(-2px); }
+.btn-main-light { background: #fff; color: #0B2239; box-shadow: 0 12px 26px -12px rgba(0,0,0,.5); }
+.btn-main-light:hover, .sweep-host:hover .btn-main-light { background: #E6F1FA; box-shadow: 0 16px 30px -12px rgba(0,0,0,.55); transform: translateY(-2px); }
+.btn-main:active, .btn-main-light:active { transform: translateY(0) scale(.97); }
+.btn-main-light.btn-sweep::after { background: linear-gradient(90deg, transparent, rgba(16,105,169,.22), transparent); }
+
+/* Gentle shine that crosses the button by itself every few seconds (for the main button at the top of a page) */
+.btn-shine-idle::after { animation: btn-sweep-idle 6s ease-in-out 1.5s infinite; }
+@keyframes btn-sweep-idle { 0% { left: -75%; } 14%, 100% { left: 130%; } }
+
+/* Main buttons: a beam of light passes across on hover */
 .btn-sweep { position: relative; overflow: hidden; isolation: isolate; }
 .btn-sweep::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: -75%; width: 50%;
@@ -126,7 +143,7 @@ html, body {
 @keyframes btn-sweep { to { left: 130%; } }
 
 /* Special buttons (Watch live, featured event): rose-and-gold light travels round the edge */
-.btn-beam { position: relative; isolation: isolate; display: inline-flex; padding: 2px; border-radius: 9999px; overflow: hidden; }
+.btn-beam { position: relative; isolation: isolate; display: inline-flex; padding: 2.5px; border-radius: 9999px; overflow: hidden; }
 .btn-beam::before {
   content: ""; position: absolute; inset: -300%; z-index: -1;
   background: conic-gradient(from 90deg, #F2C46D 0%, #E04F5F 35%, #fff 50%, #E04F5F 65%, #F2C46D 100%);
@@ -175,11 +192,11 @@ html, body {
 }
 .sb-st.is-on { opacity: 1; transform: none; }
 
-.sb-submit { height: 3.5rem; padding-inline: 2rem; background: #E04F5F; color: #fff; box-shadow: 0 10px 22px -8px rgba(224,79,95,.55); }
-.sb-submit:hover:not(:disabled) { background: #CB4352; }
+.sb-submit { height: 3.5rem; padding-inline: 2rem; background: #0B2239; color: #fff; box-shadow: 0 10px 22px -10px rgba(11,34,57,.55); }
+.sb-submit:hover:not(:disabled) { background: #1069A9; }
 .sb-submit .sb-arrow { transition: transform .3s; }
 .sb-submit:hover .sb-arrow { transform: translateX(4px); }
-.sb-submit[data-s=busy] { background: #0B2C4D; box-shadow: none; }
+.sb-submit[data-s=busy] { background: #1069A9; box-shadow: none; }
 .sb-shrink[data-s=busy] { padding-inline: 0; }
 .sb-submit[data-s=done] { background: #1F9D6B; box-shadow: 0 10px 22px -8px rgba(31,157,107,.5); }
 

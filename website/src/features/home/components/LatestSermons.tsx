@@ -57,7 +57,7 @@ export const LatestSermons = () => {
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-kfm-navy/20 group-hover:bg-kfm-navy/45 transition-colors duration-500" />
-                  <span className="absolute left-5 bottom-5 w-12 h-12 rounded-full bg-white text-kfm-navy-ink flex items-center justify-center shadow-lg transition-all duration-500 group-hover:scale-110 group-hover:bg-kfm-rose group-hover:text-white">
+                  <span className="absolute left-5 bottom-5 w-12 h-12 rounded-full bg-white text-kfm-navy-ink flex items-center justify-center shadow-lg transition-all duration-500 group-hover:scale-110 group-hover:bg-kfm-blue group-hover:text-white">
                     <Play className="w-4 h-4 fill-current ml-0.5" />
                   </span>
                   {s.duration && (
