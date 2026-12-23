@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
+import { useAuth } from '@/app/auth';
+import { Skeleton } from '@/features/dashboard/ui/kit';
 import { DashboardSidebar } from '@/layouts/dashboard/DashboardSidebar';
 import { DashboardTopbar } from '@/layouts/dashboard/DashboardTopbar';
 import { CommandPalette } from '@/layouts/dashboard/CommandPalette';
@@ -9,8 +11,28 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 
 const COLLAPSE_KEY = 'kfm-dash-collapsed';
 
+/** Shimmering outline of the dashboard while the server confirms the sign-in. */
+const DashboardLoading = () => (
+  <div className="flex min-h-screen gap-3 bg-[#F3F6FA] p-3" aria-busy="true" aria-label="Loading the dashboard">
+    <div className="hidden h-[calc(100vh-24px)] w-[268px] rounded-[22px] bg-kfm-navy-ink lg:block" />
+    <div className="flex-1 space-y-8">
+      <Skeleton className="h-[68px] !rounded-full" />
+      <div className="space-y-3 px-4">
+        <Skeleton className="h-4 w-56" />
+        <Skeleton className="h-12 w-[60%]" />
+      </div>
+      <div className="grid grid-cols-2 gap-4 px-4 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-36 !rounded-[22px]" />
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
 export const DashboardLayout = () => {
   const { isAuthenticated } = useApp();
+  const auth = useAuth();
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -50,7 +72,10 @@ export const DashboardLayout = () => {
     setMobileOpen(false);
   }, [pathname]);
 
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  // Wait for the server to say who this is, then send people to the right place
+  if (auth.status === 'loading') return <DashboardLoading />;
+  if (!isAuthenticated || !auth.user) return <Navigate to="/login" replace state={{ from: pathname }} />;
+  if (auth.user.mustChangePassword) return <Navigate to="/account/password" replace />;
 
   return (
     <div className="min-h-screen bg-[#F3F6FA] text-kfm-navy-ink">

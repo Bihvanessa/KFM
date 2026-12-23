@@ -37,9 +37,9 @@ export const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () =
         group: 'Other',
         label: 'Sign out',
         Icon: LogOut,
-        run: () => {
-          logoutWorker();
-          navigate('/login');
+        run: async () => {
+          await logoutWorker();
+          navigate('/login', { replace: true });
         },
       },
     ];

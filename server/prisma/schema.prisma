@@ -96,15 +96,55 @@ model User {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
+  // Sign-in safety
+  mustChangePassword    Boolean   @default(true) // the emailed password is temporary
+  tempPasswordExpiresAt DateTime?
+  passwordChangedAt     DateTime?
+  failedLoginCount      Int       @default(0)
+  lockedUntil           DateTime?
+
   sermons       Sermon[]
   events        Event[]
   devotionals   Devotional[]
   announcements Announcement[]
   gallery       GalleryMoment[]
   logs          ActivityLog[]
+  sessions      Session[]
+  resetTokens   PasswordResetToken[]
 
   @@index([role, status])
   @@map("users")
+}
+
+/// A signed-in device. The browser only holds a random key; we store its SHA-256 hash.
+model Session {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  tokenHash  String   @unique
+  userId     String   @db.ObjectId
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent  String?
+  ip         String?
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// One-time "set a new password" link sent by email. Stored hashed; expires after 1 hour.
+model PasswordResetToken {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  tokenHash String    @unique
+  userId    String    @db.ObjectId
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("password_reset_tokens")
 }
 
 /// Who did what, for the Senior Pastor / System Admin audit trail.

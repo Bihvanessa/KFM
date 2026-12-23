@@ -24,6 +24,8 @@ import { DiscipleshipPage } from '@/features/discipleship/pages/DiscipleshipPage
 
 // Workers' dashboard
 import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { ChoosePasswordPage } from '@/features/auth/pages/ChoosePasswordPage';
+import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { OverviewPage } from '@/features/overview/pages/OverviewPage';
 import { SermonsMgmtPage } from '@/features/sermons/pages/SermonsMgmtPage';
 import { LivestreamMgmtPage } from '@/features/livestream/pages/LivestreamMgmtPage';
@@ -78,8 +80,10 @@ export default function App() {
             <Route path="im-new" element={<Navigate to="/about" replace />} />
           </Route>
 
-          {/* Workers' login */}
+          {/* Workers' sign-in */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/account/password" element={<ChoosePasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
 
           {/* Workers' dashboard — every section is permission-guarded */}
           <Route path="/dashboard" element={<DashboardLayout />}>

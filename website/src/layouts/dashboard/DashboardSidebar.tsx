@@ -38,9 +38,9 @@ export const DashboardSidebar = ({
     return () => window.removeEventListener('resize', measure);
   }, [pathname, collapsed, items.length]);
 
-  const signOut = () => {
-    logoutWorker();
-    navigate('/login');
+  const signOut = async () => {
+    await logoutWorker();
+    navigate('/login', { replace: true });
   };
 
   // On phones the drawer always shows labels

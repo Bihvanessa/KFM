@@ -1,0 +1,85 @@
+import { Resend } from 'resend';
+import { config } from './config.js';
+
+const resend = config.resendApiKey ? new Resend(config.resendApiKey) : null;
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+
+/** One calm, navy-and-white layout for every email (inline styles: email apps ignore stylesheets). */
+function layout(title: string, body: string) {
+  return `<!doctype html><html><body style="margin:0;background:#F3F6FA;font-family:Arial,Helvetica,sans-serif;color:#0B2239">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:22px;overflow:hidden">
+<tr><td style="background:#0B2239;padding:24px 32px;color:#ffffff;font-size:15px;font-weight:bold">KFM Global &middot; Workers' Dashboard</td></tr>
+<tr><td style="padding:32px">
+<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-size:26px;font-weight:normal;color:#0B2239">${title}</h1>
+${body}
+</td></tr>
+<tr><td style="padding:20px 32px;border-top:1px solid #E6EBF1;font-size:12px;color:#7A8899">Kingdom Fellowship Ministry Global &middot; You received this because you serve on a church team.</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+const p = (text: string) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#334155">${text}</p>`;
+const button = (href: string, label: string) =>
+  `<p style="margin:24px 0"><a href="${href}" style="display:inline-block;background:#0B2239;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px">${label}</a></p>`;
+
+async function send(to: string, subject: string, html: string, text: string) {
+  if (!resend) {
+    // No Resend key yet: show the email in the server window so everything can be tested.
+    console.log(`\n──── EMAIL (not sent: RESEND_API_KEY missing) ────\nTo: ${to}\nSubject: ${subject}\n\n${text}\n──────────────────────────────────────────────\n`);
+    return;
+  }
+  const { error } = await resend.emails.send({ from: config.mailFrom, to, subject, html, text });
+  if (error) {
+    console.error('[mail] could not send to', to, error);
+    throw new Error('EMAIL_FAILED');
+  }
+}
+
+export function sendWelcome(to: { name: string; email: string }, role: string, tempPassword: string) {
+  const first = to.name.split(' ')[0];
+  const link = `${config.appUrl}/login`;
+  return send(
+    to.email,
+    'Your KFM workers’ dashboard account',
+    layout(
+      `Welcome, ${esc(first!)}`,
+      p(`An account has been created for you on the KFM Global workers’ dashboard, for the <strong>${esc(role)}</strong>.`) +
+        `<table role="presentation" style="margin:8px 0 18px;background:#F3F6FA;border-radius:14px;width:100%"><tr><td style="padding:16px 18px;font-size:15px;line-height:1.8">
+Email: <strong>${esc(to.email)}</strong><br>Temporary password: <strong style="font-family:Consolas,monospace;font-size:17px">${esc(tempPassword)}</strong></td></tr></table>` +
+        button(link, 'Sign in') +
+        p(`The first time you sign in, you will choose your own password. This temporary password stops working after ${config.tempPasswordDays} days.`) +
+        p('Please don’t share this email or your password with anyone.'),
+    ),
+    `Welcome, ${first}.\n\nAn account has been created for you on the KFM Global workers' dashboard (${role}).\n\nEmail: ${to.email}\nTemporary password: ${tempPassword}\n\nSign in: ${link}\n\nThe first time you sign in, you will choose your own password. This temporary password stops working after ${config.tempPasswordDays} days.`,
+  );
+}
+
+export function sendResetLink(to: { name: string; email: string }, token: string) {
+  const link = `${config.appUrl}/reset-password?token=${encodeURIComponent(token)}`;
+  return send(
+    to.email,
+    'Set a new password',
+    layout(
+      'Set a new password',
+      p(`Hello ${esc(to.name.split(' ')[0]!)}, someone (hopefully you) asked to reset the password for the KFM workers’ dashboard.`) +
+        button(link, 'Choose a new password') +
+        p(`This link works once and expires in ${config.resetLinkMinutes} minutes. If you didn’t ask for this, you can ignore this email: your password stays the same.`),
+    ),
+    `Set a new password for the KFM workers' dashboard:\n${link}\n\nThis link works once and expires in ${config.resetLinkMinutes} minutes. If you didn't ask for this, ignore this email.`,
+  );
+}
+
+export function sendPasswordChanged(to: { name: string; email: string }) {
+  return send(
+    to.email,
+    'Your password was changed',
+    layout(
+      'Your password was changed',
+      p(`Hello ${esc(to.name.split(' ')[0]!)}, the password for your KFM workers’ dashboard account was just changed, and other devices were signed out.`) +
+        p(`If this wasn’t you, reset your password straight away and tell the System Admin.`) +
+        button(`${config.appUrl}/login?forgot=1`, 'Reset my password'),
+    ),
+    `The password for your KFM workers' dashboard account was just changed. If this wasn't you, reset it now: ${config.appUrl}/login?forgot=1 and tell the System Admin.`,
+  );
+}

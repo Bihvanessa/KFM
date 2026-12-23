@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, Check, ChevronDown, ExternalLink, LogOut, Menu, Repeat2, Search } from 'lucide-react';
-import { ROLES } from '@kfm/shared';
+import { Bell, Check, ChevronDown, ExternalLink, KeyRound, LogOut, Menu, Search } from 'lucide-react';
 import { useApp } from '@/app/AppContext';
 import { sectionForPath, TEAM_NAME } from '@/features/dashboard/nav';
 import { useAttention } from '@/features/dashboard/useAttention';
@@ -39,7 +38,7 @@ const loadRead = (): string[] => {
 };
 
 export const DashboardTopbar = ({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void }) => {
-  const { currentUser, currentRole, logoutWorker, loginAsDemoRole } = useApp();
+  const { currentUser, currentRole, logoutWorker } = useApp();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const section = sectionForPath(pathname);
@@ -65,14 +64,10 @@ export const DashboardTopbar = ({ onMenu, onSearch }: { onMenu: () => void; onSe
   useDismiss(bellRef, bellOpen, () => setBellOpen(false));
   useDismiss(meRef, meOpen, () => setMeOpen(false));
 
-  const signOut = () => {
-    logoutWorker();
-    navigate('/login');
-  };
-  const switchTo = (role: string) => {
+  const signOut = async () => {
     setMeOpen(false);
-    loginAsDemoRole(role);
-    navigate('/dashboard');
+    await logoutWorker();
+    navigate('/login', { replace: true });
   };
 
   return (
@@ -192,24 +187,9 @@ export const DashboardTopbar = ({ onMenu, onSearch }: { onMenu: () => void; onSe
               <ExternalLink className="h-4 w-4 text-slate-400" /> View website
             </a>
 
-            {/* Sample-data phase only: lets the team preview every role. Removed once real accounts exist. */}
-            <div className="my-1 h-px bg-slate-100" />
-            <p className="flex items-center gap-2 px-3 pb-1 pt-2 text-[10.5px] font-bold uppercase tracking-[0.18em] text-slate-400">
-              <Repeat2 className="h-3.5 w-3.5" /> Preview as
-            </p>
-            {Object.values(ROLES).map((r) => (
-              <button
-                key={r}
-                onClick={() => switchTo(r)}
-                className={cx(
-                  'flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-slate-50',
-                  r === currentRole ? 'font-semibold text-kfm-navy-ink' : 'text-slate-600',
-                )}
-              >
-                {TEAM_NAME[r]}
-                {r === currentRole && <Check className="h-4 w-4 text-kfm-blue" />}
-              </button>
-            ))}
+            <Link to="/account/password" onClick={() => setMeOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+              <KeyRound className="h-4 w-4 text-slate-400" /> Change password
+            </Link>
 
             <div className="my-1 h-px bg-slate-100" />
             <button onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">

@@ -1,8 +1,8 @@
 /**
  * Roles & permissions (FR02 Role-Based Access Control).
  *
- * The frontend uses this to decide what to SHOW. It is not security:
- * the same rules must be enforced by Supabase RLS policies in the backend phase.
+ * The website uses this to decide what to SHOW. The real protection is the API
+ * server (server/src/auth/guard.ts), which checks these same permissions on every request.
  */
 
 export const ROLES = {
@@ -15,7 +15,7 @@ export const ROLES = {
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];
 
-/** Database enum value for each role (profiles.role in Supabase). */
+/** Database enum value for each role (legacy lowercase form; the server uses its own enum mapping). */
 export const ROLE_DB_VALUE: Record<Role, string> = {
   [ROLES.MEDIA]: 'media',
   [ROLES.SECRETARY]: 'secretary',

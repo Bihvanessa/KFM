@@ -5,6 +5,13 @@ import { fileURLToPath, URL } from 'node:url';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // In development the website forwards /api to the KFM server, so both share one address
+  // (the sign-in cookie then works without any cross-site settings).
+  server: {
+    proxy: {
+      '/api': { target: 'http://127.0.0.1:4000', changeOrigin: false },
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

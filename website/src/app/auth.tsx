@@ -1,0 +1,89 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { Permission, Role } from '@kfm/shared';
+import { api, UNAUTHORIZED_EVENT } from '@/lib/api';
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: Role;
+  department: string;
+  photo: string | null;
+  mustChangePassword: boolean;
+  permissions: Permission[];
+}
+
+type Status = 'loading' | 'signedOut' | 'signedIn';
+
+interface AuthValue {
+  status: Status;
+  user: AuthUser | null;
+  signIn: (email: string, password: string) => Promise<AuthUser>;
+  signOut: () => Promise<void>;
+  /** currentPassword is only needed when not on a temporary password. */
+  changePassword: (newPassword: string, currentPassword?: string) => Promise<AuthUser>;
+  forgotPassword: (email: string) => Promise<string>;
+  resetPassword: (token: string, newPassword: string) => Promise<void>;
+}
+
+const AuthContext = createContext<AuthValue | null>(null);
+
+/**
+ * The signed-in worker, as the server says. The website never decides who someone is
+ * or what they may do: it only shows what the server allows.
+ */
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [status, setStatus] = useState<Status>('loading');
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  const setSignedIn = (u: AuthUser) => {
+    setUser(u);
+    setStatus('signedIn');
+    return u;
+  };
+  const setSignedOut = useCallback(() => {
+    setUser(null);
+    setStatus('signedOut');
+  }, []);
+
+  // Ask the server once when the site opens
+  useEffect(() => {
+    api<{ user: AuthUser }>('/auth/me')
+      .then(({ user }) => setSignedIn(user))
+      .catch(setSignedOut);
+  }, [setSignedOut]);
+
+  // Any request that finds the session gone signs the page out
+  useEffect(() => {
+    window.addEventListener(UNAUTHORIZED_EVENT, setSignedOut);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, setSignedOut);
+  }, [setSignedOut]);
+
+  const value = useMemo<AuthValue>(
+    () => ({
+      status,
+      user,
+      signIn: async (email, password) => setSignedIn((await api<{ user: AuthUser }>('/auth/login', { body: { email, password } })).user),
+      signOut: async () => {
+        await api('/auth/logout', { body: {} }).catch(() => {});
+        setSignedOut();
+      },
+      changePassword: async (newPassword, currentPassword) =>
+        setSignedIn((await api<{ user: AuthUser }>('/auth/password', { body: { newPassword, currentPassword } })).user),
+      forgotPassword: async (email) => (await api<{ message: string }>('/auth/forgot', { body: { email } })).message,
+      resetPassword: async (token, newPassword) => {
+        await api('/auth/reset', { body: { token, newPassword } });
+      },
+    }),
+    [status, user, setSignedOut],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
+
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
+  return ctx;
+};

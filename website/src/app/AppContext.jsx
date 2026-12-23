@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
+import { useAuth } from '@/app/auth';
 import { initialSermons, initialShortVideos } from '@/features/sermons/data/mockSermons';
 import { initialEvents } from '@/features/events/data/mockEvents';
 import { initialStaff } from '@/features/staff/data/mockStaff';
@@ -14,10 +15,11 @@ import { initialFeaturedEvent, initialOngoingProgram, initialPromoCards } from '
 const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
-  // Workers Authentication & Profile state (Requires login at /login before accessing department workspace)
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentUser, setCurrentUser] = useState(null);
-  const [currentRole, setCurrentRole] = useState(null);
+  // Who is signed in comes from the server (see app/auth.tsx). Nothing here decides access.
+  const auth = useAuth();
+  const isAuthenticated = auth.status === 'signedIn';
+  const currentUser = auth.user;
+  const currentRole = auth.user?.role ?? null;
 
   // Content collections state
   const [sermons, setSermons] = useState(initialSermons);
@@ -207,95 +209,10 @@ export const AppProvider = ({ children }) => {
     document.body.removeChild(link);
   };
 
-  // --- WORKER AUTHENTICATION & REGISTRATION ---
-  const loginWorker = (email, password) => {
-    const inputEmail = email.trim().toLowerCase();
-    const worker = workers.find(w => {
-      const workerEmail = w.email.toLowerCase();
-      if (workerEmail === inputEmail) return true;
-      // Allow Senior Pastor to log in with prophet.joseph@kfmchurch.org or aliases
-      if (w.role === ROLES.SENIOR_PASTOR) {
-        return (
-          inputEmail === 'prophet.joseph@kfmchurch.org' ||
-          inputEmail === 'pastor.joseph@kfmchurch.org' ||
-          inputEmail === 'president@kfmchurch.org'
-        );
-      }
-      return false;
-    });
-    
-    if (!worker) {
-      return { success: false, message: 'No registered worker found with this email address.' };
-    }
-
-    if (worker.status === 'Pending') {
-      return {
-        success: false,
-        pending: true,
-        message: 'Your account registration is currently pending System Admin approval. Once approved, you can access your department dashboard.'
-      };
-    }
-
-    if (worker.status === 'Inactive') {
-      return {
-        success: false,
-        message: 'This worker account has been deactivated. Please contact church administration.'
-      };
-    }
-
-    setCurrentUser(worker);
-    setCurrentRole(worker.role);
-    setIsAuthenticated(true);
-    logActivity('Signed in', worker.department, `Logged into ${worker.department} dashboard`, worker);
-    showToast(`Welcome back, ${worker.name}! Logged into ${worker.department}.`);
-    return { success: true, worker };
-  };
-
-  const loginAsDemoRole = (role) => {
-    const worker = workers.find(w => w.role === role && w.status === 'Active');
-    if (worker) {
-      setCurrentUser(worker);
-      setCurrentRole(worker.role);
-      setIsAuthenticated(true);
-      logActivity('Signed in', worker.department, `Preview sign-in as ${role}`, worker);
-      showToast(`Logged in as ${worker.name} (${worker.department})`);
-      return worker;
-    }
-    return null;
-  };
-
-  const logoutWorker = () => {
-    if (currentUser) {
-      logActivity('Worker Logout', currentUser.name, 'Signed out of dashboard');
-    }
-    setCurrentUser(null);
-    setCurrentRole(null);
-    setIsAuthenticated(false);
-    showToast('Signed out successfully.', 'info');
-  };
-
-  const registerWorker = (formData) => {
-    const existing = workers.find(w => w.email.toLowerCase() === formData.email.trim().toLowerCase());
-    if (existing) {
-      return { success: false, message: 'A worker account with this email already exists or is pending approval.' };
-    }
-
-    const newWorkerRequest = {
-      id: `worker-pending-${Date.now()}`,
-      name: formData.name,
-      email: formData.email,
-      phone: formData.phone,
-      department: formData.department,
-      role: formData.desiredRole || 'Department Worker',
-      status: 'Pending',
-      submittedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
-      notes: formData.notes || 'Registered through online portal.'
-    };
-
-    setWorkers(prev => [newWorkerRequest, ...prev]);
-    logActivity('Worker Registration Submitted', formData.name, `Applied for ${formData.department} (${newWorkerRequest.role})`);
-    showToast('Application submitted! System Admin approval is required.', 'info');
-    return { success: true, worker: newWorkerRequest };
+  // --- SIGN OUT (signing in happens on the server, see app/auth.tsx) ---
+  const logoutWorker = async () => {
+    await auth.signOut();
+    showToast('Signed out.', 'info');
   };
 
   const approveWorker = (workerId) => {
@@ -815,13 +732,9 @@ export const AppProvider = ({ children }) => {
     <AppContext.Provider value={{
       // Auth & Role State
       isAuthenticated,
-      setIsAuthenticated,
       currentUser,
       currentRole,
-      loginWorker,
-      loginAsDemoRole,
       logoutWorker,
-      registerWorker,
       approveWorker,
       rejectWorker,
       workers,
