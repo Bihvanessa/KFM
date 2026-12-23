@@ -247,6 +247,14 @@ export interface Appointment {
   message?: string;
   submittedAt: ISODateTime;
   status: AppointmentStatus;
+  /** Day and time Pastoral Care agreed with the person (set when confirming). */
+  confirmedDate?: ISODate;
+  /** 24h "HH:mm" */
+  confirmedTime?: string;
+  /** Private note for Pastoral Care only; never shown to the person. */
+  pastorNote?: string;
+  /** Why it was cancelled (shared with the person if they are told). */
+  cancelReason?: string;
 }
 
 /** system_logs */

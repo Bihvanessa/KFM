@@ -291,7 +291,16 @@ export const AboutPage = () => {
                 <Assemble key={m.id} y={150} x={(i % 3 - 1) * 120} rotate={(i % 3 - 1) * 6} scale={0.85} delay={0.04 + (i % 3) * 0.06}>
                   <article className="group h-full flex flex-col">
                     <div className="relative aspect-[4/5] rounded-[24px] overflow-hidden bg-kfm-ice">
-                      <img src={m.photo} alt={m.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-105" />
+                      {m.photo ? (
+                        <img src={m.photo} alt={m.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-105" />
+                      ) : (
+                        // No photo yet: calm initials instead of a stock face
+                        <div className="grid w-full h-full place-items-center bg-gradient-to-br from-kfm-ice to-kfm-blue-mist pb-20">
+                          <span aria-hidden="true" className="font-display text-7xl text-kfm-navy-ink/25">
+                            {m.name.replace(/^(Prophet|Pastor|Evangelist|Deacon|Deaconess|Rev\.?|Bishop|Elder|Apostle)\s+/i, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('')}
+                          </span>
+                        </div>
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-kfm-navy/80 via-transparent to-transparent" />
                       <div className="absolute inset-x-6 bottom-6 text-white">
                         <h3 className="font-display text-2xl sm:text-3xl leading-tight">{m.name}</h3>

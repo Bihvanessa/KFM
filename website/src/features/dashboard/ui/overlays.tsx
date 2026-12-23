@@ -231,7 +231,18 @@ const LIBRARY = Object.values(
   import.meta.glob('/src/assets/**/*.{jpeg,jpg,png,webp}', { eager: true, import: 'default' }) as Record<string, string>,
 ).filter((src) => !/logo|hero\.png|posters\//.test(src));
 
-export const PhotoPicker = ({ value, onChange, aspect = 'aspect-[4/3]' }: { value: string; onChange: (src: string) => void; aspect?: string }) => {
+export const PhotoPicker = ({
+  value,
+  onChange,
+  aspect = 'aspect-[4/3]',
+  library = true,
+}: {
+  value: string;
+  onChange: (src: string) => void;
+  aspect?: string;
+  /** Offer the church-photo library (off for portraits of a specific person). */
+  library?: boolean;
+}) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const take = (f?: File | null) => f && f.type.startsWith('image/') && onChange(URL.createObjectURL(f));
@@ -284,6 +295,13 @@ export const PhotoPicker = ({ value, onChange, aspect = 'aspect-[4/3]' }: { valu
           e.target.value = '';
         }}
       />
+      {value && !library && (
+        <button type="button" onClick={() => onChange('')} className="text-xs font-semibold text-slate-500 hover:text-kfm-rose-hover">
+          Remove photo
+        </button>
+      )}
+      {library && (
+        <>
       <p className="text-xs font-semibold text-slate-500">Or pick a church photo</p>
       <div className="flex gap-2 overflow-x-auto pb-1">
         {LIBRARY.map((src) => (
@@ -306,6 +324,8 @@ export const PhotoPicker = ({ value, onChange, aspect = 'aspect-[4/3]' }: { valu
           </button>
         ))}
       </div>
+        </>
+      )}
     </div>
   );
 };

@@ -224,7 +224,7 @@ export function SegmentedTabs<T extends string>({
             data-value={t.value}
             onClick={() => onChange(t.value)}
             className={cx(
-              'relative z-10 flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-300',
+              'relative z-10 flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-300',
               on ? 'text-white' : 'text-slate-500 hover:text-kfm-navy-ink',
             )}
           >

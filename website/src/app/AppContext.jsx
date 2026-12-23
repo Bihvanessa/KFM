@@ -182,6 +182,48 @@ export const AppProvider = ({ children }) => {
       message: 'My fiancée and I would like to begin pre-marital counselling.',
       submittedAt: '2026-12-18 15:20',
       status: 'Pending'
+    },
+    {
+      id: 'apt-2',
+      name: 'Esther Mbuh',
+      email: 'esther.mbuh@example.com',
+      phone: '+237 653 908 771',
+      meetWith: 'Assistant Pastor',
+      reason: 'Baby dedication / Baptism',
+      preferredDate: '2027-01-10',
+      preferredTime: 'Afternoon (14:00 – 17:00)',
+      message: 'We would like to dedicate our baby girl in January.',
+      submittedAt: '2026-12-22 09:05',
+      status: 'Pending'
+    },
+    {
+      id: 'apt-3',
+      name: 'Brice Fotso',
+      email: 'brice.fotso@example.com',
+      phone: '+237 677 120 455',
+      meetWith: 'Assistant Pastor',
+      reason: 'Membership & new believers',
+      preferredDate: '2026-12-28',
+      preferredTime: 'Morning (9:00 – 12:00)',
+      message: '',
+      submittedAt: '2026-12-15 18:40',
+      status: 'Confirmed',
+      confirmedDate: '2026-12-28',
+      confirmedTime: '10:00'
+    },
+    {
+      id: 'apt-4',
+      name: 'Linda Ashu',
+      email: 'linda.ashu@example.com',
+      meetWith: 'Church Office',
+      reason: 'Prayer & ministration',
+      preferredDate: '2026-12-12',
+      preferredTime: 'Morning (9:00 – 12:00)',
+      message: '',
+      submittedAt: '2026-12-08 11:15',
+      status: 'Completed',
+      confirmedDate: '2026-12-12',
+      confirmedTime: '09:30'
     }
   ]);
 
@@ -633,10 +675,21 @@ export const AppProvider = ({ children }) => {
     return apt;
   };
 
-  const updateAppointmentStatus = (id, status) => {
-    setAppointments(prev => prev.map(a => a.id === id ? { ...a, status } : a));
-    logActivity('Updated Appointment', `Appointment ID: ${id}`, `Status: ${status}`);
-    showToast(`Appointment marked as ${status}.`);
+  const updateAppointmentStatus = (id, status) => updateAppointment(id, { status });
+
+  /** Status changes (confirm with a final day/time, complete, cancel) and private notes. */
+  const updateAppointment = (id, data) => {
+    const apt = appointments.find(a => a.id === id);
+    setAppointments(prev => prev.map(a => a.id === id ? { ...a, ...data } : a));
+    // The log records who did what, never the private reason or notes
+    logActivity('Updated Appointment', apt ? apt.name : `Appointment ID: ${id}`, data.status ? `Marked as ${data.status}` : 'Updated details');
+    const msg = {
+      Confirmed: 'Appointment confirmed.',
+      Completed: 'Marked as done.',
+      Cancelled: 'Appointment cancelled.',
+      Pending: 'Moved back to requests.',
+    }[data.status] || 'Saved.';
+    showToast(msg, data.status === 'Cancelled' ? 'warning' : 'success');
   };
 
   // --- TREASURY & DONATION ACTIONS ---
@@ -672,9 +725,25 @@ export const AppProvider = ({ children }) => {
   };
 
   const updateStaff = (id, updatedData) => {
+    const person = staff.find(st => st.id === id);
     setStaff(prev => prev.map(st => st.id === id ? { ...st, ...updatedData } : st));
-    logActivity('Updated staff', `Staff ID: ${id}`, 'Updated leader info');
-    showToast('Staff profile updated.');
+    logActivity('Updated staff', person ? person.name : `Staff ID: ${id}`, 'Updated leader info');
+    const keys = Object.keys(updatedData);
+    showToast(keys.length === 1 && keys[0] === 'isVisible'
+      ? (updatedData.isVisible ? 'Now showing on the About page.' : 'Hidden from the About page.')
+      : 'Profile saved.');
+  };
+
+  /** Swap a profile with its neighbour in the About page order (dir -1 = up, 1 = down). */
+  const moveStaff = (id, dir) => {
+    setStaff(prev => {
+      const list = [...prev].sort((a, b) => a.displayOrder - b.displayOrder);
+      const i = list.findIndex(st => st.id === id);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= list.length) return prev;
+      [list[i], list[j]] = [list[j], list[i]];
+      return list.map((st, n) => ({ ...st, displayOrder: n + 1 }));
+    });
   };
 
   const deleteStaff = (id) => {
@@ -691,8 +760,16 @@ export const AppProvider = ({ children }) => {
       status: newDev.status || 'published'
     };
     setDevotionals(prev => [devObj, ...prev]);
-    logActivity('Created devotional', `Devotional: ${devObj.title}`, 'Added devotional post');
-    showToast('Devotional published.');
+    logActivity('Created devotional', `Devotional: ${devObj.title}`, devObj.status === 'draft' ? 'Saved as draft' : 'Published');
+    const today = new Date().toISOString().substring(0, 10);
+    showToast(devObj.status === 'draft' ? 'Draft saved.' : devObj.date > today ? 'Devotional scheduled.' : 'Devotional published.');
+  };
+
+  const updateDevotional = (id, data) => {
+    const dev = devotionals.find(d => d.id === id);
+    setDevotionals(prev => prev.map(d => d.id === id ? { ...d, ...data } : d));
+    logActivity('Updated devotional', dev ? dev.title : `Devotional ID: ${id}`, data.status ? `Status: ${data.status}` : 'Edited');
+    showToast(data.status === 'draft' ? 'Moved to drafts.' : data.status === 'published' && dev?.status === 'draft' ? 'Devotional published.' : 'Devotional saved.');
   };
 
   const deleteDevotional = (id) => {
@@ -916,6 +993,9 @@ export const AppProvider = ({ children }) => {
       appointments,
       bookAppointment,
       updateAppointmentStatus,
+      updateAppointment,
+      moveStaff,
+      updateDevotional,
 
       // Contact Messages
       contactMessages,
