@@ -7,7 +7,8 @@ export const initialAnnouncements = [
     startDate: '2026-12-21',
     endDate: '2026-12-31',
     priority: 'High',
-    status: 'active'
+    status: 'active',
+    showOnWebsite: true // the Secretariat chose to show this one on the homepage
   },
   {
     id: 'ann-2',

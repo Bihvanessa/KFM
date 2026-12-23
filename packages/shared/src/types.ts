@@ -134,6 +134,8 @@ export interface Announcement {
   endDate: ISODate;
   priority: 'High' | 'Medium' | 'Low';
   status: 'active' | 'inactive';
+  /** The worker chose to also show it on the public website (off by default: dashboard only). */
+  showOnWebsite?: boolean;
   createdBy?: ID;
 }
 

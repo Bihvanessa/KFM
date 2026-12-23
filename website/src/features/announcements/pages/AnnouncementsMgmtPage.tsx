@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Megaphone, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Globe2, Megaphone, Pencil, Plus, Trash2 } from 'lucide-react';
 import { can, type Announcement, type Role } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatusPill, rise, type PillTone } from '@/features/dashboard/ui/kit';
 import { fmtDate, todayIso } from '@/features/dashboard/ui/format';
-import { ConfirmDialog, IconButton, PrimaryButton, Sheet } from '@/features/dashboard/ui/overlays';
+import { ConfirmDialog, IconButton, PrimaryButton, Sheet, Toggle } from '@/features/dashboard/ui/overlays';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -31,7 +31,7 @@ const plusDays = (iso: string, n: number) => {
   d.setDate(d.getDate() + n);
   return d.toISOString().slice(0, 10);
 };
-const newForm = (): Form => ({ title: '', message: '', startDate: todayIso(), endDate: plusDays(todayIso(), 7), priority: 'Medium' });
+const newForm = (): Form => ({ title: '', message: '', startDate: todayIso(), endDate: plusDays(todayIso(), 7), priority: 'Medium', showOnWebsite: false });
 
 interface AppSlice {
   currentRole: Role;
@@ -130,6 +130,13 @@ export const AnnouncementsMgmtPage = () => {
                     {STATE[st].label}
                   </StatusPill>
                   {a.priority === 'High' && <StatusPill tone="navy">Important</StatusPill>}
+                  {a.showOnWebsite ? (
+                    <StatusPill tone="blue">
+                      <Globe2 className="h-3 w-3" /> On the website
+                    </StatusPill>
+                  ) : (
+                    <StatusPill tone="neutral">Workers only</StatusPill>
+                  )}
                 </div>
                 <h3 className="mt-4 font-display text-[1.45rem] leading-snug text-kfm-navy-ink">{a.title}</h3>
                 <p className="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600">{a.message}</p>
@@ -183,6 +190,12 @@ export const AnnouncementsMgmtPage = () => {
               </Field>
             </div>
             {!datesOk && <p className="text-[13px] text-kfm-rose-hover">The end date must be on or after the start date.</p>}
+            <Toggle
+              checked={!!form.showOnWebsite}
+              onChange={(v) => setForm({ ...form, showOnWebsite: v })}
+              label="Show on the public website"
+              hint={form.showOnWebsite ? 'Visitors will see it on the homepage between these dates.' : 'Off: only workers see it in the dashboard.'}
+            />
             <fieldset>
               <legend className="mb-2 text-[13px] font-semibold text-kfm-navy-ink">How important?</legend>
               <div className="grid gap-2 sm:grid-cols-3">
