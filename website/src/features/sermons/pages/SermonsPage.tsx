@@ -27,11 +27,13 @@ const ARMS = ['Study of the Word', 'Prayer & Intercession', 'Fasting & Consecrat
 const YOUTUBE_CHANNEL = 'https://www.youtube.com'; // TODO: official channel URL
 
 export const SermonsPage = () => {
-  const { sermons, shortVideos, downloadSermon } = useApp() as {
+  const { sermons, shortVideos: allClips, downloadSermon } = useApp() as {
     sermons: Sermon[];
     shortVideos: Clip[];
     downloadSermon: (s: Sermon) => void;
   };
+  // Only clips with a working YouTube link are shown to visitors
+  const shortVideos = allClips.filter((c) => c.embedUrl);
   const { isPlaying, toggle } = usePlaySermon();
   const [query, setQuery] = useState('');
   const [arm, setArm] = useState('All');

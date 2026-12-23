@@ -251,6 +251,28 @@ html, body {
 /* Toast: slides up, never bounces */
 .dash-toast { animation: dash-toast .45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes dash-toast { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Side panel for add / edit forms: slides in from the right (from the bottom on phones) */
+.dash-sheet { animation: dash-sheet .5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes dash-sheet { from { transform: translateX(104%); } to { transform: none; } }
+@media (max-width: 639px) {
+  .dash-sheet { animation-name: dash-sheet-up; }
+  @keyframes dash-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+}
+/* Centered "are you sure?" box */
+.dash-dialog { animation: dash-dialog .35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes dash-dialog { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+
+/* On / off switch */
+.dash-switch { position: relative; width: 2.75rem; height: 1.6rem; border-radius: 9999px; background: #CBD5E1; transition: background .3s; flex-shrink: 0; }
+.dash-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: calc(1.6rem - 6px); height: calc(1.6rem - 6px); border-radius: 9999px; background: #fff; box-shadow: 0 2px 6px rgba(11,34,57,.25); transition: transform .35s cubic-bezier(0.16, 1, 0.3, 1); }
+.dash-switch[data-on="true"] { background: #0B2239; }
+.dash-switch[data-on="true"]::after { transform: translateX(1.15rem); }
+
+/* "Live" dot that breathes (livestream on air) */
+.dash-live-dot { position: relative; display: inline-block; width: .55rem; height: .55rem; border-radius: 9999px; background: #E04F5F; }
+.dash-live-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: dash-breathe 1.8s ease-out infinite; }
+@keyframes dash-breathe { from { transform: scale(1); opacity: .6; } to { transform: scale(2.8); opacity: 0; } }
 }
 
 @media (prefers-reduced-motion: reduce) {

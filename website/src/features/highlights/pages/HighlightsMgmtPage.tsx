@@ -1,233 +1,303 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
-import { Eye, EyeOff, Pencil, Plus, Trash2, ExternalLink } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { ExternalLink, Eye, EyeOff, ImageIcon, Pencil, Plus, Save, Trash2 } from 'lucide-react';
 import type { FeaturedEvent, OngoingProgram, PromoCard } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
-import { Modal } from '@/components/ui/Modal';
-import { ImagePicker } from '@/components/ui/ImagePicker';
+import { EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatusPill, rise } from '@/features/dashboard/ui/kit';
+import { ConfirmDialog, IconButton, PhotoPicker, PrimaryButton, Sheet, Toggle, UnsavedNote } from '@/features/dashboard/ui/overlays';
 
-const inputCls =
-  'w-full px-3 py-2.5 rounded-xl border border-surface-container-high bg-surface-container-low text-sm outline-none focus:ring-2 focus:ring-primary';
+type CardForm = Omit<PromoCard, 'id' | 'order'> & { id?: string };
+const EMPTY_CARD: CardForm = { title: '', text: '', image: '', ctaLabel: 'Learn more', ctaLink: '/events', isVisible: true, kind: 'photo' };
 
-const Label = ({ children, hint }: { children: ReactNode; hint?: string }) => (
-  <span className="block text-xs font-bold text-on-surface mb-1">
-    {children} {hint && <span className="font-medium text-on-surface-variant">— {hint}</span>}
-  </span>
-);
-
-const Toggle = ({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) => (
-  <label className="inline-flex items-center gap-3 cursor-pointer select-none">
-    <span className={`relative w-11 h-6 rounded-full transition-colors ${checked ? 'bg-primary' : 'bg-slate-300'}`}>
-      <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${checked ? 'left-[22px]' : 'left-0.5'}`} />
-    </span>
-    <input type="checkbox" className="sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-    <span className="text-sm font-bold text-on-surface">{label}</span>
-  </label>
-);
-
-const EMPTY_CARD: Omit<PromoCard, 'id' | 'order'> & { id?: string } = {
-  title: '',
-  text: '',
-  image: '',
-  ctaLabel: 'Learn more',
-  ctaLink: '/events',
-  isVisible: true,
+/** Compares the form with what's saved, ignoring the "saved by / at" stamp. */
+const same = (a: object, b: object) => {
+  const strip = ({ updatedAt: _a, updatedBy: _b, ...rest }: Record<string, unknown>) => rest;
+  const sa = strip(a as Record<string, unknown>);
+  const sb = strip(b as Record<string, unknown>);
+  const keys = new Set([...Object.keys(sa), ...Object.keys(sb)]);
+  return [...keys].every((k) => (sa[k] ?? '') === (sb[k] ?? ''));
 };
+const savedLine = (x: { updatedAt?: string; updatedBy?: string }) =>
+  x.updatedAt ? `Saved ${x.updatedAt}${x.updatedBy ? ` by ${x.updatedBy}` : ''}` : undefined;
 
-/** Media Team: content shown on the homepage (featured event spotlight + "What's happening" cards). */
+const daysBetween = (a: string, b: string) => Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86_400_000) + 1;
+
+/** Media Team: what visitors see first on the homepage. */
 export const HighlightsMgmtPage = () => {
-  const { featuredEvent, updateFeaturedEvent, ongoingProgram, updateOngoingProgram, promoCards, savePromoCard, deletePromoCard } = useApp() as {
-    ongoingProgram: OngoingProgram;
-    updateOngoingProgram: (d: Partial<OngoingProgram>) => void;
+  const app = useApp() as unknown as {
     featuredEvent: FeaturedEvent;
     updateFeaturedEvent: (d: Partial<FeaturedEvent>) => void;
+    ongoingProgram: OngoingProgram;
+    updateOngoingProgram: (d: Partial<OngoingProgram>) => void;
     promoCards: PromoCard[];
     savePromoCard: (c: Partial<PromoCard>) => void;
     deletePromoCard: (id: string) => void;
   };
+  const [tab, setTab] = useState<'event' | 'program' | 'cards'>('event');
+  const [ev, setEv] = useState<FeaturedEvent>(app.featuredEvent);
+  const [prog, setProg] = useState<OngoingProgram>(app.ongoingProgram);
+  const [card, setCard] = useState<CardForm | null>(null);
+  const [toDelete, setToDelete] = useState<PromoCard | null>(null);
 
-  const [ev, setEv] = useState<FeaturedEvent>(featuredEvent);
-  const [cardForm, setCardForm] = useState<typeof EMPTY_CARD | null>(null);
-  const [prog, setProg] = useState<OngoingProgram>(ongoingProgram);
-  const setProgField = <K extends keyof OngoingProgram>(k: K) => (e: { target: { value: string } }) =>
-    setProg((p) => ({ ...p, [k]: e.target.value }));
-  const saveProgram = (e: FormEvent) => {
-    e.preventDefault();
-    if (prog.endDate < prog.startDate) return;
-    updateOngoingProgram(prog);
-  };
+  const evDirty = !same(ev, app.featuredEvent);
+  const progDirty = !same(prog, app.ongoingProgram);
+  const progDatesOk = !prog.endDate || !prog.startDate || prog.endDate >= prog.startDate;
+  const cards = [...app.promoCards].sort((a, b) => a.order - b.order);
+  const visibleCards = cards.filter((c) => c.isVisible).length;
 
-  const setField = <K extends keyof FeaturedEvent>(k: K) => (e: { target: { value: string } }) =>
-    setEv((p) => ({ ...p, [k]: e.target.value }));
+  const setE = <K extends keyof FeaturedEvent>(k: K, v: FeaturedEvent[K]) => setEv((p) => ({ ...p, [k]: v }));
+  const setP = <K extends keyof OngoingProgram>(k: K, v: OngoingProgram[K]) => setProg((p) => ({ ...p, [k]: v }));
 
   const saveEvent = (e: FormEvent) => {
     e.preventDefault();
-    updateFeaturedEvent(ev);
+    app.updateFeaturedEvent(ev);
   };
-
+  const saveProgram = (e: FormEvent) => {
+    e.preventDefault();
+    if (progDatesOk) app.updateOngoingProgram(prog);
+  };
   const saveCard = (e: FormEvent) => {
     e.preventDefault();
-    if (!cardForm || !cardForm.image) return;
-    savePromoCard(cardForm);
-    setCardForm(null);
+    if (!card?.image) return;
+    app.savePromoCard(card);
+    setCard(null);
   };
-
-  const cards = [...promoCards].sort((a, b) => a.order - b.order);
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-on-surface">Homepage Highlights</h1>
-          <p className="text-xs text-on-surface-variant">Media Team — the featured event, the ongoing programme countdown and the cards visitors see on the homepage</p>
-        </div>
-        <a href="/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
-          View homepage <ExternalLink className="w-3.5 h-3.5" />
-        </a>
+      <PageHeader
+        eyebrow="Media Team"
+        title="Homepage Highlights"
+        intro="The first things visitors see on the homepage: the next big event, a programme countdown and the photo cards."
+        actions={
+          <a href="/" target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-kfm-navy-ink ring-1 ring-slate-200 hover:ring-kfm-navy-ink">
+            View homepage <ExternalLink className="h-4 w-4" />
+          </a>
+        }
+      />
+
+      <div {...rise(1)} className="dash-rise overflow-x-auto">
+        <SegmentedTabs
+          label="Homepage section"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { value: 'event', label: 'Featured event' },
+            { value: 'program', label: 'Programme countdown' },
+            { value: 'cards', label: 'Photo cards', count: cards.length },
+          ]}
+        />
       </div>
 
-      {/* Featured event */}
-      <form onSubmit={saveEvent} className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-lg font-black text-on-surface">Featured event</h2>
-          <Toggle checked={ev.isVisible} onChange={(v) => setEv((p) => ({ ...p, isVisible: v }))} label="Show on homepage" />
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-6">
-          <div className="space-y-4">
-            <div className="grid sm:grid-cols-2 gap-4">
-              <label><Label hint="small line above the title">Series / label</Label><input className={inputCls} value={ev.eyebrow} onChange={setField('eyebrow')} required /></label>
-              <label><Label>Event title</Label><input className={inputCls} value={ev.title} onChange={setField('title')} required /></label>
-            </div>
-            <label className="block"><Label>Short description</Label><textarea rows={2} className={inputCls} value={ev.subtitle || ''} onChange={setField('subtitle')} /></label>
-            <label className="block"><Label>Ministering</Label><input className={inputCls} value={ev.ministers || ''} onChange={setField('ministers')} placeholder="e.g. Prophet Joseph Munary & guest ministers" /></label>
-            <div className="grid grid-cols-3 gap-4">
-              <label><Label>Date</Label><input type="date" className={inputCls} value={ev.date} onChange={setField('date')} required /></label>
-              <label><Label>Starts</Label><input type="time" className={inputCls} value={ev.startTime} onChange={setField('startTime')} required /></label>
-              <label><Label>Ends</Label><input type="time" className={inputCls} value={ev.endTime || ''} onChange={setField('endTime')} /></label>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-4">
-              <label><Label>Venue</Label><input className={inputCls} value={ev.venue} onChange={setField('venue')} required /></label>
-              <label><Label>Address</Label><input className={inputCls} value={ev.address || ''} onChange={setField('address')} /></label>
-            </div>
-            <label className="block"><Label hint="page path like /events/event-1, or a full https:// link">Register button link</Label><input className={inputCls} value={ev.registerLink || ''} onChange={setField('registerLink')} /></label>
-          </div>
-          <div>
-            <Label>Poster / flyer</Label>
-            <ImagePicker value={ev.poster} onChange={(src) => setEv((p) => ({ ...p, poster: src }))} />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-          <p className="text-[11px] text-on-surface-variant">
-            {featuredEvent.updatedAt ? `Last saved ${featuredEvent.updatedAt}${featuredEvent.updatedBy ? ` by ${featuredEvent.updatedBy}` : ''}` : 'Showing sample content — replace it with your next event.'}
-          </p>
-          <button type="submit" className="px-6 py-2.5 rounded-full bg-primary text-white font-extrabold text-sm hover:bg-primary-hover shadow">
-            Save featured event
-          </button>
-        </div>
-      </form>
-
-      {/* Ongoing programme (countdown) */}
-      <form onSubmit={saveProgram} className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-black text-on-surface">Ongoing programme</h2>
-            <p className="text-xs text-on-surface-variant">A multi-day programme with a live "days left" countdown (e.g. a 30-day prayer challenge). It hides itself after the end date.</p>
-          </div>
-          <Toggle checked={prog.isVisible} onChange={(v) => setProg((p) => ({ ...p, isVisible: v }))} label="Show on homepage" />
-        </div>
-        <div className="grid lg:grid-cols-2 gap-6">
-          <div className="space-y-4">
-            <label className="block"><Label>Title</Label><input className={inputCls} value={prog.title} onChange={setProgField('title')} required /></label>
-            <div className="grid sm:grid-cols-2 gap-4">
-              <label><Label hint="daily focus">Focus</Label><input className={inputCls} value={prog.focus || ''} onChange={setProgField('focus')} /></label>
-              <label><Label>Led by</Label><input className={inputCls} value={prog.leader || ''} onChange={setProgField('leader')} /></label>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <label><Label>First day</Label><input type="date" className={inputCls} value={prog.startDate} onChange={setProgField('startDate')} required /></label>
-              <label><Label>Last day</Label><input type="date" min={prog.startDate} className={inputCls} value={prog.endDate} onChange={setProgField('endDate')} required /></label>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-4">
-              <label><Label>Button label</Label><input className={inputCls} value={prog.ctaLabel || ''} onChange={setProgField('ctaLabel')} /></label>
-              <label><Label hint="page path or https:// link">Button link</Label><input className={inputCls} value={prog.ctaLink || ''} onChange={setProgField('ctaLink')} /></label>
-            </div>
-          </div>
-          <div>
-            <Label>Poster / flyer</Label>
-            <ImagePicker value={prog.poster || ''} onChange={(src) => setProg((p) => ({ ...p, poster: src }))} />
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-          <p className="text-[11px] text-on-surface-variant">
-            {ongoingProgram.updatedAt ? `Last saved ${ongoingProgram.updatedAt}${ongoingProgram.updatedBy ? ` by ${ongoingProgram.updatedBy}` : ''}` : 'The countdown updates by itself every day.'}
-          </p>
-          <button type="submit" className="px-6 py-2.5 rounded-full bg-primary text-white font-extrabold text-sm hover:bg-primary-hover shadow">
-            Save programme
-          </button>
-        </div>
-      </form>
-
-      {/* Promo cards */}      <section className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-black text-on-surface">"What's happening" cards</h2>
-            <p className="text-xs text-on-surface-variant">Large photo cards. Two or three visible cards look best.</p>
-          </div>
-          <button
-            onClick={() => setCardForm({ ...EMPTY_CARD })}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary text-white font-extrabold text-xs hover:bg-primary-hover shadow"
+      {/* ── Featured event ── */}
+      {tab === 'event' && (
+        <form onSubmit={saveEvent}>
+          <Panel
+            {...rise(2)}
+            title="Featured event"
+            action={<StatusPill tone={app.featuredEvent.isVisible ? 'green' : 'neutral'} dot>{app.featuredEvent.isVisible ? 'On the homepage' : 'Hidden'}</StatusPill>}
           >
-            <Plus className="w-4 h-4" /> Add card
-          </button>
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {cards.map((c) => (
-            <article key={c.id} className={`rounded-2xl border overflow-hidden ${c.isVisible ? 'border-slate-200' : 'border-dashed border-slate-300 opacity-60'}`}>
-              <div className="relative aspect-[16/10]">
-                <img src={c.image} alt="" className="w-full h-full object-cover" />
-                <span className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black ${c.isVisible ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-white'}`}>
-                  {c.isVisible ? 'VISIBLE' : 'HIDDEN'}
-                </span>
-              </div>
-              <div className="p-4 space-y-1">
-                <h3 className="font-black text-on-surface">{c.title}</h3>
-                <p className="text-xs text-on-surface-variant line-clamp-2">{c.text}</p>
-                <div className="pt-3 flex gap-2">
-                  <button onClick={() => setCardForm(c)} className="p-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-800" title="Edit"><Pencil className="w-4 h-4" /></button>
-                  <button onClick={() => savePromoCard({ id: c.id, isVisible: !c.isVisible })} className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title={c.isVisible ? 'Hide' : 'Show'}>
-                    {c.isVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                  <button onClick={() => deletePromoCard(c.id)} className="p-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-800" title="Delete"><Trash2 className="w-4 h-4" /></button>
+            <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+              <div className="space-y-5">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field label="Small line above the title" htmlFor="ev-eyebrow">
+                    <input id="ev-eyebrow" required className={fieldCls} value={ev.eyebrow} onChange={(e) => setE('eyebrow', e.target.value)} placeholder="e.g. Annual Crossover" />
+                  </Field>
+                  <Field label="Event title" htmlFor="ev-title">
+                    <input id="ev-title" required className={fieldCls} value={ev.title} onChange={(e) => setE('title', e.target.value)} />
+                  </Field>
                 </div>
+                <Field label="Short description" hint="optional" htmlFor="ev-sub">
+                  <textarea id="ev-sub" rows={2} className={fieldCls} value={ev.subtitle ?? ''} onChange={(e) => setE('subtitle', e.target.value)} />
+                </Field>
+                <Field label="Ministering" hint="optional" htmlFor="ev-min">
+                  <input id="ev-min" className={fieldCls} value={ev.ministers ?? ''} onChange={(e) => setE('ministers', e.target.value)} placeholder="e.g. Prophet Joseph Munary & guest ministers" />
+                </Field>
+                <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+                  <div className="col-span-2 sm:col-span-1">
+                    <Field label="Date" htmlFor="ev-date">
+                      <input id="ev-date" type="date" required className={fieldCls} value={ev.date} onChange={(e) => setE('date', e.target.value)} />
+                    </Field>
+                  </div>
+                  <Field label="Starts" htmlFor="ev-start">
+                    <input id="ev-start" type="time" required className={fieldCls} value={ev.startTime} onChange={(e) => setE('startTime', e.target.value)} />
+                  </Field>
+                  <Field label="Ends" hint="optional" htmlFor="ev-end">
+                    <input id="ev-end" type="time" className={fieldCls} value={ev.endTime ?? ''} onChange={(e) => setE('endTime', e.target.value)} />
+                  </Field>
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field label="Venue" htmlFor="ev-venue">
+                    <input id="ev-venue" required className={fieldCls} value={ev.venue} onChange={(e) => setE('venue', e.target.value)} />
+                  </Field>
+                  <Field label="Address" hint="optional" htmlFor="ev-addr">
+                    <input id="ev-addr" className={fieldCls} value={ev.address ?? ''} onChange={(e) => setE('address', e.target.value)} />
+                  </Field>
+                </div>
+                <Field label="Register button goes to" hint="a page like /events or a full https:// link" htmlFor="ev-link">
+                  <input id="ev-link" className={fieldCls} value={ev.registerLink ?? ''} onChange={(e) => setE('registerLink', e.target.value)} placeholder="/events" />
+                </Field>
+                <Toggle checked={ev.isVisible} onChange={(v) => setE('isVisible', v)} label="Show on the homepage" hint="Turn off after the event has passed." />
               </div>
-            </article>
-          ))}
-        </div>
-      </section>
+              <Field label="Poster">
+                <PhotoPicker value={ev.poster} onChange={(src) => setE('poster', src)} aspect="aspect-[4/5]" />
+              </Field>
+            </div>
+            <div className="mt-8 flex flex-col-reverse gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <UnsavedNote dirty={evDirty} saved={savedLine(app.featuredEvent)} />
+              <PrimaryButton type="submit" Icon={Save} disabled={!evDirty}>
+                Save featured event
+              </PrimaryButton>
+            </div>
+          </Panel>
+        </form>
+      )}
 
-      <Modal isOpen={!!cardForm} onClose={() => setCardForm(null)} title={cardForm?.id ? 'Edit card' : 'New homepage card'}>
-        {cardForm && (
-          <form onSubmit={saveCard} className="space-y-4 pb-6">
-            <label className="block"><Label>Title</Label><input className={inputCls} required value={cardForm.title} onChange={(e) => setCardForm({ ...cardForm, title: e.target.value })} /></label>
-            <label className="block"><Label>Text</Label><textarea rows={3} className={inputCls} required value={cardForm.text} onChange={(e) => setCardForm({ ...cardForm, text: e.target.value })} /></label>
-            <div className="grid grid-cols-2 gap-4">
-              <label><Label>Button label</Label><input className={inputCls} required value={cardForm.ctaLabel} onChange={(e) => setCardForm({ ...cardForm, ctaLabel: e.target.value })} /></label>
-              <label><Label>Button link</Label><input className={inputCls} required value={cardForm.ctaLink} onChange={(e) => setCardForm({ ...cardForm, ctaLink: e.target.value })} /></label>
+      {/* ── Programme countdown ── */}
+      {tab === 'program' && (
+        <form onSubmit={saveProgram}>
+          <Panel
+            {...rise(2)}
+            title="Programme countdown"
+            action={<StatusPill tone={app.ongoingProgram.isVisible ? 'green' : 'neutral'} dot>{app.ongoingProgram.isVisible ? 'On the homepage' : 'Hidden'}</StatusPill>}
+          >
+            <p className="-mt-1 mb-6 max-w-2xl text-sm text-slate-500">
+              For a programme over several days, like a 30-day prayer challenge. The homepage counts the days by itself and hides it after the last day.
+            </p>
+            <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+              <div className="space-y-5">
+                <Field label="Title" htmlFor="pg-title">
+                  <input id="pg-title" required className={fieldCls} value={prog.title} onChange={(e) => setP('title', e.target.value)} />
+                </Field>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field label="Daily focus" hint="optional" htmlFor="pg-focus">
+                    <input id="pg-focus" className={fieldCls} value={prog.focus ?? ''} onChange={(e) => setP('focus', e.target.value)} />
+                  </Field>
+                  <Field label="Led by" hint="optional" htmlFor="pg-lead">
+                    <input id="pg-lead" className={fieldCls} value={prog.leader ?? ''} onChange={(e) => setP('leader', e.target.value)} />
+                  </Field>
+                </div>
+                <div className="grid grid-cols-2 gap-5">
+                  <Field label="First day" htmlFor="pg-start">
+                    <input id="pg-start" type="date" required className={fieldCls} value={prog.startDate} onChange={(e) => setP('startDate', e.target.value)} />
+                  </Field>
+                  <Field label="Last day" htmlFor="pg-end">
+                    <input id="pg-end" type="date" required min={prog.startDate} className={fieldCls} value={prog.endDate} onChange={(e) => setP('endDate', e.target.value)} />
+                  </Field>
+                </div>
+                <p className={`text-[13px] ${progDatesOk ? 'text-slate-500' : 'text-kfm-rose-hover'}`}>
+                  {progDatesOk ? (prog.startDate && prog.endDate ? `${daysBetween(prog.startDate, prog.endDate)} days in total.` : '') : 'The last day must be after the first day.'}
+                </p>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field label="Button text" hint="optional" htmlFor="pg-cta">
+                    <input id="pg-cta" className={fieldCls} value={prog.ctaLabel ?? ''} onChange={(e) => setP('ctaLabel', e.target.value)} placeholder="Join the challenge" />
+                  </Field>
+                  <Field label="Button goes to" hint="optional" htmlFor="pg-link">
+                    <input id="pg-link" className={fieldCls} value={prog.ctaLink ?? ''} onChange={(e) => setP('ctaLink', e.target.value)} placeholder="/events" />
+                  </Field>
+                </div>
+                <Toggle checked={prog.isVisible} onChange={(v) => setP('isVisible', v)} label="Show on the homepage" />
+              </div>
+              <Field label="Poster" hint="optional">
+                <PhotoPicker value={prog.poster ?? ''} onChange={(src) => setP('poster', src)} aspect="aspect-[4/5]" />
+              </Field>
             </div>
-            <div>
-              <Label>Photo</Label>
-              <ImagePicker value={cardForm.image} onChange={(src) => setCardForm({ ...cardForm, image: src })} />
-              {!cardForm.image && <p className="mt-1 text-xs text-red-700">Choose a photo.</p>}
+            <div className="mt-8 flex flex-col-reverse gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <UnsavedNote dirty={progDirty} saved={savedLine(app.ongoingProgram)} />
+              <PrimaryButton type="submit" Icon={Save} disabled={!progDirty || !progDatesOk}>
+                Save programme
+              </PrimaryButton>
             </div>
-            <Toggle checked={cardForm.kind === 'poster'} onChange={(v) => setCardForm({ ...cardForm, kind: v ? 'poster' : 'photo' })} label="This is a designed flyer (show it whole, text below)" />
-            <Toggle checked={cardForm.isVisible} onChange={(v) => setCardForm({ ...cardForm, isVisible: v })} label="Show on homepage" />
-            <button type="submit" disabled={!cardForm.image} className="w-full py-3 rounded-xl bg-primary text-white font-bold hover:bg-primary-hover disabled:opacity-50">
-              Save card
-            </button>
+          </Panel>
+        </form>
+      )}
+
+      {/* ── Photo cards ── */}
+      {tab === 'cards' && (
+        <Panel
+          {...rise(2)}
+          title={`Photo cards · ${visibleCards} showing`}
+          action={
+            <PrimaryButton size="sm" Icon={Plus} onClick={() => setCard({ ...EMPTY_CARD })}>
+              Add card
+            </PrimaryButton>
+          }
+        >
+          <p className="-mt-1 mb-6 text-sm text-slate-500">Large photo cards under "What's happening". Two or three showing at once look best.</p>
+          {cards.length === 0 ? (
+            <EmptyState Icon={ImageIcon} title="No cards yet">
+              Add a card for a programme, outreach or announcement.
+            </EmptyState>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {cards.map((c) => (
+                <article key={c.id} className={`overflow-hidden rounded-[20px] ring-1 transition-opacity ${c.isVisible ? 'ring-slate-200/80' : 'opacity-60 ring-slate-200'}`}>
+                  <div className="relative aspect-[16/10] bg-slate-100">
+                    <img src={c.image} alt="" className={`h-full w-full ${c.kind === 'poster' ? 'object-contain' : 'object-cover'}`} loading="lazy" />
+                    <span className="absolute left-3 top-3">
+                      <StatusPill tone={c.isVisible ? 'green' : 'neutral'} dot>
+                        {c.isVisible ? 'Showing' : 'Hidden'}
+                      </StatusPill>
+                    </span>
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-semibold text-kfm-navy-ink">{c.title}</h3>
+                    <p className="mt-1 line-clamp-2 text-sm text-slate-500">{c.text}</p>
+                    <div className="mt-3 flex items-center justify-end border-t border-slate-100 pt-3">
+                      <IconButton Icon={c.isVisible ? EyeOff : Eye} label={c.isVisible ? 'Hide from homepage' : 'Show on homepage'} onClick={() => app.savePromoCard({ id: c.id, isVisible: !c.isVisible })} />
+                      <IconButton Icon={Pencil} label={`Edit ${c.title}`} onClick={() => setCard({ ...c })} />
+                      <IconButton Icon={Trash2} tone="danger" label={`Delete ${c.title}`} onClick={() => setToDelete(c)} />
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </Panel>
+      )}
+
+      <Sheet
+        open={!!card}
+        onClose={() => setCard(null)}
+        title={card?.id ? 'Edit card' : 'New photo card'}
+        footer={
+          <PrimaryButton type="submit" form="card-form" disabled={!card?.image}>
+            {card?.id ? 'Save changes' : 'Add card'}
+          </PrimaryButton>
+        }
+      >
+        {card && (
+          <form id="card-form" onSubmit={saveCard} className="space-y-5">
+            <Field label="Photo">
+              <PhotoPicker value={card.image} onChange={(src) => setCard({ ...card, image: src })} aspect="aspect-[16/10]" />
+            </Field>
+            <Field label="Title" htmlFor="cd-title">
+              <input id="cd-title" required className={fieldCls} value={card.title} onChange={(e) => setCard({ ...card, title: e.target.value })} />
+            </Field>
+            <Field label="Text" htmlFor="cd-text">
+              <textarea id="cd-text" rows={3} required className={fieldCls} value={card.text} onChange={(e) => setCard({ ...card, text: e.target.value })} />
+            </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="Button text" htmlFor="cd-cta">
+                <input id="cd-cta" required className={fieldCls} value={card.ctaLabel} onChange={(e) => setCard({ ...card, ctaLabel: e.target.value })} />
+              </Field>
+              <Field label="Button goes to" htmlFor="cd-link">
+                <input id="cd-link" required className={fieldCls} value={card.ctaLink} onChange={(e) => setCard({ ...card, ctaLink: e.target.value })} />
+              </Field>
+            </div>
+            <Toggle
+              checked={card.kind === 'poster'}
+              onChange={(v) => setCard({ ...card, kind: v ? 'poster' : 'photo' })}
+              label="This is a designed flyer"
+              hint="Shows the whole flyer, with the text below it instead of on top."
+            />
+            <Toggle checked={card.isVisible} onChange={(v) => setCard({ ...card, isVisible: v })} label="Show on the homepage" />
           </form>
         )}
-      </Modal>
+      </Sheet>
+
+      <ConfirmDialog open={!!toDelete} onClose={() => setToDelete(null)} onConfirm={() => toDelete && app.deletePromoCard(toDelete.id)} title="Delete this card?">
+        "{toDelete?.title}" will be removed from the homepage. To keep it for later, hide it instead.
+      </ConfirmDialog>
     </div>
   );
 };

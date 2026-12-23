@@ -162,8 +162,9 @@ export const AppProvider = ({ children }) => {
   // Livestream state
   const [livestream, setLivestream] = useState({
     title: 'Sunday Main Worship Service Live',
-    embedUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    isLive: true,
+    // No link until the Media Team pastes the church's YouTube stream
+    embedUrl: '',
+    isLive: false,
     viewers: 1420
   });
 
@@ -281,7 +282,30 @@ export const AppProvider = ({ children }) => {
     };
     setSermons(prev => [sermonObj, ...prev]);
     logActivity('Created sermon', `Sermon: ${sermonObj.title}`, 'Added new sermon to library');
-    showToast('Sermon published successfully!');
+    showToast(
+      sermonObj.status === 'pending' ? 'Sermon sent to the Lead Pastor for approval.' : sermonObj.status === 'draft' ? 'Sermon saved as a draft.' : 'Sermon published.',
+      'success'
+    );
+  };
+
+  /** Approval flow: draft → pending (sent by Media) → published (by the Lead Pastor), or back to draft with a note. */
+  const setSermonStatus = (id, status, note) => {
+    const s = sermons.find(x => x.id === id);
+    if (!s) return;
+    setSermons(prev => prev.map(x => x.id === id ? { ...x, status, reviewNote: status === 'draft' ? note || '' : undefined } : x));
+    const words = {
+      pending: ['Sent sermon for approval', 'Sent to the Lead Pastor for approval.'],
+      published: ['Approved sermon', 'Sermon approved and published.'],
+      draft: ['Returned sermon', note ? 'Sent back to the Media Team with your note.' : 'Moved back to drafts.'],
+    }[status];
+    logActivity(words[0], s.title, note || `Status: ${status}`);
+    showToast(words[1], 'success');
+  };
+
+  const updateShortVideo = (id, data) => {
+    setShortVideos(prev => prev.map(v => v.id === id ? { ...v, ...data } : v));
+    logActivity('Updated Short Video Clip', data.title || `ID: ${id}`, 'Edited clip details');
+    showToast('Clip updated.', 'success');
   };
 
   const updateSermon = (id, updatedData) => {
@@ -512,8 +536,13 @@ export const AppProvider = ({ children }) => {
       updatedBy: currentUser?.name,
       updatedAt: new Date().toISOString().replace('T', ' ').substring(0, 16)
     }));
-    logActivity('Updated Livestream', data.title || 'Livestream', data.isLive ? 'Stream marked LIVE' : 'Stream marked offline');
-    showToast('Livestream details updated.');
+    if ('isLive' in data) {
+      logActivity(data.isLive ? 'Went live' : 'Ended livestream', data.title || livestream.title, data.isLive ? 'Stream shown as LIVE on the website' : 'LIVE sign removed from the website');
+      showToast(data.isLive ? 'You are live on the website.' : 'Stream ended on the website.', 'success');
+    } else {
+      logActivity('Updated Livestream', data.title || 'Livestream', 'Changed the stream title or link');
+      showToast('Livestream details saved.', 'success');
+    }
   };
 
   // --- HOMEPAGE HIGHLIGHTS (Media Team) ---
@@ -710,6 +739,24 @@ export const AppProvider = ({ children }) => {
     return expiredItems.length;
   };
 
+  /** Several photos / videos from one service at once (one toast, one log line). */
+  const addGalleryMoments = (list) => {
+    const now = new Date().toISOString().replace('T', ' ').substring(0, 16);
+    const created = list.map((m, i) => ({
+      ...m,
+      id: `moment-${Date.now()}-${i}`,
+      uploadedBy: currentUser ? `${currentUser.name} (${currentUser.department})` : 'Media Team',
+      uploadedAt: now,
+      likesCount: 0,
+      viewsCount: 0,
+      isPermanent: !!m.isPermanent,
+      expiresInDays: m.isPermanent ? null : galleryRetentionSettings.retentionDays
+    }));
+    setGalleryMoments(prev => [...created, ...prev]);
+    logActivity('Added Service Media', created[0]?.title || 'Gallery', `${created.length} item(s) for the service on ${created[0]?.serviceDate}`);
+    showToast(created.length === 1 ? 'Added to the gallery.' : `${created.length} items added to the gallery.`, 'success');
+  };
+
   const updateRetentionSettings = (newSettings) => {
     setGalleryRetentionSettings(prev => ({ ...prev, ...newSettings }));
     logActivity('Updated Retention Policy', `Policy: ${newSettings.retentionDays || galleryRetentionSettings.retentionDays} days`, 'Adjusted gallery auto-cleanup duration');
@@ -749,8 +796,10 @@ export const AppProvider = ({ children }) => {
       updateSermon,
       deleteSermon,
       toggleSermonStatus,
+      setSermonStatus,
       shortVideos,
       addShortVideo,
+      updateShortVideo,
       deleteShortVideo,
       downloadSermon,
 
@@ -828,6 +877,7 @@ export const AppProvider = ({ children }) => {
       galleryMoments,
       galleryRetentionSettings,
       addGalleryMoment,
+      addGalleryMoments,
       updateGalleryMoment,
       deleteGalleryMoment,
       bulkDeleteGalleryMoments,

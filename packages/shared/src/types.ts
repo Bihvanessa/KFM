@@ -11,7 +11,8 @@ export type ISODate = string;
 /** ISO date-time, e.g. `2026-10-16 17:40` or full ISO string */
 export type ISODateTime = string;
 
-export type PublishStatus = 'draft' | 'published';
+/** draft → pending (waiting for the Lead Pastor) → published */
+export type PublishStatus = 'draft' | 'pending' | 'published';
 export type AccountStatus = 'Active' | 'Inactive' | 'Pending';
 
 /** profiles */
@@ -48,7 +49,23 @@ export interface Sermon {
   downloads: number;
   views: number;
   status: PublishStatus;
+  /** The Lead Pastor's note when a sermon is sent back to the Media Team */
+  reviewNote?: string;
   createdBy?: ID;
+}
+
+/** Short clip from a sermon, linking to the full message on YouTube */
+export interface ShortClip {
+  id: ID;
+  title: string;
+  speaker: string;
+  duration: string;
+  topic: string;
+  excerpt: string;
+  youtubeFullUrl: string;
+  embedUrl?: string;
+  views?: string;
+  thumbnail?: string;
 }
 
 /** events */
