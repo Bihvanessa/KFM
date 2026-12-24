@@ -29,10 +29,10 @@ interface Worker {
 /** What each role opens, in plain words, so the admin picks the right one. */
 const ROLE_INFO: Record<Role, string> = {
   [ROLES.MEDIA]: 'Sermons, events, livestream, service gallery and homepage highlights.',
-  [ROLES.SECRETARY]: 'The people registered for events, announcements and contact messages.',
-  [ROLES.ASSISTANT_PASTOR]: 'Appointments, devotionals and the staff list on the About page.',
-  [ROLES.SENIOR_PASTOR]: 'Sees the whole ministry: registrations, finances, appointments and the activity log.',
-  [ROLES.TREASURER]: 'All church finances: money in and out, and the reports.',
+  [ROLES.SECRETARY]: 'The people registered for events, partnership forms, announcements and contact messages.',
+  [ROLES.ASSISTANT_PASTOR]: 'Appointments, prayer requests, new visitors, the discipleship class, devotionals and the staff list.',
+  [ROLES.SENIOR_PASTOR]: 'Sees the whole ministry: registrations, finances, partners, appointments and the activity log.',
+  [ROLES.TREASURER]: 'All church finances: money in and out, and the reports. Can read the list of partners.',
   [ROLES.SYSTEM_ADMIN]: 'Worker accounts and the activity log. Give this to as few people as possible.',
 };
 const ROLE_SHORT: Record<Role, string> = {

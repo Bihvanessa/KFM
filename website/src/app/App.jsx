@@ -44,6 +44,10 @@ const DevotionalsMgmtPage = lazyNamed(() => import('@/features/devotionals/pages
 const StaffMgmtPage = lazyNamed(() => import('@/features/staff/pages/StaffMgmtPage'), 'StaffMgmtPage');
 const RegistrationsMgmtPage = lazyNamed(() => import('@/features/events/pages/RegistrationsMgmtPage'), 'RegistrationsMgmtPage');
 const FinancesPage = lazyNamed(() => import('@/features/finance/pages/FinancesPage'), 'FinancesPage');
+const PrayerRequestsPage = lazyNamed(() => import('@/features/followups/pages/FollowUpsPage'), 'PrayerRequestsPage');
+const NewcomersPage = lazyNamed(() => import('@/features/followups/pages/FollowUpsPage'), 'NewcomersPage');
+const DisciplesPage = lazyNamed(() => import('@/features/followups/pages/FollowUpsPage'), 'DisciplesPage');
+const PartnersPage = lazyNamed(() => import('@/features/followups/pages/FollowUpsPage'), 'PartnersPage');
 const WorkersMgmtPage = lazyNamed(() => import('@/features/workers/pages/WorkersMgmtPage'), 'WorkersMgmtPage');
 const LogsPage = lazyNamed(() => import('@/features/logs/pages/LogsPage'), 'LogsPage');
 const HighlightsMgmtPage = lazyNamed(() => import('@/features/highlights/pages/HighlightsMgmtPage'), 'HighlightsMgmtPage');
@@ -72,6 +76,10 @@ const DASHBOARD_PAGES = {
   staff: StaffMgmtPage,
   registrations: RegistrationsMgmtPage,
   finances: FinancesPage,
+  prayer: PrayerRequestsPage,
+  newcomers: NewcomersPage,
+  disciples: DisciplesPage,
+  partners: PartnersPage,
   workers: WorkersMgmtPage,
   logs: LogsPage,
 };

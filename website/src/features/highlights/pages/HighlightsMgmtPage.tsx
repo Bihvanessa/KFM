@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { ExternalLink, Eye, EyeOff, ImageIcon, Pencil, Plus, Save, Trash2 } from 'lucide-react';
-import type { FeaturedEvent, OngoingProgram, PromoCard } from '@kfm/shared';
+import type { ChurchEvent, FeaturedEvent, OngoingProgram, PromoCard } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatusPill, rise } from '@/features/dashboard/ui/kit';
 import { ConfirmDialog, IconButton, PhotoPicker, PrimaryButton, Sheet, Toggle, UnsavedNote } from '@/features/dashboard/ui/overlays';
+import { fmtDate, to24h, todayIso } from '@/features/dashboard/ui/format';
 
 type CardForm = Omit<PromoCard, 'id' | 'order'> & { id?: string };
 const EMPTY_CARD: CardForm = { title: '', text: '', image: '', ctaLabel: 'Learn more', ctaLink: '/events', isVisible: true, kind: 'photo' };
@@ -24,6 +25,7 @@ const daysBetween = (a: string, b: string) => Math.round((new Date(b).getTime() 
 /** Media Team: what visitors see first on the homepage. */
 export const HighlightsMgmtPage = () => {
   const app = useApp() as unknown as {
+    events: ChurchEvent[];
     featuredEvent: FeaturedEvent;
     updateFeaturedEvent: (d: Partial<FeaturedEvent>) => void;
     ongoingProgram: OngoingProgram;
@@ -45,6 +47,27 @@ export const HighlightsMgmtPage = () => {
   const visibleCards = cards.filter((c) => c.isVisible).length;
 
   const setE = <K extends keyof FeaturedEvent>(k: K, v: FeaturedEvent[K]) => setEv((p) => ({ ...p, [k]: v }));
+
+  /* The featured event is usually one of the events on the website: pick it instead of typing it all again */
+  const today = todayIso();
+  const choices = app.events.filter((e) => e.status === 'published' && e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+  const linked = choices.find((e) => ev.registerLink === `/events/${e.id}`);
+  const fillFromEvent = (id: string) => {
+    const e = choices.find((x) => x.id === id);
+    if (!e) return;
+    setEv((p) => ({
+      ...p,
+      eyebrow: p.eyebrow || e.category || 'Coming up',
+      title: e.title,
+      subtitle: e.description.length > 220 ? `${e.description.slice(0, 217).trimEnd()}…` : e.description,
+      date: e.date,
+      startTime: to24h(e.time) || p.startTime || '18:00',
+      venue: e.location,
+      poster: e.banner || p.poster,
+      registerLink: `/events/${e.id}`,
+      isVisible: true,
+    }));
+  };
   const setP = <K extends keyof OngoingProgram>(k: K, v: OngoingProgram[K]) => setProg((p) => ({ ...p, [k]: v }));
 
   const saveEvent = (e: FormEvent) => {
@@ -96,6 +119,23 @@ export const HighlightsMgmtPage = () => {
             title="Featured event"
             action={<StatusPill tone={app.featuredEvent.isVisible ? 'green' : 'neutral'} dot>{app.featuredEvent.isVisible ? 'On the homepage' : 'Hidden'}</StatusPill>}
           >
+            <div className="mb-8 rounded-2xl bg-kfm-ice/60 p-4 sm:p-5">
+              <Field label="Fill in from an event" hint="then add the extra details" htmlFor="ev-pick">
+                <select id="ev-pick" className={fieldCls} value={linked?.id ?? ''} onChange={(e) => fillFromEvent(e.target.value)}>
+                  <option value="">{choices.length ? 'Choose one of the upcoming events…' : 'No upcoming events on the website yet'}</option>
+                  {choices.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {fmtDate(e.date)} · {e.title}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <p className="mt-2 text-[13px] text-slate-500">
+                {linked
+                  ? 'The Register button opens this event, so people register in the same list the Secretariat manages.'
+                  : 'Picking an event copies its name, date, place and poster, and links the Register button to it.'}
+              </p>
+            </div>
             <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
               <div className="space-y-5">
                 <div className="grid gap-5 sm:grid-cols-2">

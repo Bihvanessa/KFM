@@ -75,8 +75,8 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
       const expiring = app.galleryMoments.filter((m: any) => !m.isPermanent && keep - getMomentAgeDays(m.serviceDate) <= 5);
       add(expiring.length > 0 && {
         id: 'gallery-expiring',
-        title: `${plural(expiring.length, 'gallery item')} about to be removed`,
-        detail: `Older than ${keep - 5} days. Keep the best ones permanently.`,
+        title: `${plural(expiring.length, 'gallery item')} near the end of the keep period`,
+        detail: `They are cleared only when someone presses Remove old. Keep the best ones for good.`,
         to: '/dashboard/gallery',
         tone: 'urgent',
       });
@@ -97,6 +97,26 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
         title: `${plural(fresh.length, 'new message')} in the inbox`,
         detail: `Latest from ${fresh[0].name}: ${fresh[0].subject}`,
         to: '/dashboard/messages',
+        tone: 'urgent',
+      });
+
+      const partners = (app.partners ?? []).filter((p: any) => p.status === 'Pending');
+      add(partners.length > 0 && {
+        id: 'partners-pending',
+        title: `${plural(partners.length, 'partnership form')} to follow up`,
+        detail: `Latest from ${partners[0].name}. The website promised them a call from the Secretariat.`,
+        to: '/dashboard/partners',
+        tone: 'urgent',
+      });
+
+      // A cancelled event with people still on the list: they need to be told
+      const regs = app.eventRegistrations ?? [];
+      const cancelled = app.events.filter((e: any) => e.status === 'cancelled' && daysUntil(e.date) >= 0 && regs.some((r: any) => r.eventId === e.id));
+      add(cancelled.length > 0 && {
+        id: 'events-cancelled',
+        title: `${plural(cancelled.length, 'cancelled event')} with people registered`,
+        detail: `${cancelled.map((e: any) => e.title).join(', ')}. Let everyone on the list know.`,
+        to: `/dashboard/registrations?event=${cancelled[0].id}`,
         tone: 'urgent',
       });
 
@@ -128,6 +148,30 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
         title: `${plural(today.length, 'meeting')} today`,
         detail: today.map((a: any) => a.name).join(', '),
         to: '/dashboard/appointments',
+        tone: 'normal',
+      });
+      const prayers = (app.prayerRequests ?? []).filter((p: any) => p.status === 'New');
+      add(prayers.length > 0 && {
+        id: 'prayer-new',
+        title: `${plural(prayers.length, 'new prayer request')}`,
+        detail: 'Sent from the Contact page. Mark them as Praying once someone has taken them.',
+        to: '/dashboard/prayer',
+        tone: 'urgent',
+      });
+      const visitors = (app.newcomers ?? []).filter((v: any) => v.status === 'New');
+      add(visitors.length > 0 && {
+        id: 'newcomers-new',
+        title: `${plural(visitors.length, 'new visitor')} to call`,
+        detail: `${visitors.map((v: any) => v.name).slice(0, 3).join(', ')}. The website promised a call from the welcome team.`,
+        to: '/dashboard/newcomers',
+        tone: 'urgent',
+      });
+      const joined = (app.disciples ?? []).filter((d: any) => d.status === 'Active' && !d.handledBy);
+      add(joined.length > 0 && {
+        id: 'disciples-new',
+        title: `${plural(joined.length, 'person', 'people')} joined the discipleship class`,
+        detail: 'Nobody has followed them up yet. Call them and set their stage.',
+        to: '/dashboard/disciples',
         tone: 'normal',
       });
       const latest = [...app.devotionals].filter((d: any) => d.status === 'published').sort((a: any, b: any) => b.date.localeCompare(a.date))[0];

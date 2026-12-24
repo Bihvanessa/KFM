@@ -18,6 +18,8 @@ export const EventDetailPage = () => {
   if (!event) return null;
   const when = formatEventDate(event.date, to24h(event.time));
   const past = event.date < todayIso();
+  const cancelled = event.status === 'cancelled';
+  const open = !past && !cancelled;
   const pct = event.maxCapacity ? Math.min(100, Math.round((event.registeredCount / event.maxCapacity) * 100)) : null;
   const more = events
     .filter((e) => e.status === 'published' && e.id !== event.id && e.date >= todayIso())
@@ -31,8 +33,8 @@ export const EventDetailPage = () => {
 
   return (
     <>
-      <PageHero eyebrow={event.category || 'Event'} title={event.title} image={fallback} poster={event.banner} intro={`${when.weekday}, ${when.dayMonthYear}${when.at}`}>
-        {!past && (
+      <PageHero eyebrow={cancelled ? 'Cancelled' : event.category || 'Event'} title={event.title} image={fallback} poster={event.banner} intro={`${when.weekday}, ${when.dayMonthYear}${when.at}`}>
+        {open && (
           <div className="flex flex-wrap gap-3">
             <button onClick={() => setRegistering(event)} className="btn-sweep btn-main-light btn-shine-idle h-14 px-7 rounded-full font-semibold">
               Reserve a seat
@@ -63,7 +65,12 @@ export const EventDetailPage = () => {
                   Join online <ArrowUpRight className="w-4 h-4" />
                 </a>
               )}
-              {past && <p className="mt-8 inline-block px-4 py-2 rounded-full bg-slate-100 text-sm font-semibold text-slate-500">This event has already taken place.</p>}
+              {cancelled && (
+                <p className="mt-8 rounded-2xl bg-kfm-rose-soft px-5 py-4 text-[15px] font-semibold text-kfm-rose-hover">
+                  This event has been cancelled. If you registered, the church office will be in touch with you.
+                </p>
+              )}
+              {past && !cancelled && <p className="mt-8 inline-block px-4 py-2 rounded-full bg-slate-100 text-sm font-semibold text-slate-500">This event has already taken place.</p>}
             </Reveal>
 
             <aside className="lg:col-span-5 lg:sticky lg:top-28">
@@ -80,7 +87,7 @@ export const EventDetailPage = () => {
                       </div>
                     </div>
                   ))}
-                  {pct !== null && (
+                  {pct !== null && open && (
                     <div className="py-4">
                       <div className="flex justify-between text-sm text-slate-500">
                         <span className="inline-flex items-center gap-1.5"><Users className="w-4 h-4" /> {event.registeredCount} registered</span>
@@ -93,7 +100,7 @@ export const EventDetailPage = () => {
                   )}
                 </dl>
                 <div className="mt-4 grid gap-3">
-                  {!past && (
+                  {open && (
                     <button onClick={() => setRegistering(event)} className="btn-sweep btn-main h-12 rounded-full font-semibold">
                       Register now
                     </button>

@@ -81,7 +81,8 @@ export interface ChurchEvent {
   category?: string;
   registeredCount: number;
   maxCapacity?: number;
-  status: PublishStatus;
+  /** cancelled: stays on the website marked as cancelled, registration closed, the list kept */
+  status: PublishStatus | 'cancelled';
   /** The Lead Pastor's note when an event is sent back */
   reviewNote?: string;
   banner?: string;
@@ -191,6 +192,41 @@ export interface FinanceEntry {
   recordedAt: ISODateTime;
   /** True for a confirmed online gift: shown in the reports, never edited by hand */
   online?: boolean;
+}
+
+/**
+ * Someone a worker follows up after a website form: prayer request, new visitor (connect card),
+ * discipleship class or partner. Status lists are in followups.ts.
+ */
+export interface FollowUp {
+  id: ID;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  status: string;
+  /** Private notes of the team that follows them up */
+  note?: string | null;
+  /** The worker who last changed it */
+  handledBy?: string | null;
+  /** When the form came in */
+  submittedAt: ISODateTime;
+  /** Prayer request */
+  subject?: string;
+  message?: string;
+  /** New visitor */
+  guestStatus?: string;
+  prayerRequest?: string | null;
+  /** Discipleship class */
+  currentStage?: string;
+  armInterest?: string | null;
+  background?: string | null;
+  /** Partner */
+  pillar?: string;
+  country?: string | null;
+  city?: string | null;
+  commitmentNotes?: string | null;
+  /** The partner number given to them on the website */
+  reference?: string;
 }
 
 /** contact_messages */

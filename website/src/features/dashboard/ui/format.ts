@@ -2,8 +2,9 @@ import type { PublishStatus } from '@kfm/shared';
 import type { PillTone } from './kit';
 
 /** Label + calm colour for sermon and event status (older 'pending' items count as drafts). */
-export const PUBLISH_STATUS: Record<PublishStatus, { label: string; tone: PillTone }> = {
+export const PUBLISH_STATUS: Record<PublishStatus | 'cancelled', { label: string; tone: PillTone }> = {
   published: { label: 'Published', tone: 'green' },
+  cancelled: { label: 'Cancelled', tone: 'rose' },
   pending: { label: 'Draft', tone: 'neutral' },
   draft: { label: 'Draft', tone: 'neutral' },
 };

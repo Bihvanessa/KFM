@@ -52,10 +52,10 @@ Import with the `@/` alias inside the website (`@/components/ui/Button`) and
 | Role | Dashboard sections |
 |---|---|
 | Media Team | Homepage Highlights (featured event + photo cards), Sermons, Events, Livestream, Service Gallery (publishes straight away, no approval) |
-| Secretary | Event Registrations (call, add by hand, check in at the door, remove, download), Announcements, Contact Messages |
-| Assistant Pastor | Appointments, Devotionals, Staff & Leadership (+ discipleship & prayer on overview) |
-| Senior Pastor | Overview stats, reads Announcements and Devotionals; Event Registrations and Finances (read only); Activity Logs |
-| Treasurer | Finances: money in and out, monthly reports (download for the committee) |
+| Secretary | Event Registrations (call, add by hand, check in at the door, remove, download), Partners (partnership forms), Announcements, Contact Messages |
+| Assistant Pastor | Appointments, Prayer Requests (confidential), New Visitors (connect cards), Discipleship Class, Devotionals, Staff & Leadership |
+| Senior Pastor | Overview stats, reads Announcements and Devotionals; Event Registrations, Finances and Partners (read only); Activity Logs |
+| Treasurer | Finances: money in and out, monthly reports (download for the committee); Partners (read only) |
 | System Admin | Worker Accounts, Activity Logs |
 
 To change who can see what, edit `ROLE_PERMISSIONS` / `DASHBOARD_SECTIONS` in

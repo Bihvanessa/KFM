@@ -1,6 +1,15 @@
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { FINANCE_KINDS, type Permission } from '@kfm/shared';
+import {
+  DISCIPLE_STAGES,
+  DISCIPLE_STATUSES,
+  EVENT_STATUSES,
+  FINANCE_KINDS,
+  NEWCOMER_STATUSES,
+  PARTNER_STATUSES,
+  PRAYER_STATUSES,
+  type Permission,
+} from '@kfm/shared';
 import { db } from '../db.js';
 import { audit, fail } from '../http.js';
 import { ROLE_LABEL } from '../roles.js';
@@ -26,6 +35,25 @@ type Delegate = {
 const model = (d: unknown) => d as Delegate;
 
 const notFound = (c: Context, what: string) => fail(c, 404, `This ${what} no longer exists. Reload the page.`);
+
+/**
+ * Deletes pictures nobody uses any more. The homepage featured event can use an event's poster,
+ * so a file still shown by another record is kept. Runs after the change is saved.
+ */
+async function dropFiles(urls: unknown[]) {
+  const list = urls.filter((u): u is string => typeof u === 'string' && u !== '');
+  if (!list.length) return;
+  try {
+    const [events, featured] = await Promise.all([
+      db.event.findMany({ where: { banner: { in: list } }, select: { banner: true } }),
+      db.featuredEvent.findMany({ where: { poster: { in: list } }, select: { poster: true } }),
+    ]);
+    const inUse = new Set([...events.map((e) => e.banner), ...featured.map((f) => f.poster)]);
+    await removeFiles(list.filter((u) => !inUse.has(u)));
+  } catch (err) {
+    console.error('Could not tidy up old pictures', err); // a leftover file is harmless; never fail the change
+  }
+}
 
 /* ───────── Everything this worker may see (loaded when the dashboard opens) ───────── */
 manageRoutes.get('/', requirePermission('dashboard.view'), async (c) => c.json(await dashboardBundle(c.get('user'))));
@@ -60,6 +88,8 @@ function crud(cfg: {
   /** Fields only changed through their own route (e.g. approval status). */
   fixed?: string[];
   skipCreate?: boolean;
+  /** Refuse a delete (return the reason). */
+  beforeDelete?: (row: Row) => Promise<string | null>;
 }) {
   const d = model(cfg.delegate);
   const send = cfg.send ?? ((r: Row) => clean(r));
@@ -91,7 +121,7 @@ function crud(cfg: {
     const problem = cfg.check?.({ ...existing, ...body }, existing);
     if (problem) return fail(c, 400, problem);
     const row = await d.update({ where: { id }, data: body });
-    void removeFiles(leftBehind(existing, body)); // a replaced picture is deleted from storage
+    void dropFiles(leftBehind(existing, body)); // a replaced picture is deleted from storage
     const changed = Object.keys(body);
     await audit(c.get('user'), `Updated ${what}`, cfg.name(row), changed.length ? `Changed ${changed.join(', ')}` : 'Saved');
     return c.json({ item: send(row) });
@@ -102,8 +132,10 @@ function crud(cfg: {
     if (!validId(id)) return notFound(c, what);
     const existing = await d.findUnique({ where: { id } });
     if (!existing) return notFound(c, what);
+    const refused = await cfg.beforeDelete?.(existing);
+    if (refused) return fail(c, 409, refused);
     await d.delete({ where: { id } });
-    void removeFiles(leftBehind(existing));
+    void dropFiles(leftBehind(existing));
     await audit(c.get('user'), `Deleted ${what}`, cfg.name(existing), `${Cap} removed`);
     return c.json({ ok: true });
   });
@@ -113,17 +145,28 @@ function crud(cfg: {
  * Sermons and events: the Media Team publishes straight away (no approval step), or keeps
  * something as a draft and takes it off the website again.
  */
-function statusRoute(cfg: { path: string; delegate: unknown; perm: Permission; what: string }) {
+function statusRoute(cfg: {
+  path: string;
+  delegate: unknown;
+  perm: Permission;
+  what: string;
+  statuses?: readonly [string, ...string[]];
+  /** Refuse a change of status (return the reason). */
+  guard?: (row: Row, status: string) => Promise<string | null>;
+}) {
   const d = model(cfg.delegate);
   manageRoutes.post(`/${cfg.path}/:id/status`, requirePermission(cfg.perm), async (c) => {
     const id = c.req.param('id');
     if (!validId(id)) return notFound(c, cfg.what);
-    const body = await readBody(c, z.object({ status: z.enum(['draft', 'published']) }));
+    const body = await readBody(c, z.object({ status: z.enum(cfg.statuses ?? ['draft', 'published']) }));
     if (isResponse(body)) return body;
     const existing = await d.findUnique({ where: { id } });
     if (!existing) return notFound(c, cfg.what);
+    const refused = await cfg.guard?.(existing, body.status);
+    if (refused) return fail(c, 409, refused);
     const row = await d.update({ where: { id }, data: { status: body.status, reviewNote: null } });
-    await audit(c.get('user'), body.status === 'published' ? `Published ${cfg.what}` : `Took ${cfg.what} off the website`, String(row.title), `Status: ${body.status}`);
+    const action = { published: `Published ${cfg.what}`, draft: `Took ${cfg.what} off the website`, cancelled: `Cancelled ${cfg.what}` }[body.status] ?? 'Changed status';
+    await audit(c.get('user'), action, String(row.title), `Status: ${body.status}`);
     return c.json({ item: clean(row) });
   });
 }
@@ -205,8 +248,24 @@ crud({
   },
   onCreate: (c, b) => ({ location: b.location ?? '', description: b.description ?? '', status: b.status ?? 'published', createdById: c.get('user').id }),
   name: (r) => String(r.title),
+  // People who registered must not vanish: the Secretariat keeps the list and lets them know
+  beforeDelete: async (r) => {
+    const people = await db.eventRegistration.count({ where: { eventId: r.id } });
+    return people ? `${people} ${people === 1 ? 'person has' : 'people have'} registered for this event. Cancel it instead, so the Secretariat keeps the list and can let them know.` : null;
+  },
 });
-statusRoute({ path: 'events', delegate: db.event, perm: 'events.manage', what: 'event' });
+statusRoute({
+  path: 'events',
+  delegate: db.event,
+  perm: 'events.manage',
+  what: 'event',
+  statuses: EVENT_STATUSES,
+  guard: async (r, status) => {
+    if (status !== 'draft') return null;
+    const people = await db.eventRegistration.count({ where: { eventId: r.id } });
+    return people ? `${people} ${people === 1 ? 'person has' : 'people have'} registered, so the event cannot be taken off the website. Cancel it instead: it stays listed as cancelled and the Secretariat keeps the list.` : null;
+  },
+});
 
 /* ───────── Event registrations (Secretariat; the Lead Pastor only reads) ───────── */
 
@@ -402,7 +461,7 @@ manageRoutes.put('/featured-event', requirePermission('highlights.manage'), asyn
     create: { title: '', date: todayWat(), startTime: '00:00', venue: '', ...body, key: 'main', updatedBy: user.name },
     update: { ...body, updatedBy: user.name },
   });
-  void removeFiles(leftBehind(before, body));
+  void dropFiles(leftBehind(before, body));
   await audit(user, 'Updated featured event', row.title || 'Featured event', 'Homepage featured event changed');
   return c.json({ item: out.single(row) });
 });
@@ -432,7 +491,7 @@ manageRoutes.put('/ongoing-program', requirePermission('highlights.manage'), asy
     create: { title: '', startDate: todayWat(), endDate: todayWat(), ...body, key: 'main', updatedBy: user.name },
     update: { ...body, updatedBy: user.name },
   });
-  void removeFiles(leftBehind(current, body));
+  void dropFiles(leftBehind(current, body));
   await audit(user, 'Updated ongoing programme', row.title || 'Ongoing programme', 'Homepage programme changed');
   return c.json({ item: out.single(row) });
 });
@@ -525,7 +584,7 @@ manageRoutes.post('/gallery/delete-many', requirePermission('gallery.manage'), a
   if (isResponse(body)) return body;
   const going = await db.galleryMoment.findMany({ where: { id: { in: body.ids } } });
   const { count } = await db.galleryMoment.deleteMany({ where: { id: { in: body.ids } } });
-  void removeFiles(going.flatMap((m) => leftBehind(m)));
+  void dropFiles(going.flatMap((m) => leftBehind(m)));
   await audit(c.get('user'), 'Deleted service media', `${count} items`, 'Removed from the gallery');
   return c.json({ ok: true, count });
 });
@@ -538,7 +597,7 @@ manageRoutes.post('/gallery/clear-old', requirePermission('gallery.manage'), asy
   const cutoff = new Date(Date.now() + 3_600_000 - days * 86_400_000).toISOString().slice(0, 10);
   const old = await db.galleryMoment.findMany({ where: { isPermanent: false, serviceDate: { lt: cutoff } } });
   if (old.length) await db.galleryMoment.deleteMany({ where: { id: { in: old.map((m) => m.id) } } });
-  void removeFiles(old.flatMap((m) => leftBehind(m)));
+  void dropFiles(old.flatMap((m) => leftBehind(m)));
   if (old.length) await audit(c.get('user'), 'Cleared old service media', `${old.length} items`, `Older than ${days} days`);
   return c.json({ ok: true, ids: old.map((m) => m.id) });
 });
@@ -578,6 +637,64 @@ manageRoutes.patch('/appointments/:id', requirePermission('appointments.manage')
   await audit(c.get('user'), 'Updated appointment', row.name, changed);
   return c.json({ item: out.appointment(row) });
 });
+
+/* ───────── People to follow up after a website form ───────── */
+
+/**
+ * Prayer requests, new visitors, the discipleship class and partners: the team changes the
+ * status and keeps private notes. Prayer requests are confidential, so their log line never
+ * names the person or says what the prayer is about.
+ */
+function followUps(cfg: {
+  path: string;
+  delegate: unknown;
+  perm: Permission;
+  what: string;
+  statuses: readonly [string, ...string[]];
+  more?: z.ZodRawShape;
+  logName: (row: Row) => string;
+}) {
+  const d = model(cfg.delegate);
+  const fields = z.object({ status: z.enum(cfg.statuses), note: text(4000), ...cfg.more }).partial();
+
+  manageRoutes.patch(`/${cfg.path}/:id`, requirePermission(cfg.perm), async (c) => {
+    const id = c.req.param('id');
+    if (!validId(id)) return notFound(c, cfg.what);
+    const body = await readBody(c, fields);
+    if (isResponse(body)) return body;
+    const existing = await d.findUnique({ where: { id } });
+    if (!existing) return notFound(c, cfg.what);
+    const user = c.get('user');
+    const row = await d.update({ where: { id }, data: { ...body, handledBy: user.name } });
+    const keys = Object.keys(body);
+    const said = body.status ? `Marked as ${body.status}` : keys.length === 1 && keys[0] === 'note' ? 'Updated private notes' : 'Updated details';
+    await audit(user, `Updated ${cfg.what}`, cfg.logName(row), said);
+    return c.json({ item: out.followUp(row as never) });
+  });
+
+  manageRoutes.delete(`/${cfg.path}/:id`, requirePermission(cfg.perm), async (c) => {
+    const id = c.req.param('id');
+    if (!validId(id)) return notFound(c, cfg.what);
+    const existing = await d.findUnique({ where: { id } });
+    if (!existing) return notFound(c, cfg.what);
+    await d.delete({ where: { id } });
+    await audit(c.get('user'), `Deleted ${cfg.what}`, cfg.logName(existing), 'Removed from the list');
+    return c.json({ ok: true });
+  });
+}
+
+followUps({ path: 'prayer-requests', delegate: db.prayerRequest, perm: 'prayer.manage', what: 'prayer request', statuses: PRAYER_STATUSES, logName: () => 'Prayer request' });
+followUps({ path: 'newcomers', delegate: db.connectCard, perm: 'newcomers.manage', what: 'new visitor', statuses: NEWCOMER_STATUSES, logName: (r) => String(r.name) });
+followUps({
+  path: 'disciples',
+  delegate: db.disciple,
+  perm: 'discipleship.manage',
+  what: 'disciple',
+  statuses: DISCIPLE_STATUSES,
+  more: { currentStage: z.enum(DISCIPLE_STAGES) },
+  logName: (r) => String(r.name),
+});
+followUps({ path: 'partners', delegate: db.partner, perm: 'partners.manage', what: 'partner', statuses: PARTNER_STATUSES, logName: (r) => String(r.name) });
 
 /* ───────── Contact messages (Secretariat) ───────── */
 

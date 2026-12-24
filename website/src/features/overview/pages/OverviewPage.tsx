@@ -12,6 +12,8 @@ import {
   ClipboardCheck,
   FileSpreadsheet,
   Flame,
+  GraduationCap,
+  Handshake,
   HandCoins,
   HandHeart,
   Images,
@@ -27,6 +29,7 @@ import {
   Upload,
   UserCheck,
   UserCog,
+  UserPlus,
   Users,
   Wallet,
   type LucideIcon,
@@ -86,6 +89,7 @@ function useRoleOverview(role: Role) {
   const registrations = app.eventRegistrations ?? [];
   const upcomingIds = new Set(upcoming.map((e: any) => e.id));
   const activeWorkers = workers.filter((w) => w.status === 'ACTIVE');
+  const count = (xs: any[] | undefined, ...statuses: string[]) => (xs ?? []).filter((x) => statuses.includes(x.status)).length;
 
   switch (role) {
     case ROLES.MEDIA:
@@ -112,25 +116,29 @@ function useRoleOverview(role: Role) {
           { label: 'People registered', value: registrations.filter((r: any) => upcomingIds.has(r.eventId)).length, hint: `For ${upcoming.length} upcoming event${upcoming.length === 1 ? '' : 's'}`, Icon: ClipboardCheck, to: '/dashboard/registrations' },
           { label: 'Seats taken', value: sum(upcoming, (e) => e.registeredCount), hint: upcoming[0] ? `Next: ${upcoming[0].title}` : 'Nothing scheduled', Icon: Ticket, to: '/dashboard/registrations' },
           { label: 'New messages', value: app.contactMessages.filter((m: any) => m.status === 'New').length, hint: `${app.contactMessages.length} in the inbox`, Icon: Inbox, to: '/dashboard/messages' },
-          { label: 'Announcements', value: app.announcements.filter((a: any) => a.status === 'active').length, hint: 'Currently showing', Icon: Megaphone, to: '/dashboard/announcements' },
+          { label: 'Partners to call', value: count(app.partners, 'Pending'), hint: `${count(app.partners, 'Active')} active partners`, Icon: Handshake, to: '/dashboard/partners' },
         ] as Stat[],
         actions: [
           { label: 'Event registrations', to: '/dashboard/registrations', Icon: ClipboardCheck },
           { label: 'Post an announcement', to: '/dashboard/announcements', Icon: Megaphone },
           { label: 'Open the inbox', to: '/dashboard/messages', Icon: Inbox },
+          { label: 'Partnership forms', to: '/dashboard/partners', Icon: Handshake },
         ] as QuickAction[],
       };
     case ROLES.ASSISTANT_PASTOR:
       return {
-        intro: 'Appointments, devotionals and the people who serve.',
+        intro: 'Appointments, prayer requests, new visitors, the discipleship class and devotionals.',
         stats: [
-          { label: 'Appointments to confirm', value: app.appointments.filter((a: any) => a.status === 'Pending').length, hint: `${app.appointments.length} requests in total`, Icon: CalendarCheck, to: '/dashboard/appointments' },
-          { label: 'Coming up', value: app.appointments.filter((a: any) => a.status === 'Confirmed').length, hint: 'Confirmed meetings', Icon: HandHeart, to: '/dashboard/appointments' },
-          { label: 'Devotionals', value: app.devotionals.filter((d: any) => d.status === 'published').length, hint: 'Published and scheduled', Icon: BookOpen, to: '/dashboard/devotionals' },
-          { label: 'Staff & leaders', value: app.staff.filter((s: any) => s.isVisible).length, hint: 'Shown on the About page', Icon: Users, to: '/dashboard/staff' },
+          { label: 'Appointments to confirm', value: count(app.appointments, 'Pending'), hint: `${count(app.appointments, 'Confirmed')} confirmed and coming up`, Icon: CalendarCheck, to: '/dashboard/appointments' },
+          { label: 'Prayer requests', value: count(app.prayerRequests, 'New'), hint: `New · ${count(app.prayerRequests, 'Praying')} being prayed for`, Icon: HandHeart, to: '/dashboard/prayer' },
+          { label: 'New visitors to call', value: count(app.newcomers, 'New'), hint: 'From the connect card', Icon: UserPlus, to: '/dashboard/newcomers' },
+          { label: 'Discipleship class', value: count(app.disciples, 'Active'), hint: 'Active disciples', Icon: GraduationCap, to: '/dashboard/disciples' },
         ] as Stat[],
         actions: [
           { label: 'Review appointments', to: '/dashboard/appointments', Icon: CalendarCheck },
+          { label: 'Prayer requests', to: '/dashboard/prayer', Icon: HandHeart },
+          { label: 'Call new visitors', to: '/dashboard/newcomers', Icon: UserPlus },
+          { label: 'Discipleship class', to: '/dashboard/disciples', Icon: GraduationCap },
           { label: 'Write a devotional', to: '/dashboard/devotionals', Icon: BookOpen },
           { label: 'Update staff profiles', to: '/dashboard/staff', Icon: Users },
         ] as QuickAction[],
@@ -164,6 +172,7 @@ function useRoleOverview(role: Role) {
           { label: 'Record money in', to: '/dashboard/finances?new=income', Icon: ArrowDownLeft },
           { label: 'Record money out', to: '/dashboard/finances?new=expense', Icon: ArrowUpRight },
           { label: 'Finance report', to: '/dashboard/finances', Icon: FileSpreadsheet },
+          { label: 'Partners', to: '/dashboard/partners', Icon: Handshake },
         ] as QuickAction[],
       };
     default:
@@ -186,7 +195,7 @@ function useRoleOverview(role: Role) {
 /* Navy card with the next event, echoing the homepage's featured event */
 const NextUp = ({ index }: { index: number }) => {
   const { events, featuredEvent } = useApp();
-  const next = [...events].filter((e: any) => daysUntil(e.date) >= 0).sort((a: any, b: any) => a.date.localeCompare(b.date))[0];
+  const next = [...events].filter((e: any) => e.status === 'published' && daysUntil(e.date) >= 0).sort((a: any, b: any) => a.date.localeCompare(b.date))[0];
   if (!next) return null;
   const d = daysUntil(next.date);
   const date = new Date(`${next.date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -311,6 +320,30 @@ export const OverviewPage = () => {
                       {!n.showOnWebsite && <StatusPill tone="neutral">Workers only</StatusPill>}
                     </p>
                     <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-600">{n.message}</p>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
+          {/* Devotionals kept for the workers (not on the website) */}
+          {(app.teamDevotionals ?? []).length > 0 && (
+            <Panel title="Devotional for the team" className="dash-rise" style={rise(4).style} bodyClassName="px-6 pb-5">
+              <ul className="divide-y divide-slate-100">
+                {app.teamDevotionals.map((d: any, i: number) => (
+                  <li key={d.id} className="py-3.5 first:pt-0 last:pb-0">
+                    <details open={i === 0} className="group">
+                      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 text-[15px] font-semibold text-kfm-navy-ink [&::-webkit-details-marker]:hidden">
+                        <BookOpen className="h-4 w-4 text-kfm-blue" />
+                        {d.title}
+                        <span className="text-[13px] font-normal text-slate-400">
+                          {new Date(`${d.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                          {d.passage ? ` · ${d.passage}` : ''}
+                        </span>
+                      </summary>
+                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{d.content}</p>
+                      {d.author && <p className="mt-2 text-[13px] text-slate-400">{d.author}</p>}
+                    </details>
                   </li>
                 ))}
               </ul>

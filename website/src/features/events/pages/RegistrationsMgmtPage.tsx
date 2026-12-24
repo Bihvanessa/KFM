@@ -62,7 +62,8 @@ export const RegistrationsMgmtPage = () => {
   const [params, setParams] = useSearchParams();
 
   const lists = useMemo(() => {
-    const live = app.events.filter((e) => e.status === 'published');
+    // Cancelled events stay here so the office can still reach everyone who registered
+    const live = app.events.filter((e) => e.status === 'published' || e.status === 'cancelled');
     return {
       upcoming: live.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
       past: live.filter((e) => e.date < today).sort((a, b) => b.date.localeCompare(a.date)),
@@ -71,7 +72,7 @@ export const RegistrationsMgmtPage = () => {
 
   const wanted = params.get('event');
   const [when, setWhen] = useState<'upcoming' | 'past'>(() => (lists.past.some((e) => e.id === wanted) ? 'past' : 'upcoming'));
-  const event = app.events.find((e) => e.id === wanted && e.status === 'published') ?? lists[when][0] ?? lists.upcoming[0] ?? lists.past[0];
+  const event = [...lists.upcoming, ...lists.past].find((e) => e.id === wanted) ?? lists[when][0] ?? lists.upcoming[0] ?? lists.past[0];
   const choose = (id: string) => setParams({ event: id }, { replace: true });
 
   const [show, setShow] = useState<Show>('all');
@@ -144,7 +145,7 @@ export const RegistrationsMgmtPage = () => {
               <SecondaryButton Icon={Download} onClick={exportList} disabled={people.length === 0}>
                 Download list
               </SecondaryButton>
-              {canManage && (
+              {canManage && event.status !== 'cancelled' && (
                 <PrimaryButton Icon={UserPlus} onClick={() => setAdding(newPerson())}>
                   Add someone
                 </PrimaryButton>
@@ -157,7 +158,7 @@ export const RegistrationsMgmtPage = () => {
       {!event ? (
         <Panel {...rise(1)}>
           <EmptyState Icon={Ticket} title="No events on the website yet">
-            When the Media Team's events are approved, the people who register for them appear here.
+            When the Media Team publishes an event, the people who register for it appear here.
           </EmptyState>
         </Panel>
       ) : (
@@ -203,6 +204,7 @@ export const RegistrationsMgmtPage = () => {
                           <MiniDate date={e.date} />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold text-kfm-navy-ink">{e.title}</span>
+                            {e.status === 'cancelled' && <span className="block text-xs font-semibold text-kfm-rose-hover">Cancelled</span>}
                             <span className="block text-xs text-slate-500">
                               {countFor(e.id)} registered · {e.registeredCount}
                               {e.maxCapacity ? ` / ${e.maxCapacity}` : ''} seats
@@ -220,6 +222,11 @@ export const RegistrationsMgmtPage = () => {
             <Panel {...rise(5)} bodyClassName="p-0">
               <div className="border-b border-slate-100 p-5">
                 <p className="font-display text-2xl leading-tight text-kfm-navy-ink">{event.title}</p>
+                {event.status === 'cancelled' && (
+                  <p className="mt-3 rounded-2xl bg-kfm-rose-soft px-4 py-3 text-sm font-semibold text-kfm-rose-hover">
+                    This event was cancelled by the Media Team.{people.length ? ' Please let everyone below know by call or WhatsApp.' : ''}
+                  </p>
+                )}
                 <p className="mt-1 text-sm text-slate-500">
                   {fmtDate(event.date)}
                   {event.time && ` · ${event.time}`}

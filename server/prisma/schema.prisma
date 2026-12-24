@@ -251,7 +251,7 @@ model GallerySettings {
 
 // ─────────────────────────── Events & homepage ───────────────────────────
 
-/// The Secretariat adds them; the Lead Pastor approves before they go on the website.
+/// The Media Team publishes them; the Secretariat looks after the people who register.
 model Event {
   id              String   @id @default(auto()) @map("_id") @db.ObjectId
   title           String
@@ -265,7 +265,7 @@ model Event {
   banner          String   @default("")
   maxCapacity     Int?
   registeredCount Int      @default(0) // seats taken; goes up with each online registration
-  status          String   @default("draft") // draft | pending | published
+  status          String   @default("draft") // draft | published | cancelled (old: pending)
   reviewNote      String?
   createdById     String?  @db.ObjectId
   createdBy       User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
@@ -438,7 +438,9 @@ model PrayerRequest {
   phone       String?
   subject     String   @default("Prayer Request")
   message     String
-  status      String   @default("New") // New, Under Pastoral Intercession, Answered, …
+  status      String   @default("New") // New | Praying | Answered | Closed
+  note        String? // private follow-up notes (Pastoral Care)
+  handledBy   String? // the worker who last changed it
   submittedAt DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -454,7 +456,9 @@ model ConnectCard {
   phone         String
   guestStatus   String
   prayerRequest String?
-  status        String   @default("New") // New, Welcomed, Followed up
+  status        String   @default("New") // New | Contacted | Settled in
+  note          String?
+  handledBy     String?
   submittedAt   DateTime @default(now())
 
   @@index([submittedAt(sort: Desc)])
@@ -470,7 +474,9 @@ model Disciple {
   armInterest  String?
   background   String?
   enrolledDate String // YYYY-MM-DD
-  status       String   @default("Active")
+  status       String   @default("Active") // Active | Completed | Stopped
+  note         String?
+  handledBy    String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -486,7 +492,9 @@ model Partner {
   country         String?
   city            String?
   commitmentNotes String?
-  status          String   @default("Pending")
+  status          String   @default("Pending") // Pending | Active | Inactive
+  note            String?
+  handledBy       String?
   registeredAt    DateTime @default(now())
 
   @@index([status])

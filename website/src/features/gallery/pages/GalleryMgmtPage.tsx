@@ -215,7 +215,7 @@ export const GalleryMgmtPage = () => {
       <PageHeader
         eyebrow="Media Team"
         title="Service Gallery"
-        intro={`Photos and short videos from services. They leave the website after ${keepDays} days unless you star them to keep forever.`}
+        intro={`Photos and short videos from services. After ${keepDays} days you can clear the old ones in one go; starred items always stay.`}
         actions={
           <>
             <a href="/gallery" target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-kfm-navy-ink ring-1 ring-slate-200 hover:ring-kfm-navy-ink">
@@ -242,7 +242,7 @@ export const GalleryMgmtPage = () => {
           </span>
           <div>
             <p className="font-semibold">Keep photos and videos for</p>
-            <p className="mt-0.5 text-sm text-white/60">Older items are removed to keep the gallery fresh and the storage small. Starred items always stay.</p>
+            <p className="mt-0.5 text-sm text-white/60">Nothing is deleted on its own: press Remove old when you want to clear older items and keep the storage small. Starred items always stay.</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -493,7 +493,7 @@ export const GalleryMgmtPage = () => {
             <Field label="Caption" hint="optional" htmlFor="up-caption">
               <textarea id="up-caption" rows={2} className={fieldCls} value={upload.caption} onChange={(e) => setUpload({ ...upload, caption: e.target.value })} />
             </Field>
-            <Toggle checked={upload.isPermanent} onChange={(v) => setUpload({ ...upload, isPermanent: v })} label="Keep forever" hint={`Otherwise removed after ${keepDays} days.`} />
+            <Toggle checked={upload.isPermanent} onChange={(v) => setUpload({ ...upload, isPermanent: v })} label="Keep forever" hint={`Otherwise it can be cleared after ${keepDays} days.`} />
           </form>
         )}
       </Sheet>

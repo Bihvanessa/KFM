@@ -44,6 +44,12 @@ export const out = {
     return { ...rest, submittedAt: stamp(r.submittedAt), ...(withPrivateNotes && pastorNote ? { pastorNote } : {}) };
   },
   message: (r: ContactMessage) => ({ ...clean(r), submittedAt: stamp(r.submittedAt) }),
+  /** A prayer request, new visitor, disciple or partner, as the team that follows them up sees it. */
+  followUp: (r: { id: string; submittedAt?: Date; registeredAt?: Date; createdAt?: Date } & Record<string, unknown>) => {
+    const { submittedAt: _s, registeredAt: _r, ...rest } = clean(r) as Record<string, unknown>;
+    const when = r.submittedAt ?? r.registeredAt ?? r.createdAt ?? new Date();
+    return { ...rest, submittedAt: stamp(when), ...(r.registeredAt ? { reference: r.id.slice(-6).toUpperCase() } : {}) };
+  },
   moment: (r: GalleryMoment) => ({ ...clean(r), uploadedAt: stamp(r.createdAt) }),
   single: <T extends { updatedAt: Date }>(r: T) => ({ ...clean(r), updatedAt: stamp(r.updatedAt) }),
 };
@@ -60,7 +66,8 @@ export async function siteBundle() {
   const [sermons, clips, events, staff, devotionals, announcements, featured, program, cards, live, moments, retention] = await Promise.all([
     db.sermon.findMany({ where: { status: 'published' }, orderBy: { date: 'desc' } }),
     db.shortClip.findMany({ orderBy: { createdAt: 'desc' } }),
-    db.event.findMany({ where: { status: 'published' }, orderBy: { date: 'asc' } }),
+    // Cancelled events stay listed (marked as cancelled) so people who registered see it
+    db.event.findMany({ where: { status: { in: ['published', 'cancelled'] } }, orderBy: { date: 'asc' } }),
     db.staffMember.findMany({ where: { isVisible: true }, orderBy: { displayOrder: 'asc' } }),
     db.devotional.findMany({
       where: { status: 'published', showOnWebsite: true, date: { lte: today } },
@@ -117,6 +124,17 @@ export async function dashboardBundle(user: User) {
     return rows.map((a) => ({ id: a.id, title: a.title, message: a.message, priority: a.priority, showOnWebsite: a.showOnWebsite, endDate: a.endDate }));
   });
 
+  // Devotionals kept for the workers (not on the website) reach every worker's overview
+  add('teamDevotionals', async () => {
+    const today = todayWat();
+    const rows = await db.devotional.findMany({
+      where: { status: 'published', showOnWebsite: false, date: { lte: today } },
+      orderBy: { date: 'desc' },
+      take: 3,
+    });
+    return rows.map((d) => ({ id: d.id, title: d.title, author: d.author, date: d.date, passage: d.passage, content: d.content }));
+  });
+
   if (can('sermons.manage'))
     add('sermons', async () => (await db.sermon.findMany({ orderBy: { date: 'desc' } })).map(out.sermon));
 
@@ -158,6 +176,19 @@ export async function dashboardBundle(user: User) {
       ]);
       return [...entries.map(out.finance), ...gifts.map(out.gift)].sort((a, b) => b.date.localeCompare(a.date));
     });
+
+  // Prayer requests are confidential: Pastoral Care only
+  if (can('prayer.manage'))
+    add('prayerRequests', async () => (await db.prayerRequest.findMany({ orderBy: { submittedAt: 'desc' } })).map(out.followUp));
+  if (can('newcomers.manage'))
+    add('newcomers', async () => (await db.connectCard.findMany({ orderBy: { submittedAt: 'desc' } })).map(out.followUp));
+  if (can('discipleship.manage'))
+    add('disciples', async () => (await db.disciple.findMany({ orderBy: { createdAt: 'desc' } })).map(out.followUp));
+  if (can('partners.manage'))
+    add('partners', async () => (await db.partner.findMany({ orderBy: { registeredAt: 'desc' } })).map(out.followUp));
+  else if (can('partners.view'))
+    // Read-only: without the Secretariat's private notes
+    add('partners', async () => (await db.partner.findMany({ orderBy: { registeredAt: 'desc' } })).map((p) => ({ ...out.followUp(p), note: null })));
 
   if (can('contact.manage'))
     add('contactMessages', async () => (await db.contactMessage.findMany({ orderBy: { submittedAt: 'desc' } })).map(out.message));

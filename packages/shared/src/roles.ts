@@ -55,7 +55,9 @@ export type Permission =
   | 'registrations.manage' // check people in, add by hand, remove (frees the seats)
   | 'announcements.manage' // FR08
   | 'contact.manage' // FR11
-  | 'partners.manage'
+  | 'partners.manage' // partnership forms (Secretariat)
+  | 'partners.view' // read-only list of partners
+  | 'newcomers.manage' // connect cards from first-time visitors
   | 'staff.manage' // FR09
   | 'devotionals.manage' // FR10
   | 'discipleship.manage'
@@ -77,6 +79,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'devotionals.manage',
     'discipleship.manage',
     'prayer.manage',
+    'newcomers.manage',
   ],
   [ROLES.SENIOR_PASTOR]: [
     'dashboard.view',
@@ -85,9 +88,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'donations.view',
     'registrations.view',
     'appointments.view',
+    'partners.view',
     'logs.view',
   ],
-  [ROLES.TREASURER]: ['dashboard.view', 'finance.manage', 'donations.view'],
+  [ROLES.TREASURER]: ['dashboard.view', 'finance.manage', 'donations.view', 'partners.view'],
   [ROLES.SYSTEM_ADMIN]: ['dashboard.view', 'workers.manage', 'logs.view'],
 };
 
@@ -115,7 +119,11 @@ export const DASHBOARD_SECTIONS = [
   { key: 'registrations', label: 'Event Registrations', path: 'registrations', anyOf: ['registrations.manage', 'registrations.view'] },
   { key: 'announcements', label: 'Announcements', path: 'announcements', anyOf: ['announcements.manage', 'content.approve'] },
   { key: 'messages', label: 'Contact Messages', path: 'messages', anyOf: ['contact.manage'] },
+  { key: 'partners', label: 'Partners', path: 'partners', anyOf: ['partners.manage', 'partners.view'] },
   { key: 'appointments', label: 'Appointments', path: 'appointments', anyOf: ['appointments.manage', 'appointments.view'] },
+  { key: 'prayer', label: 'Prayer Requests', path: 'prayer', anyOf: ['prayer.manage'] },
+  { key: 'newcomers', label: 'New Visitors', path: 'newcomers', anyOf: ['newcomers.manage'] },
+  { key: 'disciples', label: 'Discipleship Class', path: 'disciples', anyOf: ['discipleship.manage'] },
   { key: 'devotionals', label: 'Devotionals', path: 'devotionals', anyOf: ['devotionals.manage', 'content.approve'] },
   { key: 'staff', label: 'Staff & Leadership', path: 'staff', anyOf: ['staff.manage'] },
   { key: 'finances', label: 'Finances', path: 'finances', anyOf: ['finance.manage', 'donations.view'] },

@@ -10,6 +10,8 @@ import {
   Trash2,
   Undo2,
   FilePen,
+  Ban,
+  RotateCcw,
 } from 'lucide-react';
 import { can, type ChurchEvent, type PublishStatus, type Role } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
@@ -19,7 +21,7 @@ import { ConfirmDialog, IconButton, PhotoPicker, PrimaryButton, SearchField, Sec
 
 const CATEGORIES = ['Worship Service', 'Special', 'Conference', 'Bible Study', 'Prayer Meeting', 'Fellowship', 'Outreach'];
 
-type EventForm = Omit<ChurchEvent, 'id' | 'registeredCount' | 'status'> & { id?: string; status?: PublishStatus; time24: string };
+type EventForm = Omit<ChurchEvent, 'id' | 'registeredCount' | 'status'> & { id?: string; status?: ChurchEvent['status']; time24: string };
 const newEvent = (): EventForm => ({
   title: '',
   date: todayIso(),
@@ -40,7 +42,7 @@ interface AppSlice {
   addEvent: (e: Partial<ChurchEvent>) => void;
   updateEvent: (id: string, e: Partial<ChurchEvent>) => void;
   deleteEvent: (id: string) => void;
-  setEventStatus: (id: string, s: PublishStatus, note?: string) => void;
+  setEventStatus: (id: string, s: PublishStatus | 'cancelled') => void;
 }
 
 /** Big date tile: "31 / DEC". */
@@ -57,6 +59,9 @@ const DateTile = ({ date }: { date: string }) => {
   );
 };
 
+/** On the website: published, or cancelled (still listed, marked as cancelled). */
+const onSite = (e: { status?: string }) => e.status === 'published' || e.status === 'cancelled';
+
 /** Media Team: church events on the website, published straight away. The Secretariat manages who registers. */
 export const EventsMgmtPage = () => {
   const app = useApp() as unknown as AppSlice;
@@ -68,23 +73,25 @@ export const EventsMgmtPage = () => {
   const [query, setQuery] = useState('');
   const [form, setForm] = useState<EventForm | null>(null);
   const [toDelete, setToDelete] = useState<ChurchEvent | null>(null);
+  const [toCancel, setToCancel] = useState<ChurchEvent | null>(null);
 
   const groups = useMemo(() => {
     const byDate = (a: ChurchEvent, b: ChurchEvent) => a.date.localeCompare(b.date);
     return {
-      upcoming: events.filter((e) => e.status === 'published' && e.date >= today).sort(byDate),
-      draft: events.filter((e) => e.status !== 'published').sort(byDate),
-      past: events.filter((e) => e.status === 'published' && e.date < today).sort((a, b) => b.date.localeCompare(a.date)),
+      // Cancelled events stay with the others (marked), so the Secretariat can still reach the people registered
+      upcoming: events.filter((e) => onSite(e) && e.date >= today).sort(byDate),
+      draft: events.filter((e) => !onSite(e)).sort(byDate),
+      past: events.filter((e) => onSite(e) && e.date < today).sort((a, b) => b.date.localeCompare(a.date)),
     };
   }, [events, today]);
 
   const q = query.trim().toLowerCase();
   const shown = groups[tab].filter((e) => !q || [e.title, e.location, e.category].some((v) => v?.toLowerCase().includes(q)));
-  const seats = groups.upcoming.reduce((n, e) => n + e.registeredCount, 0);
-  const next = groups.upcoming[0];
+  const seats = groups.upcoming.filter((e) => e.status === 'published').reduce((n, e) => n + e.registeredCount, 0);
+  const next = groups.upcoming.find((e) => e.status === 'published');
 
   /* ── Saving ── */
-  const save = (status: PublishStatus) => {
+  const save = (status: PublishStatus | 'cancelled') => {
     if (!form) return;
     const { id, time24, status: _old, ...rest } = form;
     const data = { ...rest, time: time24 ? to12h(time24) : '', meetingLink: rest.isOnline ? rest.meetingLink : '' };
@@ -98,7 +105,7 @@ export const EventsMgmtPage = () => {
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    save('published');
+    save(form?.status === 'cancelled' ? 'cancelled' : 'published'); // saving a cancelled event never reopens it
   };
 
   const stats = [
@@ -170,11 +177,16 @@ export const EventsMgmtPage = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-semibold text-kfm-navy-ink">{e.title}</p>
-                        {e.status !== 'published' && (
-                          <StatusPill tone="neutral" dot>
-                            Draft
+                        {e.status === 'cancelled' ? (
+                          <StatusPill tone="rose" dot>
+                            Cancelled
                           </StatusPill>
-
+                        ) : (
+                          e.status !== 'published' && (
+                            <StatusPill tone="neutral" dot>
+                              Draft
+                            </StatusPill>
+                          )
                         )}
                         {e.category && <StatusPill tone="blue">{e.category}</StatusPill>}
                       </div>
@@ -203,20 +215,31 @@ export const EventsMgmtPage = () => {
                   </div>
 
                   <div className="flex shrink-0 flex-wrap items-center gap-2 sm:pl-20 lg:pl-0">
-                    {canEdit && e.status !== 'published' && (
+                    {canEdit && e.status === 'cancelled' && e.date >= today && (
+                      <SecondaryButton size="sm" Icon={RotateCcw} onClick={() => app.setEventStatus(e.id, 'published')}>
+                        Reopen
+                      </SecondaryButton>
+                    )}
+                    {canEdit && !onSite(e) && (
                       <PrimaryButton size="sm" Icon={Send} onClick={() => app.setEventStatus(e.id, 'published')}>
                         Publish
                       </PrimaryButton>
                     )}
-                    {canEdit && e.status === 'published' && e.date >= today && (
+                    {/* Once people have registered it can only be cancelled, so nobody is left without word */}
+                    {canEdit && e.status === 'published' && e.date >= today && !e.registeredCount && (
                       <SecondaryButton size="sm" Icon={Undo2} onClick={() => app.setEventStatus(e.id, 'draft')}>
                         Take down
+                      </SecondaryButton>
+                    )}
+                    {canEdit && e.status === 'published' && e.date >= today && (
+                      <SecondaryButton size="sm" Icon={Ban} onClick={() => setToCancel(e)}>
+                        Cancel event
                       </SecondaryButton>
                     )}
                     {canEdit && (
                       <>
                         <IconButton Icon={Pencil} label={`Edit ${e.title}`} onClick={() => setForm({ ...e, time24: to24h(e.time) })} />
-                        <IconButton Icon={Trash2} tone="danger" label={`Delete ${e.title}`} onClick={() => setToDelete(e)} />
+                        {!e.registeredCount && <IconButton Icon={Trash2} tone="danger" label={`Delete ${e.title}`} onClick={() => setToDelete(e)} />}
                       </>
                     )}
                   </div>
@@ -232,10 +255,16 @@ export const EventsMgmtPage = () => {
         open={!!form}
         onClose={() => setForm(null)}
         title={form?.id ? 'Edit event' : 'Add an event'}
-        intro={form?.status === 'published' ? 'This event is on the website. Your changes show straight away.' : 'Publish puts it on the website straight away, open for registration.'}
+        intro={
+          form?.status === 'cancelled'
+            ? 'This event is cancelled. It shows as cancelled on the website and registration stays closed.'
+            : form?.status === 'published'
+              ? 'This event is on the website. Your changes show straight away.'
+              : 'Publish puts it on the website straight away, open for registration.'
+        }
         wide
         footer={
-          form?.status === 'published' ? (
+          form && onSite(form) ? (
             <PrimaryButton type="submit" form="event-form">
               Save changes
             </PrimaryButton>
@@ -313,8 +342,21 @@ export const EventsMgmtPage = () => {
 
 
       <ConfirmDialog open={!!toDelete} onClose={() => setToDelete(null)} onConfirm={() => toDelete && app.deleteEvent(toDelete.id)} title="Delete this event?">
-        "{toDelete?.title}" will be removed from the website
-        {toDelete?.registeredCount ? `, and the ${toDelete.registeredCount} people registered will no longer see it` : ''}. This can't be undone.
+        "{toDelete?.title}" will be removed from the website. This can't be undone.
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={!!toCancel}
+        onClose={() => setToCancel(null)}
+        onConfirm={() => toCancel && app.setEventStatus(toCancel.id, 'cancelled')}
+        title="Cancel this event?"
+        confirmLabel="Cancel the event"
+      >
+        "{toCancel?.title}" will show as cancelled on the website and registration closes.
+        {toCancel?.registeredCount
+          ? ` The Secretariat keeps the list of the ${toCancel.registeredCount} seat${toCancel.registeredCount === 1 ? '' : 's'} taken, so they can let everyone know.`
+          : ''}{' '}
+        You can reopen it later.
       </ConfirmDialog>
     </div>
   );

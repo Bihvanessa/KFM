@@ -32,6 +32,11 @@ const EMPTY = {
   promoCards: [],
   appointments: [],
   contactMessages: [],
+  prayerRequests: [],
+  newcomers: [],
+  disciples: [],
+  partners: [],
+  teamDevotionals: [],
   finance: [],
   galleryMoments: [],
   galleryRetentionSettings: { autoDeleteEnabled: true, retentionDays: 30, allowPermanentPreserve: true },
@@ -163,7 +168,8 @@ export const AppProvider = ({ children }) => {
     save(`/events/${id}/status`, 'POST', { status }, (r) => upsertIn('events', byDateAsc)(r.item), {
       published: 'Event published on the website.',
       draft: 'Taken off the website and kept as a draft.',
-    }[status]);
+      cancelled: 'Event cancelled. It shows as cancelled on the website and registration is closed.',
+    }[status], status === 'cancelled' ? 'warning' : 'success');
   const deleteEvent = (id) => save(`/events/${id}`, 'DELETE', undefined, () => removeFrom('events', id), 'Event deleted.', 'warning');
 
   /** Public: register for an event. The server takes the seats (and refuses when it is full). */
@@ -200,6 +206,16 @@ export const AppProvider = ({ children }) => {
       status === 'Read' ? undefined : { Replied: 'Marked as replied.', Archived: 'Message archived.', New: 'Marked as unread.' }[status] || `Marked as ${status}.`,
     );
   const deleteContactMessage = (id) => save(`/messages/${id}`, 'DELETE', undefined, () => removeFrom('contactMessages', id), 'Message deleted.', 'warning');
+
+  /* ───────── People to follow up: prayer requests, new visitors, disciples, partners ───────── */
+  const FOLLOW_UP_PATH = { prayerRequests: '/prayer-requests', newcomers: '/newcomers', disciples: '/disciples', partners: '/partners' };
+  /** Change the status, the stage or the private notes. */
+  const updateFollowUp = (list, id, d) =>
+    save(`${FOLLOW_UP_PATH[list]}/${id}`, 'PATCH', d, (r) => upsertIn(list)(r.item),
+      d.status ? `Marked as ${d.status}.` : d.currentStage ? 'Stage updated.' : 'Notes saved.',
+    );
+  const deleteFollowUp = (list, id) =>
+    save(`${FOLLOW_UP_PATH[list]}/${id}`, 'DELETE', undefined, () => removeFrom(list, id), 'Removed from the list.', 'warning');
 
   /* ───────── Livestream & homepage highlights (Media Team) ───────── */
   const updateLivestream = (d) =>
@@ -415,6 +431,16 @@ export const AppProvider = ({ children }) => {
       bookAppointment,
       updateAppointmentStatus,
       updateAppointment,
+
+      // People to follow up
+      prayerRequests: data.prayerRequests,
+      newcomers: data.newcomers,
+      disciples: data.disciples,
+      partners: data.partners,
+      updateFollowUp,
+      deleteFollowUp,
+      /** Workers-only devotionals for every worker's overview. */
+      teamDevotionals: data.teamDevotionals,
 
       // Contact Messages
       contactMessages: data.contactMessages,

@@ -65,12 +65,13 @@ const Capacity = ({ e }: { e: ChurchEvent }) => {
 
 /** One event as a wide row: date block, photo, details, actions. */
 const EventRow = ({ e, past, onRegister }: { e: ChurchEvent; past: boolean; onRegister: (e: ChurchEvent) => void }) => {
+  const cancelled = e.status === 'cancelled';
   const when = formatEventDate(e.date, to24h(e.time));
   const day = e.date.slice(8, 10);
   const month = new Date(`${e.date}T12:00:00`).toLocaleDateString('en-GB', { month: 'short' });
 
   return (
-    <article className={`group grid md:grid-cols-[7rem_17rem_1fr] gap-5 md:gap-8 py-8 border-b border-slate-200 ${past ? 'opacity-70' : ''}`}>
+    <article className={`group grid md:grid-cols-[7rem_17rem_1fr] gap-5 md:gap-8 py-8 border-b border-slate-200 ${past || cancelled ? 'opacity-70' : ''}`}>
       <div className="flex md:block items-baseline gap-3">
         <p className="text-5xl md:text-6xl font-semibold tracking-tight text-kfm-navy-ink tabular-nums">{day}</p>
         <p className="md:mt-1 text-sm font-bold uppercase tracking-[0.2em] text-kfm-blue">
@@ -91,6 +92,9 @@ const EventRow = ({ e, past, onRegister }: { e: ChurchEvent; past: boolean; onRe
         <Link to={`/events/${e.id}`} className="text-2xl sm:text-[1.75rem] font-semibold leading-tight tracking-tight text-kfm-navy-ink hover:text-kfm-blue transition-colors">
           {e.title}
         </Link>
+        {cancelled && (
+          <p className="mt-2 text-sm font-semibold text-kfm-rose-hover">This event has been cancelled. If you registered, the church office will be in touch.</p>
+        )}
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-slate-500">
           <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4" /> {when.weekday}{when.time && `, ${when.time}`}</span>
           <span className="inline-flex items-center gap-1.5">
@@ -100,7 +104,7 @@ const EventRow = ({ e, past, onRegister }: { e: ChurchEvent; past: boolean; onRe
         <p className="mt-3 max-w-2xl text-slate-600 leading-relaxed line-clamp-2">{e.description}</p>
 
         <div className="mt-auto pt-6 flex flex-wrap items-center gap-3">
-          {!past && (
+          {!past && !cancelled && (
             <>
               <button onClick={() => onRegister(e)} className="btn-sweep btn-main h-11 px-6 rounded-full text-sm font-semibold">
                 Register
@@ -117,7 +121,7 @@ const EventRow = ({ e, past, onRegister }: { e: ChurchEvent; past: boolean; onRe
           <Link to={`/events/${e.id}`} className="h-11 px-5 rounded-full bg-kfm-ice text-kfm-navy-ink text-sm font-semibold inline-flex items-center gap-1.5 hover:bg-kfm-blue hover:text-white transition-colors">
             Details <ArrowUpRight className="w-4 h-4" />
           </Link>
-          {!past && <div className="w-full sm:w-auto sm:ml-auto"><Capacity e={e} /></div>}
+          {!past && !cancelled && <div className="w-full sm:w-auto sm:ml-auto"><Capacity e={e} /></div>}
         </div>
       </div>
     </article>
@@ -130,10 +134,11 @@ export const EventsPage = () => {
   const [registering, setRegistering] = useState<ChurchEvent | null>(null);
 
   const today = todayIso();
-  const published = events.filter((e) => e.status === 'published');
+  // Cancelled events stay in the list (marked), so people who registered see it
+  const published = events.filter((e) => e.status === 'published' || e.status === 'cancelled');
   const upcoming = published.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
   const past = published.filter((e) => e.date < today).sort((a, b) => b.date.localeCompare(a.date));
-  const next = upcoming[0];
+  const next = upcoming.find((e) => e.status === 'published');
 
   const list = tab === 'Past' ? past : tab === 'Special' ? upcoming.filter((e) => SPECIAL.includes(e.category ?? '')) : upcoming;
   const counts: Record<Tab, number> = { Upcoming: upcoming.length, Special: upcoming.filter((e) => SPECIAL.includes(e.category ?? '')).length, Past: past.length };
