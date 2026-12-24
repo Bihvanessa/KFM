@@ -5,22 +5,21 @@
   "type": "module",
   "description": "KFM Global API and database (MongoDB Atlas via Prisma).",
   "scripts": {
-    "dev": "tsx watch --env-file=.env src/index.ts",
-    "start": "tsx src/index.ts",
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "build": "prisma generate",
+    "start": "tsx --env-file-if-exists=.env src/index.ts",
     "typecheck": "tsc --noEmit -p .",
-    "create-admin": "tsx --env-file=.env scripts/create-admin.ts",
-    "backup": "tsx --env-file=.env scripts/backup.ts",
-    "dev-accounts": "tsx --env-file=.env scripts/dev-accounts.ts",
+    "create-admin": "tsx --env-file-if-exists=.env scripts/create-admin.ts",
+    "backup": "tsx --env-file-if-exists=.env scripts/backup.ts",
+    "dev-accounts": "tsx --env-file-if-exists=.env scripts/dev-accounts.ts",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "db:seed": "node --env-file=.env prisma/seed.mjs"
+    "db:seed": "node --env-file-if-exists=.env prisma/seed.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "prisma": "^6.19.0",
-    "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   },
   "dependencies": {
@@ -28,7 +27,9 @@
     "@node-rs/argon2": "^2.2.2",
     "@prisma/client": "^6.19.0",
     "hono": "^5.0.5",
+    "prisma": "^6.19.0",
     "resend": "^6.51.2",
+    "tsx": "^4.23.16",
     "zod": "^4.6.7"
   }
 }

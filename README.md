@@ -1,8 +1,8 @@
 # KFM Global — Church Website & Workers' Dashboard
 
 Kingdom Fellowship Ministry Global: public church website, role-based workers' dashboard,
-and (later) a mobile app. Frontend-first: pages currently run on mock data; Supabase and
-Fapshi are connected in later phases.
+and (later) a mobile app. Content, accounts and forms are saved in MongoDB Atlas through the
+API in `server/`; photos and videos go to Cloudinary. Giving (Fapshi) comes later.
 
 ## Getting started
 
@@ -22,9 +22,9 @@ only on your own computer).
 
 ```
 KFM/
-├─ website/                 React + Vite web app (deployed to Vercel, root dir = website)
+├─ website/                 React + Vite web app (built into website/dist)
 │  └─ src/
-│     ├─ app/               App routes, providers, AppContext (mock state), RequirePermission
+│     ├─ app/               App routes, providers, AppContext (data from the API), RequirePermission
 │     ├─ features/<name>/   One folder per module: pages/, components/, data/ (mock data)
 │     │                     about, announcements, auth, contact, devotionals, discipleship,
 │     │                     events, gallery, giving, home, livestream, logs, overview,
@@ -40,8 +40,8 @@ KFM/
 │     ├─ types.ts           One type per database table
 │     └─ schemas.ts         Zod validation for public forms (contact, registration, giving)
 ├─ design/                  Original Stitch design mock-ups (reference only)
-└─ (later) supabase/        SQL migrations, RLS policies, Edge Functions (Fapshi)
-   (later) mobile/          Expo / React Native app
+├─ server/                  Hono API + Prisma (MongoDB). In production it also serves website/dist
+└─ (later) mobile/          Expo / React Native app
 ```
 
 Import with the `@/` alias inside the website (`@/components/ui/Button`) and
@@ -60,9 +60,9 @@ Import with the `@/` alias inside the website (`@/components/ui/Button`) and
 To change who can see what, edit `ROLE_PERMISSIONS` / `DASHBOARD_SECTIONS` in
 `packages/shared/src/roles.ts`; the sidebar and route guards follow automatically.
 
-> Frontend checks are for user experience only. In the backend phase every rule above must
-> also be enforced with Supabase Row Level Security, and Fapshi payments must be verified
-> server-side (Edge Function + webhook), never from the browser.
+> Frontend checks are for user experience only. The server checks every rule again on each
+> request (`requirePermission`), and Fapshi payments must be verified on the server, never
+> from the browser.
 
 ## Design system
 
@@ -73,6 +73,23 @@ To change who can see what, edit `ROLE_PERMISSIONS` / `DASHBOARD_SECTIONS` in
 - Motion: wrap blocks in `<Reveal>` (fade/slide in on scroll), `<SplitWords>` for animated headlines,
   `<CountUp>` for numbers. Everything respects the visitor's reduced-motion setting.
 - New UI uses `lucide-react` icons; brand icons are in `components/ui/SocialIcon.tsx`.
+
+## Going online (Render)
+
+One Render web service runs everything: the API and the website share one address, so the
+sign-in cookie stays first-party. `render.yaml` holds the setup (Dashboard → New → Blueprint).
+
+- Build: `npm ci --include=dev && npm run build` · Start: `npm start` · Health check: `/api/health`
+- Values typed into Render (never into git): `DATABASE_URL`, `APP_URL` (https://…), `CLOUDINARY_URL`,
+  `RESEND_API_KEY`, `MAIL_FROM`; `NODE_ENV=production` and `TRUST_PROXY=1` come from `render.yaml`.
+- MongoDB Atlas → Network Access must allow Render (0.0.0.0/0, protected by the strong DB password).
+- In production the server refuses to start, and says why in the log, while something unsafe is
+  left: test accounts, no email key, a resend.dev sender, no upload key, http:// addresses.
+- First System Admin (from your own computer, same database): `npm run create-admin -w server -- "Full Name" admin@email.com`.
+  The temporary password is emailed (printed in the window until Resend is set). The admin then
+  creates every other worker in the dashboard, and the test accounts are removed.
+- Try the production build locally: `npm run build`, then start the API with `SERVE_WEBSITE=1`
+  and open http://localhost:4000.
 
 ## Team rules
 

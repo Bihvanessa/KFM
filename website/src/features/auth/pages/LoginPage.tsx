@@ -18,7 +18,7 @@ const TEST_ACCOUNTS = import.meta.env.DEV
       ['System Admin', 'admin@kfm.test'],
     ]
   : [];
-const TEST_PASSWORD = 'Test-Church-2026';
+const TEST_PASSWORD = import.meta.env.DEV ? 'Test-Church-2026' : '';
 
 export const LoginPage = () => {
   const { status: authStatus, user, signIn, forgotPassword } = useAuth();

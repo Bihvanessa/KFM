@@ -8,25 +8,25 @@ import { ScrollToTop } from '@/components/ui/ScrollToTop';
 // Layouts
 import { PublicLayout } from '@/layouts/PublicLayout';
 
-// Public pages
+// The homepage arrives with the first download; every other page only when it is opened,
+// so visitors on mobile data download as little as possible.
 import { HomePage } from '@/features/home/pages/HomePage';
-import { AboutPage } from '@/features/about/pages/AboutPage';
-import { SermonsPage } from '@/features/sermons/pages/SermonsPage';
-import { SermonDetailPage } from '@/features/sermons/pages/SermonDetailPage';
-import { EventsPage } from '@/features/events/pages/EventsPage';
-import { EventDetailPage } from '@/features/events/pages/EventDetailPage';
-import { GalleryPage } from '@/features/gallery/pages/GalleryPage';
-import { GivePage } from '@/features/giving/pages/GivePage';
-import { PartnershipPage } from '@/features/giving/pages/PartnershipPage';
-import { ContactPage } from '@/features/contact/pages/ContactPage';
-import { DiscipleshipPage } from '@/features/discipleship/pages/DiscipleshipPage';
 
-// Workers' dashboard
-/*
- * Sign-in and dashboard code is loaded only when a worker opens those pages,
- * so visitors to the public website (often on mobile data) never download it.
- */
 const lazyNamed = (load, name) => React.lazy(() => load().then((m) => ({ default: m[name] })));
+
+// Public pages
+const AboutPage = lazyNamed(() => import('@/features/about/pages/AboutPage'), 'AboutPage');
+const SermonsPage = lazyNamed(() => import('@/features/sermons/pages/SermonsPage'), 'SermonsPage');
+const SermonDetailPage = lazyNamed(() => import('@/features/sermons/pages/SermonDetailPage'), 'SermonDetailPage');
+const EventsPage = lazyNamed(() => import('@/features/events/pages/EventsPage'), 'EventsPage');
+const EventDetailPage = lazyNamed(() => import('@/features/events/pages/EventDetailPage'), 'EventDetailPage');
+const GalleryPage = lazyNamed(() => import('@/features/gallery/pages/GalleryPage'), 'GalleryPage');
+const GivePage = lazyNamed(() => import('@/features/giving/pages/GivePage'), 'GivePage');
+const PartnershipPage = lazyNamed(() => import('@/features/giving/pages/PartnershipPage'), 'PartnershipPage');
+const ContactPage = lazyNamed(() => import('@/features/contact/pages/ContactPage'), 'ContactPage');
+const DiscipleshipPage = lazyNamed(() => import('@/features/discipleship/pages/DiscipleshipPage'), 'DiscipleshipPage');
+
+// Workers' dashboard: sign-in and dashboard code is loaded only when a worker opens those pages.
 
 const LoginPage = lazyNamed(() => import('@/features/auth/pages/LoginPage'), 'LoginPage');
 const ChoosePasswordPage = lazyNamed(() => import('@/features/auth/pages/ChoosePasswordPage'), 'ChoosePasswordPage');
@@ -83,16 +83,16 @@ export default function App() {
           {/* Public website */}
           <Route path="/" element={<PublicLayout />}>
             <Route index element={<HomePage />} />
-            <Route path="about" element={<AboutPage />} />
-            <Route path="sermons" element={<SermonsPage />} />
-            <Route path="sermons/:id" element={<SermonDetailPage />} />
-            <Route path="events" element={<EventsPage />} />
-            <Route path="events/:id" element={<EventDetailPage />} />
-            <Route path="gallery" element={<GalleryPage />} />
-            <Route path="give" element={<GivePage />} />
-            <Route path="partnership" element={<PartnershipPage />} />
-            <Route path="contact" element={<ContactPage />} />
-            <Route path="discipleship" element={<DiscipleshipPage />} />
+            <Route path="about" element={page(<AboutPage />)} />
+            <Route path="sermons" element={page(<SermonsPage />)} />
+            <Route path="sermons/:id" element={page(<SermonDetailPage />)} />
+            <Route path="events" element={page(<EventsPage />)} />
+            <Route path="events/:id" element={page(<EventDetailPage />)} />
+            <Route path="gallery" element={page(<GalleryPage />)} />
+            <Route path="give" element={page(<GivePage />)} />
+            <Route path="partnership" element={page(<PartnershipPage />)} />
+            <Route path="contact" element={page(<ContactPage />)} />
+            <Route path="discipleship" element={page(<DiscipleshipPage />)} />
             <Route path="im-new" element={<Navigate to="/about" replace />} />
           </Route>
 

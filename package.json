@@ -11,14 +11,22 @@
     "dev": "concurrently -n web,api -c blue,gray \"npm run dev -w website\" \"npm run dev -w server\"",
     "dev:web": "npm run dev -w website",
     "dev:api": "npm run dev -w server",
-    "build": "npm run build -w website",
+    "build": "npm run build -w server && npm run build -w website",
+    "start": "npm run start -w server",
     "preview": "npm run preview -w website",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.0": true,
+    "@prisma/engines@6.19.0": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "prisma@6.19.0": true
   }
 }

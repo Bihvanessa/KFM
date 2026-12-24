@@ -1,0 +1,32 @@
+# Render setup (Dashboard → New → Blueprint → pick this repository).
+# One web service runs the API and hands out the website from the same address.
+# Secret values are typed into the Render dashboard, never into this file.
+services:
+  - type: web
+    name: kfm-global
+    runtime: node
+    region: frankfurt # closest Render region to Cameroon
+    plan: starter # the free plan sleeps after 15 minutes: the first visitor then waits about a minute
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_URL # MongoDB Atlas connection string
+        sync: false
+      - key: APP_URL # the real address, e.g. https://kfmglobal.org
+        sync: false
+      - key: ALLOWED_ORIGINS # optional: extra addresses, comma separated (e.g. the onrender.com one)
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM # e.g. KFM Global <noreply@kfmglobal.org>
+        sync: false

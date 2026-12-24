@@ -12,15 +12,23 @@ function cloudinarySettings() {
   return { cloudName, apiKey, apiSecret, ready: !!(cloudName && apiKey && apiSecret) };
 }
 
+const appUrl = (env.APP_URL ?? 'http://localhost:5173').trim().replace(/\/$/, '');
+const DEV_ORIGINS = 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:5180,http://127.0.0.1:5180';
+
 export const config = {
   port: Number(env.PORT ?? 4000),
   /** Public address of the website, used in email links. */
-  appUrl: (env.APP_URL ?? 'http://localhost:5173').replace(/\/$/, ''),
-  /** Pages allowed to call the API (checked on every change request). */
-  allowedOrigins: (env.ALLOWED_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:5180,http://127.0.0.1:5180')
-    .split(',')
-    .map((o) => o.trim().replace(/\/$/, ''))
-    .filter(Boolean),
+  appUrl,
+  /** Pages allowed to call the API (checked on every change request). In production APP_URL is always one. */
+  allowedOrigins: [
+    ...new Set(
+      [isProd ? appUrl : '', ...(env.ALLOWED_ORIGINS || (isProd ? '' : DEV_ORIGINS)).split(',')]
+        .map((o) => o.trim().replace(/\/$/, ''))
+        .filter(Boolean),
+    ),
+  ],
+  /** Hand out the built website from this server too (always in production; SERVE_WEBSITE=1 to try it locally). */
+  serveWebsite: isProd || env.SERVE_WEBSITE === '1',
   /** Set to 1 when running behind Render/Vercel so the real visitor IP is used. */
   trustProxy: env.TRUST_PROXY === '1',
   resendApiKey: env.RESEND_API_KEY ?? '',
