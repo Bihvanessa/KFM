@@ -3,6 +3,15 @@ const env = process.env;
 
 export const isProd = env.NODE_ENV === 'production';
 
+/** CLOUDINARY_URL looks like cloudinary://API_KEY:API_SECRET@CLOUD_NAME */
+function cloudinarySettings() {
+  const fromUrl = /^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/.exec((env.CLOUDINARY_URL ?? '').trim());
+  const cloudName = (fromUrl?.[3] ?? env.CLOUDINARY_CLOUD_NAME ?? '').trim();
+  const apiKey = (fromUrl?.[1] ?? env.CLOUDINARY_API_KEY ?? '').trim();
+  const apiSecret = (fromUrl?.[2] ?? env.CLOUDINARY_API_SECRET ?? '').trim();
+  return { cloudName, apiKey, apiSecret, ready: !!(cloudName && apiKey && apiSecret) };
+}
+
 export const config = {
   port: Number(env.PORT ?? 4000),
   /** Public address of the website, used in email links. */
@@ -15,6 +24,8 @@ export const config = {
   /** Set to 1 when running behind Render/Vercel so the real visitor IP is used. */
   trustProxy: env.TRUST_PROXY === '1',
   resendApiKey: env.RESEND_API_KEY ?? '',
+  /** Photo and video storage. Paste CLOUDINARY_URL from the Cloudinary dashboard (or the three parts). */
+  cloudinary: cloudinarySettings(),
   mailFrom: env.MAIL_FROM ?? 'KFM Global <onboarding@resend.dev>',
 
   session: {

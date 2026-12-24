@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import { z } from 'zod';
 import { fail } from '../http.js';
+import { isOurFile } from '../uploads/cloudinary.js';
 
 /** The church runs on West Africa Time (UTC+1, no daylight saving). */
 const WAT_MS = 3_600_000;
@@ -23,12 +24,18 @@ export const link = z
   .trim()
   .max(2000)
   .refine((v) => v === '' || /^https:\/\//i.test(v) || /^\/(?!\/)/.test(v), 'Use a page on this site (starting with /) or a link starting with https://');
-/** Pictures: the church's own files (/assets/…, /media/…) or a secure web address (e.g. a YouTube thumbnail). */
+/**
+ * Pictures and videos: the church's own files (/assets/…), uploads in the church's Cloudinary account,
+ * or a YouTube thumbnail. Nothing else, so no record can show a picture from an unknown site.
+ */
 export const image = z
   .string()
   .trim()
   .max(2000)
-  .refine((v) => v === '' || /^https:\/\//i.test(v) || /^\/(assets|media)\//.test(v), 'That picture could not be used.');
+  .refine(
+    (v) => v === '' || /^\/assets\/[\w./-]+$/.test(v) || isOurFile(v) || /^https:\/\/(img\.youtube\.com|i\.ytimg\.com)\/vi\//.test(v),
+    'That picture could not be used. Upload it again or pick a church photo.',
+  );
 export const email = z.string().trim().toLowerCase().email().max(200);
 export const phone = z.string().trim().max(40);
 
@@ -40,8 +47,7 @@ const hasLocalFile = (v: unknown): boolean =>
       ? v.some(hasLocalFile)
       : !!v && typeof v === 'object' && Object.values(v).some(hasLocalFile);
 
-export const NO_UPLOADS_YET =
-  "New photos from your computer can't be saved yet: photo uploads are the next step we are setting up. For now, pick one of the church photos.";
+export const NO_UPLOADS_YET = 'That photo was not uploaded. Choose it again and wait until it finishes uploading.';
 
 /** Reads and checks the JSON body. Sends the error itself and returns null when it doesn't fit. */
 export async function readBody<S extends z.ZodType>(c: Context, schema: S): Promise<z.infer<S> | Response> {

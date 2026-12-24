@@ -7,6 +7,7 @@ import { hasPermission, ROLE_LABEL } from '../roles.js';
 import { requirePermission, type AuthVars } from '../auth/guard.js';
 import { clean, day, hhmm, image, isResponse, link, readBody, required, stamp, text, todayWat, validId } from './shared.js';
 import { dashboardBundle, out } from './read.js';
+import { leftBehind, removeFiles } from '../uploads/cloudinary.js';
 
 /**
  * Dashboard changes. Every route checks the worker's role on the server (the page hiding a
@@ -90,6 +91,7 @@ function crud(cfg: {
     const problem = cfg.check?.({ ...existing, ...body }, existing);
     if (problem) return fail(c, 400, problem);
     const row = await d.update({ where: { id }, data: body });
+    void removeFiles(leftBehind(existing, body)); // a replaced picture is deleted from storage
     const changed = Object.keys(body);
     await audit(c.get('user'), `Updated ${what}`, cfg.name(row), changed.length ? `Changed ${changed.join(', ')}` : 'Saved');
     return c.json({ item: send(row) });
@@ -101,6 +103,7 @@ function crud(cfg: {
     const existing = await d.findUnique({ where: { id } });
     if (!existing) return notFound(c, what);
     await d.delete({ where: { id } });
+    void removeFiles(leftBehind(existing));
     await audit(c.get('user'), `Deleted ${what}`, cfg.name(existing), `${Cap} removed`);
     return c.json({ ok: true });
   });
@@ -310,11 +313,13 @@ manageRoutes.put('/featured-event', requirePermission('highlights.manage'), asyn
   const body = await readBody(c, featuredFields.partial());
   if (isResponse(body)) return body;
   const user = c.get('user');
+  const before = await db.featuredEvent.findUnique({ where: { key: 'main' } });
   const row = await db.featuredEvent.upsert({
     where: { key: 'main' },
     create: { title: '', date: todayWat(), startTime: '00:00', venue: '', ...body, key: 'main', updatedBy: user.name },
     update: { ...body, updatedBy: user.name },
   });
+  void removeFiles(leftBehind(before, body));
   await audit(user, 'Updated featured event', row.title || 'Featured event', 'Homepage featured event changed');
   return c.json({ item: out.single(row) });
 });
@@ -344,6 +349,7 @@ manageRoutes.put('/ongoing-program', requirePermission('highlights.manage'), asy
     create: { title: '', startDate: todayWat(), endDate: todayWat(), ...body, key: 'main', updatedBy: user.name },
     update: { ...body, updatedBy: user.name },
   });
+  void removeFiles(leftBehind(current, body));
   await audit(user, 'Updated ongoing programme', row.title || 'Ongoing programme', 'Homepage programme changed');
   return c.json({ item: out.single(row) });
 });
@@ -434,7 +440,9 @@ crud({
 manageRoutes.post('/gallery/delete-many', requirePermission('gallery.manage'), async (c) => {
   const body = await readBody(c, z.object({ ids: z.array(z.string().refine(validId)).min(1).max(500) }));
   if (isResponse(body)) return body;
+  const going = await db.galleryMoment.findMany({ where: { id: { in: body.ids } } });
   const { count } = await db.galleryMoment.deleteMany({ where: { id: { in: body.ids } } });
+  void removeFiles(going.flatMap((m) => leftBehind(m)));
   await audit(c.get('user'), 'Deleted service media', `${count} items`, 'Removed from the gallery');
   return c.json({ ok: true, count });
 });
@@ -445,8 +453,9 @@ manageRoutes.post('/gallery/clear-old', requirePermission('gallery.manage'), asy
   if (isResponse(body)) return body;
   const days = body.days ?? (await retention());
   const cutoff = new Date(Date.now() + 3_600_000 - days * 86_400_000).toISOString().slice(0, 10);
-  const old = await db.galleryMoment.findMany({ where: { isPermanent: false, serviceDate: { lt: cutoff } }, select: { id: true } });
+  const old = await db.galleryMoment.findMany({ where: { isPermanent: false, serviceDate: { lt: cutoff } } });
   if (old.length) await db.galleryMoment.deleteMany({ where: { id: { in: old.map((m) => m.id) } } });
+  void removeFiles(old.flatMap((m) => leftBehind(m)));
   if (old.length) await audit(c.get('user'), 'Cleared old service media', `${old.length} items`, `Older than ${days} days`);
   return c.json({ ok: true, ids: old.map((m) => m.id) });
 });

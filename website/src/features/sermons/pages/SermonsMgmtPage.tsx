@@ -373,7 +373,7 @@ export const SermonsMgmtPage = () => {
               </div>
             </div>
             <Field label="Cover photo" hint={sermonForm.videoUrl && !sermonForm.thumbnail ? 'YouTube picture is used' : 'optional'}>
-              <PhotoPicker value={sermonForm.thumbnail || youTubeThumb(sermonForm.videoUrl) || ''} onChange={(src) => setSermonForm({ ...sermonForm, thumbnail: src })} aspect="aspect-square" />
+              <PhotoPicker purpose="sermons" value={sermonForm.thumbnail || youTubeThumb(sermonForm.videoUrl) || ''} onChange={(src) => setSermonForm({ ...sermonForm, thumbnail: src })} aspect="aspect-square" />
             </Field>
           </form>
         )}

@@ -11,6 +11,7 @@ import { workerRoutes } from './workers/routes.js';
 import { logRoutes } from './logs/routes.js';
 import { publicRoutes } from './content/public.js';
 import { manageRoutes } from './content/manage.js';
+import { uploadRoutes } from './uploads/routes.js';
 import { checkLaunchSafety } from './launch-check.js';
 
 const app = new Hono();
@@ -28,6 +29,7 @@ app.route('/api/auth', authRoutes);
 app.route('/api/workers', workerRoutes);
 app.route('/api/logs', logRoutes);
 app.route('/api/content', manageRoutes);
+app.route('/api/uploads', uploadRoutes);
 app.route('/api', publicRoutes); // /api/site and the public forms (/api/public/…)
 
 app.notFound((c) => c.json({ error: 'Not found.' }, 404));
@@ -44,6 +46,7 @@ setInterval(() => purgeExpired().catch(() => {}), 6 * 3_600_000).unref();
 serve({ fetch: app.fetch, port: config.port }, (info) => {
   console.log(`KFM API running on http://localhost:${info.port} (${isProd ? 'production' : 'development'})`);
   if (!config.resendApiKey) console.log('Emails are printed here until RESEND_API_KEY is set.');
+  console.log(config.cloudinary.ready ? `Uploads go to Cloudinary (${config.cloudinary.cloudName}).` : 'Uploads are off until CLOUDINARY_URL is set.');
 });
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {

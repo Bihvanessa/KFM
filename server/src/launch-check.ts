@@ -14,6 +14,7 @@ export async function checkLaunchSafety() {
   if (local.length) problems.push(`ALLOWED_ORIGINS must only list https:// addresses. Remove: ${local.join(', ')}`);
   if (!config.resendApiKey) problems.push('RESEND_API_KEY is empty, so workers would never receive their login emails.');
   if (/resend\.dev/.test(config.mailFrom)) problems.push('MAIL_FROM still uses resend.dev. Use an address on your verified domain.');
+  if (!config.cloudinary.ready) problems.push('CLOUDINARY_URL is empty, so workers could not upload photos or videos.');
   if (!config.trustProxy) problems.push('TRUST_PROXY=1 is needed on Render, or every visitor looks like the same IP and rate limits misfire.');
 
   const testAccounts = await db.user.count({ where: { email: { endsWith: '@kfm.test' } } });

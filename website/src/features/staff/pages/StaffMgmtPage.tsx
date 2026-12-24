@@ -127,7 +127,7 @@ export const StaffMgmtPage = () => {
         {form && (
           <form id="staff-form" onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
             <Field label="Photo" hint="portrait works best">
-              <PhotoPicker value={form.photo ?? ''} onChange={(src) => setForm({ ...form, photo: src })} aspect="aspect-[4/5]" library={false} />
+              <PhotoPicker purpose="staff" value={form.photo ?? ''} onChange={(src) => setForm({ ...form, photo: src })} aspect="aspect-[4/5]" library={false} />
             </Field>
             <div className="min-w-0 space-y-5">
               <Field label="Name with title" htmlFor="s-name">

@@ -343,7 +343,7 @@ export const EventsMgmtPage = () => {
               </Field>
             </div>
             <Field label="Poster or photo" hint="optional">
-              <PhotoPicker value={form.banner ?? ''} onChange={(src) => setForm({ ...form, banner: src })} aspect="aspect-[4/5]" />
+              <PhotoPicker purpose="events" value={form.banner ?? ''} onChange={(src) => setForm({ ...form, banner: src })} aspect="aspect-[4/5]" />
             </Field>
           </form>
         )}

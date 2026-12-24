@@ -139,7 +139,7 @@ export const HighlightsMgmtPage = () => {
                 <Toggle checked={ev.isVisible} onChange={(v) => setE('isVisible', v)} label="Show on the homepage" hint="Turn off after the event has passed." />
               </div>
               <Field label="Poster">
-                <PhotoPicker value={ev.poster} onChange={(src) => setE('poster', src)} aspect="aspect-[4/5]" />
+                <PhotoPicker purpose="highlights" value={ev.poster} onChange={(src) => setE('poster', src)} aspect="aspect-[4/5]" />
               </Field>
             </div>
             <div className="mt-8 flex flex-col-reverse gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
@@ -210,7 +210,7 @@ export const HighlightsMgmtPage = () => {
                 <Toggle checked={prog.isVisible} onChange={(v) => setP('isVisible', v)} label="Show on the homepage" />
               </div>
               <Field label="Poster" hint="optional">
-                <PhotoPicker value={prog.poster ?? ''} onChange={(src) => setP('poster', src)} aspect="aspect-[4/5]" />
+                <PhotoPicker purpose="highlights" value={prog.poster ?? ''} onChange={(src) => setP('poster', src)} aspect="aspect-[4/5]" />
               </Field>
             </div>
             <div className="mt-8 flex flex-col-reverse gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
@@ -280,7 +280,7 @@ export const HighlightsMgmtPage = () => {
         {card && (
           <form id="card-form" onSubmit={saveCard} className="space-y-5">
             <Field label="Photo">
-              <PhotoPicker value={card.image} onChange={(src) => setCard({ ...card, image: src })} aspect="aspect-[16/10]" />
+              <PhotoPicker purpose="highlights" value={card.image} onChange={(src) => setCard({ ...card, image: src })} aspect="aspect-[16/10]" />
             </Field>
             <Field label="Title" htmlFor="cd-title">
               <input id="cd-title" required className={fieldCls} value={card.title} onChange={(e) => setCard({ ...card, title: e.target.value })} />

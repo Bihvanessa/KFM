@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '@/app/AppContext';
+import { uploadAll, uploadProblem } from '@/lib/upload';
 import { SERVICE_TYPES, getMomentAgeDays } from '@/features/gallery/data/mockGallery';
 import { EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatCard, rise } from '@/features/dashboard/ui/kit';
 import {
@@ -52,7 +53,7 @@ type NewMoment = Omit<Moment, 'id'>;
 interface AppSlice {
   galleryMoments: Moment[];
   galleryRetentionSettings: { retentionDays: number };
-  addGalleryMoments: (list: NewMoment[]) => void;
+  addGalleryMoments: (list: NewMoment[]) => Promise<unknown>;
   updateGalleryMoment: (id: string, d: Partial<Moment>) => void;
   deleteGalleryMoment: (id: string) => void;
   bulkDeleteGalleryMoments: (ids: string[]) => void;
@@ -72,7 +73,8 @@ const Thumb = ({ m, className }: { m: Pick<Moment, 'mediaType' | 'mediaUrl' | 't
     <img src={m.thumbnailUrl || m.mediaUrl} alt="" loading="lazy" className={className} />
   );
 
-type Upload = { url: string; type: 'image' | 'video'; name: string };
+/** A chosen item: `url` is a preview until saved; `file` is set for files from the computer (uploaded on save). */
+type Upload = { url: string; type: 'image' | 'video'; name: string; file?: File };
 interface UploadForm {
   files: Upload[];
   title: string;
@@ -105,6 +107,8 @@ export const GalleryMgmtPage = () => {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [upload, setUpload] = useState<UploadForm | null>(null);
+  const [sending, setSending] = useState<{ share: number; done: number; total: number } | null>(null);
+  const [problem, setUploadProblem] = useState('');
   const [edit, setEdit] = useState<Moment | null>(null);
   const [preview, setPreview] = useState<Moment | null>(null);
   const [confirm, setConfirm] = useState<null | { kind: 'one'; m: Moment } | { kind: 'many' } | { kind: 'cleanup' }>(null);
@@ -138,30 +142,58 @@ export const GalleryMgmtPage = () => {
   /* ── Upload ── */
   const addFiles = (list: FileList | null) => {
     if (!list?.length) return;
-    const files: Upload[] = [...list]
-      .filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'))
-      .map((f) => ({ url: URL.createObjectURL(f), type: f.type.startsWith('video/') ? 'video' : 'image', name: f.name }));
+    const all = [...list];
+    const refused = all.map((f) => uploadProblem(f, true)).filter(Boolean);
+    setUploadProblem(refused[0] ?? '');
+    const files: Upload[] = all
+      .filter((f) => !uploadProblem(f, true))
+      .map((f) => ({ url: URL.createObjectURL(f), type: f.type.startsWith('video/') ? 'video' : 'image', name: f.name, file: f }));
     setUpload((u) => ({ ...(u ?? emptyUpload()), files: [...(u?.files ?? []), ...files] }));
   };
-  const saveUpload = (e: FormEvent) => {
-    e.preventDefault();
-    if (!upload?.files.length) return;
-    const many = upload.files.length > 1;
-    app.addGalleryMoments(
-      upload.files.map((f, i) => ({
-        title: many ? `${upload.title.trim()} (${i + 1})` : upload.title.trim(),
-        caption: upload.caption.trim(),
-        mediaType: f.type,
-        mediaUrl: f.url,
-        thumbnailUrl: f.type === 'image' ? f.url : '',
-        serviceDate: upload.serviceDate,
-        serviceType: upload.serviceType,
-        category: upload.category,
-        duration: f.type === 'video' ? upload.duration || undefined : undefined,
-        isPermanent: upload.isPermanent,
-      })),
-    );
+  const closeUpload = () => {
+    if (sending) return; // don't lose an upload half way
+    upload?.files.forEach((f) => f.file && URL.revokeObjectURL(f.url));
+    setUploadProblem('');
     setUpload(null);
+  };
+  const saveUpload = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!upload?.files.length || sending) return;
+    setUploadProblem('');
+    const fromComputer = upload.files.filter((f) => f.file);
+    setSending({ share: 0, done: 0, total: fromComputer.length });
+    try {
+      // 1. Send the files to the church's photo storage
+      const stored = await uploadAll(fromComputer.map((f) => f.file!), 'gallery', (share, done) => setSending({ share, done, total: fromComputer.length }));
+      const byFile = new Map(fromComputer.map((f, i) => [f, stored[i]!]));
+      // 2. Save the gallery items with their web addresses
+      const many = upload.files.length > 1;
+      const saved = await app.addGalleryMoments(
+        upload.files.map((f, i) => {
+          const up = byFile.get(f);
+          return {
+            title: many ? `${upload.title.trim()} (${i + 1})` : upload.title.trim(),
+            caption: upload.caption.trim(),
+            mediaType: f.type,
+            mediaUrl: up?.url ?? f.url,
+            thumbnailUrl: up?.thumbnail ?? (f.type === 'image' ? f.url : ''),
+            serviceDate: upload.serviceDate,
+            serviceType: upload.serviceType,
+            category: upload.category,
+            duration: f.type === 'video' ? upload.duration || up?.duration || undefined : undefined,
+            isPermanent: upload.isPermanent,
+          };
+        }),
+      );
+      if (saved) {
+        upload.files.forEach((f) => f.file && URL.revokeObjectURL(f.url));
+        setUpload(null);
+      }
+    } catch (err) {
+      setUploadProblem(err instanceof Error ? err.message : 'The upload stopped. Please try again.');
+    } finally {
+      setSending(null);
+    }
   };
   const saveEdit = (e: FormEvent) => {
     e.preventDefault();
@@ -362,13 +394,19 @@ export const GalleryMgmtPage = () => {
       {/* ── Add photos / videos ── */}
       <Sheet
         open={!!upload}
-        onClose={() => setUpload(null)}
+        onClose={closeUpload}
         title="Add to the gallery"
         intro="Choose several photos at once. They share the details below."
         wide
         footer={
-          <PrimaryButton type="submit" form="upload-form" disabled={!upload?.files.length || !upload.title.trim()}>
-            {upload && upload.files.length > 1 ? `Add ${upload.files.length} items` : 'Add to gallery'}
+          <PrimaryButton type="submit" form="upload-form" disabled={!upload?.files.length || !upload.title.trim() || !!sending}>
+            {sending
+              ? sending.total
+                ? `Uploading ${Math.min(sending.done + 1, sending.total)} of ${sending.total}… ${Math.round(sending.share * 100)}%`
+                : 'Saving…'
+              : upload && upload.files.length > 1
+                ? `Add ${upload.files.length} items`
+                : 'Add to gallery'}
           </PrimaryButton>
         }
       >
@@ -392,6 +430,11 @@ export const GalleryMgmtPage = () => {
                 <span className="text-xs text-slate-500">or drag them here. Short videos (under a minute) work best.</span>
               </button>
               <input ref={fileRef} type="file" accept="image/*,video/*" multiple className="hidden" onChange={(e) => (addFiles(e.target.files), (e.target.value = ''))} />
+              {problem && (
+                <p className="mt-3 text-[13px] font-medium text-kfm-rose-hover" role="alert">
+                  {problem}
+                </p>
+              )}
 
               {upload.files.length > 0 && (
                 <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6">
@@ -414,7 +457,7 @@ export const GalleryMgmtPage = () => {
                 <details className="mt-4">
                   <summary className="cursor-pointer text-sm font-semibold text-kfm-blue">Or use a church photo</summary>
                   <div className="mt-3">
-                    <PhotoPicker value="" onChange={(src) => setUpload({ ...upload, files: [{ url: src, type: 'image', name: 'Church photo' }] })} />
+                    <PhotoPicker purpose="gallery" value="" onChange={(src) => setUpload({ ...upload, files: [{ url: src, type: 'image', name: 'Church photo' }] })} />
                   </div>
                 </details>
               )}

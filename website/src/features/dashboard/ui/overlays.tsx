@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type Rea
 import { createPortal } from 'react-dom';
 import { Check, ImagePlus, Search, Trash2, X, type LucideIcon } from 'lucide-react';
 import { CHURCH_PHOTOS } from '@/lib/churchPhotos';
+import { uploadFile, uploadProblem, type UploadPurpose } from '@/lib/upload';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -301,21 +302,57 @@ const LIBRARY = CHURCH_PHOTOS; // fixed addresses, safe to save
 export const PhotoPicker = ({
   value,
   onChange,
+  purpose,
   aspect = 'aspect-[4/3]',
   library = true,
 }: {
   value: string;
+  /** Called with the photo's web address once it is safely uploaded (or a church photo is picked). */
   onChange: (src: string) => void;
+  /** Which part of the dashboard this photo is for (decides the folder and who may upload). */
+  purpose: UploadPurpose;
   aspect?: string;
   /** Offer the church-photo library (off for portraits of a specific person). */
   library?: boolean;
 }) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
-  const take = (f?: File | null) => f && f.type.startsWith('image/') && onChange(URL.createObjectURL(f));
+  const [sending, setSending] = useState<{ preview: string; share: number } | null>(null);
+  const [problem, setProblem] = useState('');
+
+  const take = async (f?: File | null) => {
+    if (!f || sending) return;
+    const bad = uploadProblem(f);
+    if (bad) return setProblem(bad);
+    setProblem('');
+    const preview = URL.createObjectURL(f);
+    setSending({ preview, share: 0 });
+    try {
+      const up = await uploadFile(f, purpose, (share) => setSending({ preview, share }));
+      onChange(up.url);
+    } catch (err) {
+      setProblem(err instanceof Error ? err.message : 'The photo could not be uploaded. Please try again.');
+    } finally {
+      URL.revokeObjectURL(preview);
+      setSending(null);
+    }
+  };
+  const shown = sending?.preview || value;
 
   return (
     <div className="space-y-3">
+      {/* While uploading, this empty required box stops the form being saved with the old photo */}
+      {sending && (
+        <input
+          required
+          value=""
+          onChange={() => {}}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="pointer-events-none absolute h-px w-px opacity-0"
+          onInvalid={(e) => e.currentTarget.setCustomValidity('Wait until the photo has finished uploading.')}
+        />
+      )}
       <button
         type="button"
         onClick={() => fileRef.current?.click()}
@@ -335,12 +372,21 @@ export const PhotoPicker = ({
           dragging ? 'ring-2 ring-kfm-blue' : 'ring-slate-200 hover:ring-kfm-navy-ink',
         )}
       >
-        {value ? (
+        {shown ? (
           <>
-            <img src={value} alt="Chosen" className="h-full w-full object-cover" />
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-[13px] font-semibold text-kfm-navy-ink shadow">
-              <ImagePlus className="h-4 w-4" /> Change photo
-            </span>
+            <img src={shown} alt="Chosen" className={cx('h-full w-full object-cover', sending && 'opacity-60')} />
+            {sending ? (
+              <span className="absolute inset-x-3 bottom-3 rounded-full bg-white/95 px-4 py-2 text-[13px] font-semibold text-kfm-navy-ink shadow" role="status">
+                Uploading… {Math.round(sending.share * 100)}%
+                <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-slate-200">
+                  <span className="block h-full rounded-full bg-kfm-navy-ink transition-[width]" style={{ width: `${Math.max(4, sending.share * 100)}%` }} />
+                </span>
+              </span>
+            ) : (
+              <span className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-[13px] font-semibold text-kfm-navy-ink shadow">
+                <ImagePlus className="h-4 w-4" /> Change photo
+              </span>
+            )}
           </>
         ) : (
           <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-500">
@@ -362,7 +408,12 @@ export const PhotoPicker = ({
           e.target.value = '';
         }}
       />
-      {value && !library && (
+      {problem && (
+        <p className="text-[13px] font-medium text-kfm-rose-hover" role="alert">
+          {problem}
+        </p>
+      )}
+      {value && !library && !sending && (
         <button type="button" onClick={() => onChange('')} className="text-xs font-semibold text-slate-500 hover:text-kfm-rose-hover">
           Remove photo
         </button>
