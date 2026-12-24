@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 import {
   ArrowRight,
   BookOpen,
@@ -26,7 +28,7 @@ import {
 import { ROLES, type Role } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { TEAM_NAME } from '@/features/dashboard/nav';
-import { useAttention } from '@/features/dashboard/useAttention';
+import { useAttention, useWorkerSummary } from '@/features/dashboard/useAttention';
 import { Avatar, EmptyState, formatXAF, Panel, PanelLink, rise, StatCard, StatusPill, type Stat } from '@/features/dashboard/ui/kit';
 
 const DAY = 86_400_000;
@@ -65,8 +67,13 @@ interface QuickAction {
 /** Figures and shortcuts for each role's overview. */
 function useRoleOverview(role: Role) {
   const app = useApp();
-  const upcoming = app.events.filter((e: any) => daysUntil(e.date) >= 0);
+  const workers = useWorkerSummary(role).data?.workers ?? [];
+  const upcoming = app.events.filter((e: any) => e.status === 'published' && daysUntil(e.date) >= 0);
   const sum = (xs: any[], f: (x: any) => number) => xs.reduce((t, x) => t + (f(x) || 0), 0);
+  const thisMonth = new Date().toLocaleDateString('en-CA').slice(0, 7);
+  const monthGifts = app.donations.filter((d: any) => d.date.startsWith(thisMonth) && /Completed|Audited/.test(d.status));
+  const toApprove = app.sermons.filter((s: any) => s.status === 'pending').length + app.events.filter((e: any) => e.status === 'pending').length;
+  const activeWorkers = workers.filter((w) => w.status === 'ACTIVE');
 
   switch (role) {
     case ROLES.MEDIA:
@@ -102,12 +109,12 @@ function useRoleOverview(role: Role) {
       };
     case ROLES.ASSISTANT_PASTOR:
       return {
-        intro: 'Appointments, prayer, devotionals and the people who serve.',
+        intro: 'Appointments, devotionals and the people who serve.',
         stats: [
           { label: 'Appointments to confirm', value: app.appointments.filter((a: any) => a.status === 'Pending').length, hint: `${app.appointments.length} requests in total`, Icon: CalendarCheck, to: '/dashboard/appointments' },
-          { label: 'Prayer requests', value: app.prayerRequests.length, hint: 'From the website', Icon: HandHeart, to: '/dashboard/appointments' },
-          { label: 'Devotionals', value: app.devotionals.filter((d: any) => d.status === 'published').length, hint: 'Published', Icon: BookOpen, to: '/dashboard/devotionals' },
-          { label: 'Staff & leaders', value: app.staff.length, hint: 'Shown on the About page', Icon: Users, to: '/dashboard/staff' },
+          { label: 'Coming up', value: app.appointments.filter((a: any) => a.status === 'Confirmed').length, hint: 'Confirmed meetings', Icon: HandHeart, to: '/dashboard/appointments' },
+          { label: 'Devotionals', value: app.devotionals.filter((d: any) => d.status === 'published').length, hint: 'Published and scheduled', Icon: BookOpen, to: '/dashboard/devotionals' },
+          { label: 'Staff & leaders', value: app.staff.filter((s: any) => s.isVisible).length, hint: 'Shown on the About page', Icon: Users, to: '/dashboard/staff' },
         ] as Stat[],
         actions: [
           { label: 'Review appointments', to: '/dashboard/appointments', Icon: CalendarCheck },
@@ -119,19 +126,20 @@ function useRoleOverview(role: Role) {
       return {
         intro: 'A view over the whole ministry: giving, content to approve and how the teams are doing.',
         stats: [
-          { label: 'Giving recorded', value: sum(app.donations, (d) => d.amount), unit: 'XAF', format: formatXAF, hint: `${app.donations.length} gifts`, Icon: HandCoins, to: '/dashboard/donations' },
+          { label: 'Giving this month', value: sum(monthGifts, (d) => d.amount), unit: 'XAF', format: formatXAF, hint: `${monthGifts.length} gifts`, Icon: HandCoins, to: '/dashboard/donations' },
           {
-            label: 'Awaiting approval',
-            value: app.sermons.filter((s: any) => s.status !== 'published').length + app.devotionals.filter((d: any) => d.status !== 'published').length,
-            hint: 'Sermons and devotionals',
+            label: 'Waiting for approval',
+            value: toApprove,
+            hint: 'Sermons and events',
             Icon: ShieldCheck,
-            to: '/dashboard/sermons',
+            to: app.sermons.some((s: any) => s.status === 'pending') || !app.events.some((e: any) => e.status === 'pending') ? '/dashboard/sermons' : '/dashboard/events',
           },
           { label: 'Event registrations', value: sum(upcoming, (e) => e.registeredCount), hint: 'For upcoming events', Icon: Ticket, to: '/dashboard/events' },
-          { label: 'Active workers', value: app.workers.filter((w: any) => w.status === 'Active').length, hint: 'Across all teams', Icon: Users },
+          { label: 'Upcoming events', value: upcoming.length, hint: upcoming[0] ? `Next: ${upcoming[0].title}` : 'Nothing scheduled', Icon: CalendarDays, to: '/dashboard/events' },
         ] as Stat[],
         actions: [
-          { label: 'Review content', to: '/dashboard/sermons', Icon: ShieldCheck },
+          { label: 'Review sermons', to: '/dashboard/sermons', Icon: Mic },
+          { label: 'Review events', to: '/dashboard/events', Icon: CalendarDays },
           { label: 'Giving report', to: '/dashboard/donations', Icon: HandCoins },
           { label: 'Activity logs', to: '/dashboard/logs', Icon: ScrollText },
         ] as QuickAction[],
@@ -140,13 +148,13 @@ function useRoleOverview(role: Role) {
       return {
         intro: 'Worker accounts, permissions and the activity record.',
         stats: [
-          { label: 'Active workers', value: app.workers.filter((w: any) => w.status === 'Active').length, hint: 'Can sign in', Icon: UserCheck, to: '/dashboard/workers' },
-          { label: 'Waiting for approval', value: app.workers.filter((w: any) => w.status === 'Pending').length, hint: 'New sign-ups', Icon: UserCog, to: '/dashboard/workers' },
-          { label: 'Activity entries', value: app.logs.length, hint: 'Every change is recorded', Icon: ScrollText, to: '/dashboard/logs' },
+          { label: 'Active workers', value: activeWorkers.length, hint: 'Can sign in', Icon: UserCheck, to: '/dashboard/workers' },
+          { label: 'Signed in now', value: activeWorkers.filter((w) => w.signedInDevices > 0).length, hint: 'On at least one device', Icon: Users, to: '/dashboard/workers' },
+          { label: 'Not signed in yet', value: activeWorkers.filter((w) => w.waitingForFirstSignIn).length, hint: 'Still on the emailed password', Icon: UserCog, to: '/dashboard/workers' },
           { label: 'Roles', value: Object.keys(ROLES).length, hint: 'Each with its own access', Icon: ShieldCheck },
         ] as Stat[],
         actions: [
-          { label: 'Approve workers', to: '/dashboard/workers', Icon: UserCheck },
+          { label: 'Add a worker', to: '/dashboard/workers', Icon: UserCheck },
           { label: 'Activity logs', to: '/dashboard/logs', Icon: ScrollText },
         ] as QuickAction[],
       };
@@ -225,7 +233,17 @@ export const OverviewPage = () => {
   const { intro, stats, actions } = useRoleOverview(role);
   const attention = useAttention(role);
   const ownTeamOnly = role === ROLES.MEDIA || role === ROLES.SECRETARY || role === ROLES.ASSISTANT_PASTOR;
-  const activity = app.logs.filter((l: any) => !ownTeamOnly || l.role === role).slice(0, 6);
+  // The System Admin sees the real server log (sign-ins, account changes); teams see their content changes
+  const serverLog = useQuery({
+    queryKey: ['logs', 'overview'],
+    queryFn: () => api<{ logs: any[] }>('/logs?limit=6'),
+    enabled: role === ROLES.SYSTEM_ADMIN,
+    staleTime: 30_000,
+  });
+  const activity =
+    role === ROLES.SYSTEM_ADMIN
+      ? (serverLog.data?.logs ?? []).map((l) => ({ ...l, timestamp: new Date(l.timestamp).toLocaleString('sv-SE').slice(0, 16) }))
+      : app.logs.filter((l: any) => !ownTeamOnly || l.role === role).slice(0, 6);
   const dateLine = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
@@ -313,7 +331,7 @@ export const OverviewPage = () => {
                       <p className="text-sm text-slate-600">
                         <span className="font-semibold text-kfm-navy-ink">{l.user}</span> {String(l.action).toLowerCase()}
                       </p>
-                      <p className="mt-0.5 truncate text-[13px] text-slate-500">{l.entity}</p>
+                      <p className="mt-0.5 truncate text-[13px] text-slate-500">{/^sign[- ]?in$/i.test(l.entity) ? String(l.description).replace(/::ffff:/g, '') : l.entity}</p>
                     </div>
                     <span className="shrink-0 pt-1 text-xs text-slate-400">{when(l.timestamp)}</span>
                   </li>

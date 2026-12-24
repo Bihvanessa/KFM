@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ROLES, type Role } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
+import { api } from '@/lib/api';
 import { getMomentAgeDays } from '@/features/gallery/data/mockGallery';
 
 export type AttentionTone = 'urgent' | 'normal';
@@ -13,9 +15,30 @@ export interface AttentionItem {
   tone: AttentionTone;
 }
 
+/** The fields of /api/workers that the overview and the bell need (System Admin only). */
+export interface WorkerSummary {
+  id: string;
+  name: string;
+  status: 'ACTIVE' | 'INACTIVE';
+  waitingForFirstSignIn: boolean;
+  locked: boolean;
+  signedInDevices: number;
+  createdAt: string;
+}
+
+/** Worker accounts from the server; only fetched for the System Admin (everyone else gets 403). */
+export const useWorkerSummary = (role: Role | null | undefined) =>
+  useQuery({
+    queryKey: ['workers'],
+    queryFn: () => api<{ workers: WorkerSummary[] }>('/workers'),
+    enabled: role === ROLES.SYSTEM_ADMIN,
+    staleTime: 60_000,
+  });
+
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const DAY = 86_400_000;
 const daysUntil = (date: string) => Math.ceil((new Date(`${date}T00:00:00`).getTime() - Date.now()) / DAY);
+const todayIso = () => new Date().toLocaleDateString('en-CA');
 
 /**
  * Things the signed-in worker should act on, worked out from the current data.
@@ -23,17 +46,26 @@ const daysUntil = (date: string) => Math.ceil((new Date(`${date}T00:00:00`).getT
  */
 export function useAttention(role: Role | null | undefined): AttentionItem[] {
   const app = useApp();
+  const workers = useWorkerSummary(role).data?.workers;
 
   return useMemo(() => {
     const items: AttentionItem[] = [];
     const add = (item: AttentionItem | false) => item && items.push(item);
 
     if (role === ROLES.MEDIA) {
-      const drafts = app.sermons.filter((s: any) => s.status !== 'published');
+      const sentBack = app.sermons.filter((s: any) => s.status === 'draft' && s.reviewNote);
+      add(sentBack.length > 0 && {
+        id: 'sermons-sent-back',
+        title: `${plural(sentBack.length, 'sermon')} sent back with a note`,
+        detail: `"${sentBack[0].title}": ${sentBack[0].reviewNote}`,
+        to: '/dashboard/sermons',
+        tone: 'urgent',
+      });
+      const drafts = app.sermons.filter((s: any) => s.status === 'draft' && !s.reviewNote);
       add(drafts.length > 0 && {
         id: 'sermon-drafts',
         title: `${plural(drafts.length, 'sermon')} still in draft`,
-        detail: 'Finish and publish so members can listen.',
+        detail: 'Finish and send for approval so members can listen.',
         to: '/dashboard/sermons',
         tone: 'normal',
       });
@@ -47,7 +79,7 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
         tone: 'urgent',
       });
       const fe = app.featuredEvent;
-      add(fe?.date && daysUntil(fe.date) < 0 && {
+      add(fe?.isVisible && fe?.date && daysUntil(fe.date) < 0 && {
         id: 'featured-past',
         title: 'The homepage still features a past event',
         detail: `"${fe.title}" has ended. Choose the next one.`,
@@ -65,23 +97,23 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
         to: '/dashboard/messages',
         tone: 'urgent',
       });
+      const sentBack = app.events.filter((e: any) => e.status === 'draft' && e.reviewNote);
+      add(sentBack.length > 0 && {
+        id: 'events-sent-back',
+        title: `${plural(sentBack.length, 'event')} sent back with a note`,
+        detail: `"${sentBack[0].title}": ${sentBack[0].reviewNote}`,
+        to: '/dashboard/events',
+        tone: 'urgent',
+      });
       const soon = app.events.filter((e: any) => {
         const d = daysUntil(e.date);
-        return d >= 0 && d <= 7;
+        return e.status === 'published' && d >= 0 && d <= 7;
       });
       add(soon.length > 0 && {
         id: 'events-soon',
         title: `${plural(soon.length, 'event')} this week`,
         detail: soon.map((e: any) => e.title).join(', '),
         to: '/dashboard/events',
-        tone: 'normal',
-      });
-      const pendingPartners = app.partners.filter((p: any) => /pending/i.test(p.status));
-      add(pendingPartners.length > 0 && {
-        id: 'partners-pending',
-        title: `${plural(pendingPartners.length, 'partner')} waiting to be welcomed`,
-        detail: 'New partnership sign-ups from the website.',
-        to: '/dashboard/messages',
         tone: 'normal',
       });
     }
@@ -95,49 +127,63 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
         to: '/dashboard/appointments',
         tone: 'urgent',
       });
-      const prayers = app.prayerRequests.filter((r: any) => /new/i.test(r.status));
-      add(prayers.length > 0 && {
-        id: 'prayer-new',
-        title: `${plural(prayers.length, 'new prayer request')}`,
-        detail: 'Received through the website.',
+      const today = app.appointments.filter((a: any) => a.status === 'Confirmed' && a.confirmedDate === todayIso());
+      add(today.length > 0 && {
+        id: 'appointments-today',
+        title: `${plural(today.length, 'meeting')} today`,
+        detail: today.map((a: any) => a.name).join(', '),
         to: '/dashboard/appointments',
+        tone: 'normal',
+      });
+      const latest = [...app.devotionals].filter((d: any) => d.status === 'published').sort((a: any, b: any) => b.date.localeCompare(a.date))[0];
+      add((!latest || daysUntil(latest.date) < -3) && {
+        id: 'devotional-due',
+        title: 'No new devotional for a few days',
+        detail: latest ? `The last one was "${latest.title}".` : 'Write the first one.',
+        to: '/dashboard/devotionals',
         tone: 'normal',
       });
     }
 
     if (role === ROLES.SENIOR_PASTOR) {
-      const drafts = [
-        ...app.sermons.filter((s: any) => s.status !== 'published'),
-        ...app.devotionals.filter((d: any) => d.status !== 'published'),
-      ];
-      add(drafts.length > 0 && {
-        id: 'approve-content',
-        title: `${plural(drafts.length, 'item')} waiting for your approval`,
-        detail: 'Sermons and devotionals prepared by the teams.',
+      const sermons = app.sermons.filter((s: any) => s.status === 'pending');
+      const events = app.events.filter((e: any) => e.status === 'pending');
+      add(sermons.length > 0 && {
+        id: 'approve-sermons',
+        title: `${plural(sermons.length, 'sermon')} waiting for your approval`,
+        detail: sermons.map((s: any) => s.title).join(', '),
         to: '/dashboard/sermons',
         tone: 'urgent',
       });
-      const ordinations = app.ordinations.filter((o: any) => !/granted/i.test(o.status));
-      add(ordinations.length > 0 && {
-        id: 'ordinations',
-        title: `${plural(ordinations.length, 'ordination')} awaiting your blessing`,
-        detail: ordinations.map((o: any) => o.candidateName).join(', '),
-        to: '/dashboard',
+      add(events.length > 0 && {
+        id: 'approve-events',
+        title: `${plural(events.length, 'event')} waiting for your approval`,
+        detail: events.map((e: any) => e.title).join(', '),
+        to: '/dashboard/events',
+        tone: 'urgent',
+      });
+    }
+
+    if (role === ROLES.SYSTEM_ADMIN && workers) {
+      const active = workers.filter((w) => w.status === 'ACTIVE');
+      const locked = active.filter((w) => w.locked);
+      add(locked.length > 0 && {
+        id: 'workers-locked',
+        title: `${plural(locked.length, 'worker')} locked out for now`,
+        detail: `${locked.map((w) => w.name).join(', ')}. Too many wrong passwords; send a new one if they are stuck.`,
+        to: '/dashboard/workers',
+        tone: 'urgent',
+      });
+      const stuck = active.filter((w) => w.waitingForFirstSignIn && Date.now() - new Date(w.createdAt).getTime() > 3 * DAY);
+      add(stuck.length > 0 && {
+        id: 'workers-not-started',
+        title: `${plural(stuck.length, 'worker')} never signed in`,
+        detail: `${stuck.map((w) => w.name).join(', ')}. The emailed password expires after 7 days.`,
+        to: '/dashboard/workers',
         tone: 'normal',
       });
     }
 
-    if (role === ROLES.SYSTEM_ADMIN) {
-      const pending = app.workers.filter((w: any) => w.status === 'Pending');
-      add(pending.length > 0 && {
-        id: 'workers-pending',
-        title: `${plural(pending.length, 'worker')} waiting for approval`,
-        detail: pending.map((w: any) => w.name).join(', '),
-        to: '/dashboard/workers',
-        tone: 'urgent',
-      });
-    }
-
     return items;
-  }, [app, role]);
+  }, [app, role, workers]);
 }

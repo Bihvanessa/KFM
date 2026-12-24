@@ -211,7 +211,7 @@ export function SegmentedTabs<T extends string>({
   }, [value, tabs.length]);
 
   return (
-    <div ref={wrap} role="tablist" aria-label={label} className={cx('relative inline-flex rounded-full bg-slate-100 p-1', className)}>
+    <div ref={wrap} role="tablist" aria-label={label} className={cx('relative inline-flex max-w-full overflow-x-auto rounded-full bg-slate-100 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}>
       <span className="dash-tab-indicator" style={{ width: box.w, transform: `translateX(${box.x}px)`, opacity: box.w ? 1 : 0 }} />
       {tabs.map((t) => {
         const on = t.value === value;
@@ -224,7 +224,7 @@ export function SegmentedTabs<T extends string>({
             data-value={t.value}
             onClick={() => onChange(t.value)}
             className={cx(
-              'relative z-10 flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-300',
+              'relative z-10 flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm sm:px-4 font-semibold transition-colors duration-300',
               on ? 'text-white' : 'text-slate-500 hover:text-kfm-navy-ink',
             )}
           >

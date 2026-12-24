@@ -697,7 +697,7 @@ export const AppProvider = ({ children }) => {
     const newDonation = {
       id: `trx-${Date.now()}`,
       donorName: formData.donorName || 'Congregational Offering',
-      donorEmail: formData.donorEmail || 'treasury@kfmchurch.org',
+      donorEmail: formData.donorEmail || '',
       amount: Number(formData.amount),
       currency: 'XAF',
       purpose: formData.purpose || 'Tithes & General Offering',
@@ -707,7 +707,7 @@ export const AppProvider = ({ children }) => {
     };
     setDonations(prev => [newDonation, ...prev]);
     logActivity('Recorded Treasury Transaction', `${newDonation.amount.toLocaleString()} XAF`, `Recorded ${newDonation.purpose} for ${newDonation.donorName}`);
-    showToast(`Recorded ${newDonation.amount.toLocaleString()} XAF under ${newDonation.purpose}`);
+    showToast(`${newDonation.amount.toLocaleString()} XAF recorded under ${newDonation.purpose}.`);
     return newDonation;
   };
 

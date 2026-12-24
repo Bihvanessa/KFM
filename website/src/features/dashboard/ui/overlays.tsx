@@ -182,6 +182,7 @@ export const ConfirmDialog = ({
   children,
   confirmLabel = 'Delete',
   danger = true,
+  confirmDisabled = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -190,6 +191,8 @@ export const ConfirmDialog = ({
   children?: ReactNode;
   confirmLabel?: string;
   danger?: boolean;
+  /** Keep the confirm button locked until something is done (e.g. the name typed in). */
+  confirmDisabled?: boolean;
 }) => {
   useOverlay(open, onClose);
   const titleId = useId();
@@ -212,6 +215,7 @@ export const ConfirmDialog = ({
             Cancel
           </SecondaryButton>
           <PrimaryButton
+            disabled={confirmDisabled}
             onClick={() => {
               onConfirm();
               onClose();
@@ -223,6 +227,70 @@ export const ConfirmDialog = ({
       </div>
     </div>,
     document.body,
+  );
+};
+
+/* ───────── Press and hold to confirm (for serious actions that should never happen by one slip) ───────── */
+export const HoldButton = ({
+  onConfirm,
+  children,
+  Icon,
+  ms = 1500,
+  disabled,
+}: {
+  onConfirm: () => void;
+  children: ReactNode;
+  Icon?: LucideIcon;
+  ms?: number;
+  disabled?: boolean;
+}) => {
+  const [progress, setProgress] = useState(0);
+  const raf = useRef(0);
+  const start = useRef(0);
+  const stop = () => {
+    cancelAnimationFrame(raf.current);
+    setProgress(0);
+  };
+  const begin = () => {
+    if (disabled) return;
+    start.current = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min((now - start.current) / ms, 1);
+      setProgress(p);
+      if (p >= 1) {
+        setProgress(0);
+        onConfirm();
+        return;
+      }
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+  };
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onPointerDown={begin}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onPointerCancel={stop}
+      onKeyDown={(e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
+          e.preventDefault();
+          begin();
+        }
+      }}
+      onKeyUp={stop}
+      onContextMenu={(e) => e.preventDefault()}
+      aria-label={`${typeof children === 'string' ? children : 'Confirm'} (press and hold)`}
+      className="relative inline-flex h-10 select-none items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-4 text-[13px] font-semibold text-kfm-rose-hover ring-1 ring-kfm-rose/40 transition-colors hover:ring-kfm-rose disabled:pointer-events-none disabled:opacity-50"
+    >
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-kfm-rose-soft" style={{ width: `${progress * 100}%` }} />
+      {Icon && <Icon className="relative h-4 w-4" />}
+      <span className="relative">{progress > 0 ? 'Keep holding…' : children}</span>
+    </button>
   );
 };
 

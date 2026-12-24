@@ -7,7 +7,6 @@ import { ScrollToTop } from '@/components/ui/ScrollToTop';
 
 // Layouts
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { DashboardLayout } from '@/layouts/DashboardLayout';
 
 // Public pages
 import { HomePage } from '@/features/home/pages/HomePage';
@@ -23,24 +22,40 @@ import { ContactPage } from '@/features/contact/pages/ContactPage';
 import { DiscipleshipPage } from '@/features/discipleship/pages/DiscipleshipPage';
 
 // Workers' dashboard
-import { LoginPage } from '@/features/auth/pages/LoginPage';
-import { ChoosePasswordPage } from '@/features/auth/pages/ChoosePasswordPage';
-import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
-import { SecurityPage } from '@/features/account/pages/SecurityPage';
-import { OverviewPage } from '@/features/overview/pages/OverviewPage';
-import { SermonsMgmtPage } from '@/features/sermons/pages/SermonsMgmtPage';
-import { LivestreamMgmtPage } from '@/features/livestream/pages/LivestreamMgmtPage';
-import { GalleryMgmtPage } from '@/features/gallery/pages/GalleryMgmtPage';
-import { EventsMgmtPage } from '@/features/events/pages/EventsMgmtPage';
-import { AnnouncementsMgmtPage } from '@/features/announcements/pages/AnnouncementsMgmtPage';
-import { ContactMessagesPage } from '@/features/contact/pages/ContactMessagesPage';
-import { DevotionalsMgmtPage } from '@/features/devotionals/pages/DevotionalsMgmtPage';
-import { StaffMgmtPage } from '@/features/staff/pages/StaffMgmtPage';
-import { DonationsSummaryPage } from '@/features/giving/pages/DonationsSummaryPage';
-import { WorkersMgmtPage } from '@/features/workers/pages/WorkersMgmtPage';
-import { LogsPage } from '@/features/logs/pages/LogsPage';
-import { HighlightsMgmtPage } from '@/features/highlights/pages/HighlightsMgmtPage';
-import { AppointmentsMgmtPage } from '@/features/appointments/pages/AppointmentsMgmtPage';
+/*
+ * Sign-in and dashboard code is loaded only when a worker opens those pages,
+ * so visitors to the public website (often on mobile data) never download it.
+ */
+const lazyNamed = (load, name) => React.lazy(() => load().then((m) => ({ default: m[name] })));
+
+const LoginPage = lazyNamed(() => import('@/features/auth/pages/LoginPage'), 'LoginPage');
+const ChoosePasswordPage = lazyNamed(() => import('@/features/auth/pages/ChoosePasswordPage'), 'ChoosePasswordPage');
+const ResetPasswordPage = lazyNamed(() => import('@/features/auth/pages/ResetPasswordPage'), 'ResetPasswordPage');
+const DashboardLayout = lazyNamed(() => import('@/layouts/DashboardLayout'), 'DashboardLayout');
+const SecurityPage = lazyNamed(() => import('@/features/account/pages/SecurityPage'), 'SecurityPage');
+const OverviewPage = lazyNamed(() => import('@/features/overview/pages/OverviewPage'), 'OverviewPage');
+const SermonsMgmtPage = lazyNamed(() => import('@/features/sermons/pages/SermonsMgmtPage'), 'SermonsMgmtPage');
+const LivestreamMgmtPage = lazyNamed(() => import('@/features/livestream/pages/LivestreamMgmtPage'), 'LivestreamMgmtPage');
+const GalleryMgmtPage = lazyNamed(() => import('@/features/gallery/pages/GalleryMgmtPage'), 'GalleryMgmtPage');
+const EventsMgmtPage = lazyNamed(() => import('@/features/events/pages/EventsMgmtPage'), 'EventsMgmtPage');
+const AnnouncementsMgmtPage = lazyNamed(() => import('@/features/announcements/pages/AnnouncementsMgmtPage'), 'AnnouncementsMgmtPage');
+const ContactMessagesPage = lazyNamed(() => import('@/features/contact/pages/ContactMessagesPage'), 'ContactMessagesPage');
+const DevotionalsMgmtPage = lazyNamed(() => import('@/features/devotionals/pages/DevotionalsMgmtPage'), 'DevotionalsMgmtPage');
+const StaffMgmtPage = lazyNamed(() => import('@/features/staff/pages/StaffMgmtPage'), 'StaffMgmtPage');
+const DonationsSummaryPage = lazyNamed(() => import('@/features/giving/pages/DonationsSummaryPage'), 'DonationsSummaryPage');
+const WorkersMgmtPage = lazyNamed(() => import('@/features/workers/pages/WorkersMgmtPage'), 'WorkersMgmtPage');
+const LogsPage = lazyNamed(() => import('@/features/logs/pages/LogsPage'), 'LogsPage');
+const HighlightsMgmtPage = lazyNamed(() => import('@/features/highlights/pages/HighlightsMgmtPage'), 'HighlightsMgmtPage');
+const AppointmentsMgmtPage = lazyNamed(() => import('@/features/appointments/pages/AppointmentsMgmtPage'), 'AppointmentsMgmtPage');
+
+/** Quiet placeholder while a page's code arrives. */
+const PageLoading = () => (
+  <div role="status" aria-label="Loading" className="grid min-h-[40vh] place-items-center">
+    <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-kfm-navy-ink" />
+  </div>
+);
+/** Keeps the dashboard frame on screen while only the page area waits. */
+const page = (el) => <React.Suspense fallback={<PageLoading />}>{el}</React.Suspense>;
 
 /** Page for each dashboard section; which roles may open it lives in @kfm/shared (DASHBOARD_SECTIONS). */
 const DASHBOARD_PAGES = {
@@ -82,15 +97,15 @@ export default function App() {
           </Route>
 
           {/* Workers' sign-in: not linked from the public site (address lives in @kfm/shared PORTAL) */}
-          <Route path={PORTAL.signIn} element={<LoginPage />} />
-          <Route path={PORTAL.choosePassword} element={<ChoosePasswordPage />} />
-          <Route path={PORTAL.resetPassword} element={<ResetPasswordPage />} />
+          <Route path={PORTAL.signIn} element={page(<LoginPage />)} />
+          <Route path={PORTAL.choosePassword} element={page(<ChoosePasswordPage />)} />
+          <Route path={PORTAL.resetPassword} element={page(<ResetPasswordPage />)} />
 
           {/* Workers' dashboard — every section is permission-guarded */}
-          <Route path="/dashboard" element={<DashboardLayout />}>
-            <Route index element={<OverviewPage />} />
+          <Route path="/dashboard" element={page(<DashboardLayout />)}>
+            <Route index element={page(<OverviewPage />)} />
             {/* Every worker's own account page, whatever their role */}
-            <Route path="account" element={<SecurityPage />} />
+            <Route path="account" element={page(<SecurityPage />)} />
             {DASHBOARD_SECTIONS.filter((s) => s.path).map((s) => {
               const Page = DASHBOARD_PAGES[s.key];
               return (
@@ -98,9 +113,7 @@ export default function App() {
                   key={s.key}
                   path={s.path}
                   element={
-                    <RequirePermission anyOf={s.anyOf}>
-                      <Page />
-                    </RequirePermission>
+                    <RequirePermission anyOf={s.anyOf}>{page(<Page />)}</RequirePermission>
                   }
                 />
               );

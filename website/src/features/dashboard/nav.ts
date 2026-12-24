@@ -70,9 +70,10 @@ export const sectionForPath = (pathname: string) => {
 
 export const initials = (name = '') =>
   name
-    .replace(/^(Prophet|Pastor|Elder|Brother|Sister|Dr\.?)\s+/i, '')
+    .replace(/^(Prophet|Pastor|Elder|Brother|Sister|Evangelist|Deacon|Deaconess|Rev\.?|Dr\.?)\s+/i, '')
+    .replace(/\(.*?\)/g, '') // "Admin (test)" → "Admin"
     .split(/\s+/)
-    .filter(Boolean)
+    .filter((w) => /^\p{L}/u.test(w))
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join('') || 'W';

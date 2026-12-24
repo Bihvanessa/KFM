@@ -1,47 +1,48 @@
+// Sample content activity until content is saved on the server (sign-ins and account changes are real, see /api/logs).
 export const initialLogs = [
   {
-    id: 'log-101',
+    id: 'log-106',
+    user: 'Brenda Nkem',
+    role: 'Secretary',
+    action: 'Sent for approval',
+    entity: 'Event: Couples’ Evening',
+    description: 'New event for 13 February, waiting for the Lead Pastor.',
+    timestamp: '2026-12-23 16:40'
+  },
+  {
+    id: 'log-105',
+    user: 'Pastor Mary Fon',
+    role: 'Assistant Pastor',
+    action: 'Published devotional',
+    entity: 'Devotional: Walking in His Light',
+    description: 'Daily word for 23 December.',
+    timestamp: '2026-12-23 06:15'
+  },
+  {
+    id: 'log-104',
     user: 'Samuel Tanyi',
     role: 'Media Team',
     action: 'Created sermon',
     entity: 'Sermon: Walking in Divine Purpose',
-    description: 'Uploaded audio file and video embed link for Sunday main service sermon.',
-    timestamp: '2026-08-30 17:45'
-  },
-  {
-    id: 'log-102',
-    user: 'Brenda Nkem',
-    role: 'Secretary',
-    action: 'Updated event',
-    entity: 'Event: Kingdom Fire Night',
-    description: 'Adjusted event start time to 18:00 WAT and published registration form.',
-    timestamp: '2026-08-30 16:20'
+    description: 'Audio and video link added for Sunday’s main service.',
+    timestamp: '2026-12-22 17:45'
   },
   {
     id: 'log-103',
-    user: 'Pastor Mary Fon',
-    role: 'Assistant Pastor',
-    action: 'Published devotional',
-    entity: 'Devotional: Daily Manna',
-    description: 'Added daily scripture text and meditation for Friday morning.',
-    timestamp: '2026-08-30 14:15'
+    user: 'Brenda Nkem',
+    role: 'Secretary',
+    action: 'Posted announcement',
+    entity: 'Announcement: Fasting & Prayer before the Crossover',
+    description: 'Shown on the homepage until 31 December.',
+    timestamp: '2026-12-21 10:20'
   },
   {
-    id: 'log-104',
-    user: 'Admin Chief',
-    role: 'System Admin',
-    action: 'Changed worker role',
-    entity: 'Worker: Brenda Nkem',
-    description: 'Updated user permissions from Volunteer to Secretary.',
-    timestamp: '2026-08-30 11:30'
-  },
-  {
-    id: 'log-105',
+    id: 'log-102',
     user: 'Prophet Joseph Munary',
     role: 'Senior Pastor',
-    action: 'Approved content',
-    entity: 'Sermon Series: Kingdom Destiny',
-    description: 'Reviewed and approved sermon outline publication for public viewing.',
-    timestamp: '2026-08-30 09:10'
+    action: 'Approved event',
+    entity: 'Event: Crossover Service',
+    description: 'Published on the website.',
+    timestamp: '2026-12-20 09:10'
   }
 ];

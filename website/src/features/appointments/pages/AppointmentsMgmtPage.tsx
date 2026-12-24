@@ -257,8 +257,8 @@ export const AppointmentsMgmtPage = () => {
         )}
       </Panel>
 
-      <p className="flex items-center gap-2 text-[13px] text-slate-500">
-        <Lock className="h-3.5 w-3.5" /> Only Pastoral Care can see these requests and notes. The activity log records actions, never the reasons.
+      <p className="flex items-start gap-2 text-[13px] text-slate-500">
+        <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Only Pastoral Care can see these requests and notes. The activity log records actions, never the reasons.
       </p>
 
       {/* ── Confirm / change time ── */}

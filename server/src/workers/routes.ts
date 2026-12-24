@@ -157,6 +157,21 @@ workerRoutes.patch('/:id', async (c) => {
   return c.json({ worker: listItem(updated) });
 });
 
+/*
+ * Delete an account for good. Two steps on purpose: access must already be removed,
+ * so nobody is deleted by one wrong click. The activity log keeps their name.
+ */
+workerRoutes.delete('/:id', async (c) => {
+  const admin = c.get('user');
+  const target = await db.user.findUnique({ where: { id: c.req.param('id') } });
+  if (!target) return fail(c, 404, 'Worker not found.');
+  if (target.id === admin.id) return fail(c, 409, "You can't delete your own account.");
+  if (target.status === 'ACTIVE') return fail(c, 409, 'Remove their access first, then delete the account.');
+  await db.user.delete({ where: { id: target.id } }); // sessions and reset links go with it
+  await audit(admin, 'Deleted worker account', target.name, `${ROLE_LABEL[target.role]} · ${target.email}`);
+  return c.json({ ok: true });
+});
+
 /* Send a new temporary password (e.g. the worker lost the first email) */
 workerRoutes.post('/:id/new-password', async (c) => {
   const admin = c.get('user');

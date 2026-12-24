@@ -8,6 +8,7 @@ import { sameOriginOnly } from './http.js';
 import { authRoutes } from './auth/routes.js';
 import { purgeExpired } from './auth/session.js';
 import { workerRoutes } from './workers/routes.js';
+import { logRoutes } from './logs/routes.js';
 import { checkLaunchSafety } from './launch-check.js';
 
 const app = new Hono();
@@ -23,6 +24,7 @@ app.use('/api/*', async (c, next) => {
 app.get('/api/health', (c) => c.json({ ok: true }));
 app.route('/api/auth', authRoutes);
 app.route('/api/workers', workerRoutes);
+app.route('/api/logs', logRoutes);
 
 app.notFound((c) => c.json({ error: 'Not found.' }, 404));
 app.onError((err, c) => {
