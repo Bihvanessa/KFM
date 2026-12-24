@@ -2,7 +2,6 @@ import { useMemo, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
   Clapperboard,
-  Clock3,
   ExternalLink,
   FilePen,
   Mic,
@@ -17,7 +16,7 @@ import { can, type PublishStatus, type Role, type Sermon, type ShortClip } from 
 import { useApp } from '@/app/AppContext';
 import { youTubeEmbed, youTubeThumb, youTubeWatch } from '@/lib/youtube';
 import { EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatCard, StatusPill, rise } from '@/features/dashboard/ui/kit';
-import { fmtDate, PUBLISH_STATUS } from '@/features/dashboard/ui/format';
+import { fmtDate } from '@/features/dashboard/ui/format';
 import {
   ConfirmDialog,
   IconButton,
@@ -30,7 +29,6 @@ import {
 
 const CATEGORIES = ['Study of the Word', 'Prayer & Intercession', 'Fasting & Consecration', 'Charity & Compassion', 'Kingdom Destiny'];
 
-const STATUS = PUBLISH_STATUS;
 
 type SermonForm = Omit<Sermon, 'id' | 'downloads' | 'views' | 'status'> & { id?: string; status?: PublishStatus };
 const newSermon = (speaker: string): SermonForm => ({
@@ -62,28 +60,25 @@ interface AppSlice {
   deleteShortVideo: (id: string) => void;
 }
 
-/** Media Team adds sermons and clips; the Lead Pastor approves sermons before they go on the website. */
+/** Media Team adds sermons and clips; they go on the website as soon as they are published (no approval step). */
 export const SermonsMgmtPage = () => {
   const app = useApp() as unknown as AppSlice;
   const { sermons, shortVideos, currentRole } = app;
   const canEdit = can(currentRole, 'sermons.manage');
-  const canApprove = can(currentRole, 'content.approve');
   const defaultSpeaker = sermons[0]?.speaker ?? '';
 
   const [tab, setTab] = useState<'sermons' | 'clips'>('sermons');
-  const [filter, setFilter] = useState<'all' | PublishStatus>(canApprove && !canEdit ? 'pending' : 'all');
+  const [filter, setFilter] = useState<'all' | 'published' | 'draft'>('all');
   const [query, setQuery] = useState('');
 
   const [sermonForm, setSermonForm] = useState<SermonForm | null>(null);
   const [clipForm, setClipForm] = useState<ClipForm | null>(null);
   const [toDelete, setToDelete] = useState<{ kind: 'sermon' | 'clip'; id: string; title: string } | null>(null);
-  const [sendBack, setSendBack] = useState<{ id: string; title: string; note: string } | null>(null);
 
   const counts = useMemo(
     () => ({
       published: sermons.filter((s) => s.status === 'published').length,
-      pending: sermons.filter((s) => s.status === 'pending').length,
-      draft: sermons.filter((s) => s.status === 'draft').length,
+      draft: sermons.filter((s) => s.status !== 'published').length,
     }),
     [sermons],
   );
@@ -91,7 +86,7 @@ export const SermonsMgmtPage = () => {
   const q = query.trim().toLowerCase();
   const shownSermons = sermons.filter(
     (s) =>
-      (filter === 'all' || s.status === filter) &&
+      (filter === 'all' || (filter === 'published') === (s.status === 'published')) &&
       (!q || [s.title, s.speaker, s.scripture, s.category].some((v) => v?.toLowerCase().includes(q))),
   );
   const shownClips = shortVideos.filter((c) => !q || [c.title, c.speaker, c.topic].some((v) => v?.toLowerCase().includes(q)));
@@ -111,7 +106,7 @@ export const SermonsMgmtPage = () => {
   };
   const submitSermon = (e: FormEvent) => {
     e.preventDefault();
-    saveSermon(sermonForm?.status === 'published' ? 'published' : 'pending');
+    saveSermon('published');
   };
 
   const submitClip = (e: FormEvent) => {
@@ -134,20 +129,16 @@ export const SermonsMgmtPage = () => {
 
   const stats: { label: string; value: number; hint: string; Icon: LucideIcon }[] = [
     { label: 'Published', value: counts.published, hint: 'On the website now', Icon: CheckCircle2 },
-    { label: 'Waiting for approval', value: counts.pending, hint: canApprove ? 'Need your review' : "With the Lead Pastor", Icon: Clock3 },
-    { label: 'Drafts', value: counts.draft, hint: 'Not sent yet', Icon: FilePen },
+    { label: 'Drafts', value: counts.draft, hint: 'Not on the website yet', Icon: FilePen },
+    { label: 'Short clips', value: shortVideos.length, hint: '1–3 minute moments', Icon: Clapperboard },
   ];
 
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow={canEdit ? 'Media Team' : "Lead Pastor's review"}
+        eyebrow="Media Team"
         title="Sermons"
-        intro={
-          canEdit
-            ? 'Add each message after the service. The Lead Pastor approves sermons before they appear on the website.'
-            : 'Sermons from the Media Team wait here for your approval before they appear on the website.'
-        }
+        intro="Add each message after the service. It goes on the website as soon as you publish it; keep it as a draft if it is not ready."
         actions={
           canEdit &&
           (tab === 'sermons' ? (
@@ -189,7 +180,6 @@ export const SermonsMgmtPage = () => {
                 className="h-11 rounded-full border-0 bg-white pl-4 pr-9 text-sm font-semibold text-kfm-navy-ink ring-1 ring-slate-200 focus:ring-2 focus:ring-kfm-blue"
               >
                 <option value="all">All sermons</option>
-                <option value="pending">Waiting for approval ({counts.pending})</option>
                 <option value="published">Published ({counts.published})</option>
                 <option value="draft">Drafts ({counts.draft})</option>
               </select>
@@ -201,8 +191,7 @@ export const SermonsMgmtPage = () => {
         {/* Sermons */}
         {tab === 'sermons' &&
           (shownSermons.length === 0 ? (
-            <EmptyState Icon={Mic} title={q ? 'No sermons match your search' : filter === 'pending' ? 'Nothing waiting for approval' : 'No sermons here yet'}>
-              {filter === 'pending' && !q ? 'New sermons from the Media Team will appear here.' : undefined}
+            <EmptyState Icon={Mic} title={q ? 'No sermons match your search' : filter === 'draft' ? 'No drafts' : 'No sermons here yet'}>
             </EmptyState>
           ) : (
             <ul className="divide-y divide-slate-100">
@@ -215,40 +204,27 @@ export const SermonsMgmtPage = () => {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="truncate font-semibold text-kfm-navy-ink">{s.title}</p>
-                        <StatusPill tone={STATUS[s.status].tone} dot>
-                          {STATUS[s.status].label}
-                        </StatusPill>
+                        {s.status !== 'published' && (
+                          <StatusPill tone="neutral" dot>
+                            Draft
+                          </StatusPill>
+                        )}
                       </div>
                       <p className="mt-1 truncate text-sm text-slate-500">
                         {[s.speaker, fmtDate(s.date), s.scripture].filter(Boolean).join(' · ')}
                       </p>
-                      {s.reviewNote && s.status === 'draft' && (
-                        <p className="mt-2 rounded-xl bg-[#FBF3E2] px-3 py-2 text-[13px] text-[#7A560C]">
-                          <span className="font-semibold">Lead Pastor's note:</span> {s.reviewNote}
-                        </p>
-                      )}
                     </div>
                   </div>
 
                   <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
-                    {canApprove && s.status === 'pending' && (
-                      <>
-                        <SecondaryButton size="sm" Icon={Undo2} onClick={() => setSendBack({ id: s.id, title: s.title, note: '' })}>
-                          Send back
-                        </SecondaryButton>
-                        <PrimaryButton size="sm" Icon={CheckCircle2} onClick={() => app.setSermonStatus(s.id, 'published')}>
-                          Approve
-                        </PrimaryButton>
-                      </>
+                    {canEdit && s.status !== 'published' && (
+                      <PrimaryButton size="sm" Icon={Send} onClick={() => app.setSermonStatus(s.id, 'published')}>
+                        Publish
+                      </PrimaryButton>
                     )}
-                    {canApprove && s.status === 'published' && !canEdit && (
-                      <SecondaryButton size="sm" Icon={Undo2} onClick={() => setSendBack({ id: s.id, title: s.title, note: '' })}>
+                    {canEdit && s.status === 'published' && (
+                      <SecondaryButton size="sm" Icon={Undo2} onClick={() => app.setSermonStatus(s.id, 'draft')}>
                         Take down
-                      </SecondaryButton>
-                    )}
-                    {canEdit && s.status === 'draft' && (
-                      <SecondaryButton size="sm" Icon={Send} onClick={() => app.setSermonStatus(s.id, 'pending')}>
-                        Send for approval
                       </SecondaryButton>
                     )}
                     {canEdit && (
@@ -311,7 +287,7 @@ export const SermonsMgmtPage = () => {
         open={!!sermonForm}
         onClose={() => setSermonForm(null)}
         title={sermonForm?.id ? 'Edit sermon' : 'Add a sermon'}
-        intro={sermonForm?.status === 'published' ? 'This sermon is on the website. Your changes show straight away.' : 'Send it for approval when it is ready.'}
+        intro={sermonForm?.status === 'published' ? 'This sermon is on the website. Your changes show straight away.' : 'Publish puts it on the website straight away.'}
         wide
         footer={
           sermonForm?.status === 'published' ? (
@@ -324,7 +300,7 @@ export const SermonsMgmtPage = () => {
                 Save as draft
               </SecondaryButton>
               <PrimaryButton type="submit" form="sermon-form" Icon={Send} disabled={!sermonVideoOk}>
-                Send for approval
+                Publish
               </PrimaryButton>
             </>
           )
@@ -424,30 +400,6 @@ export const SermonsMgmtPage = () => {
       </Sheet>
 
       {/* ── Lead Pastor sends a sermon back with a note ── */}
-      <Sheet
-        open={!!sendBack}
-        onClose={() => setSendBack(null)}
-        title="Send back to the Media Team"
-        intro={sendBack ? `"${sendBack.title}" will move back to drafts and leave the website until it is approved again.` : undefined}
-        footer={
-          <PrimaryButton
-            Icon={Undo2}
-            onClick={() => {
-              if (!sendBack) return;
-              app.setSermonStatus(sendBack.id, 'draft', sendBack.note.trim());
-              setSendBack(null);
-            }}
-          >
-            Send back
-          </PrimaryButton>
-        }
-      >
-        {sendBack && (
-          <Field label="What should they change?" hint="optional" htmlFor="sb-note">
-            <textarea id="sb-note" rows={4} className={fieldCls} value={sendBack.note} onChange={(e) => setSendBack({ ...sendBack, note: e.target.value })} placeholder="e.g. Please correct the Bible reading to Romans 12:1" />
-          </Field>
-        )}
-      </Sheet>
 
       <ConfirmDialog
         open={!!toDelete}

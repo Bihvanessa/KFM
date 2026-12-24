@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { FINANCE_KINDS, type Permission } from '@kfm/shared';
 import { db } from '../db.js';
 import { audit, fail } from '../http.js';
-import { hasPermission, ROLE_LABEL } from '../roles.js';
+import { ROLE_LABEL } from '../roles.js';
 import { requirePermission, type AuthVars } from '../auth/guard.js';
 import { clean, day, email, hhmm, image, isResponse, link, phone, readBody, required, stamp, text, todayWat, validId } from './shared.js';
 import { dashboardBundle, out } from './read.js';
@@ -110,35 +110,25 @@ function crud(cfg: {
 }
 
 /**
- * Sermons and events: the team saves drafts and sends them for approval; only the Lead Pastor
- * publishes, or sends them back with a note.
+ * Sermons and events: the Media Team publishes straight away (no approval step), or keeps
+ * something as a draft and takes it off the website again.
  */
-function approvalRoute(cfg: { path: string; delegate: unknown; perm: Permission; what: string; team: string }) {
+function statusRoute(cfg: { path: string; delegate: unknown; perm: Permission; what: string }) {
   const d = model(cfg.delegate);
-  manageRoutes.post(`/${cfg.path}/:id/status`, requirePermission(cfg.perm, 'content.approve'), async (c) => {
-    const user = c.get('user');
+  manageRoutes.post(`/${cfg.path}/:id/status`, requirePermission(cfg.perm), async (c) => {
     const id = c.req.param('id');
     if (!validId(id)) return notFound(c, cfg.what);
-    const body = await readBody(c, z.object({ status: z.enum(['draft', 'pending', 'published']), note: text(1000).optional() }));
+    const body = await readBody(c, z.object({ status: z.enum(['draft', 'published']) }));
     if (isResponse(body)) return body;
-    const team = hasPermission(user.role, cfg.perm);
-    const approver = hasPermission(user.role, 'content.approve');
-    if (body.status === 'published' && !approver) return fail(c, 403, `Only the Lead Pastor can publish a ${cfg.what}. Send it for approval instead.`);
-    if (body.status === 'pending' && !team) return fail(c, 403, `The ${cfg.team} sends a ${cfg.what} for approval.`);
-
     const existing = await d.findUnique({ where: { id } });
     if (!existing) return notFound(c, cfg.what);
-    const row = await d.update({
-      where: { id },
-      data: { status: body.status, reviewNote: body.status === 'draft' && body.note ? body.note : null },
-    });
-    const action = { pending: `Sent ${cfg.what} for approval`, published: `Approved ${cfg.what}`, draft: body.note ? `Returned ${cfg.what}` : `Moved ${cfg.what} to drafts` }[body.status];
-    await audit(user, action, String(row.title), body.note || `Status: ${body.status}`);
+    const row = await d.update({ where: { id }, data: { status: body.status, reviewNote: null } });
+    await audit(c.get('user'), body.status === 'published' ? `Published ${cfg.what}` : `Took ${cfg.what} off the website`, String(row.title), `Status: ${body.status}`);
     return c.json({ item: clean(row) });
   });
 }
 
-/* ───────── Sermons & short clips (Media Team; the Lead Pastor approves) ───────── */
+/* ───────── Sermons & short clips (Media Team, published straight away) ───────── */
 
 const sermonFields = z.object({
   title: required(200),
@@ -152,7 +142,7 @@ const sermonFields = z.object({
   videoUrl: link.optional(),
   thumbnail: image.optional(),
   duration: text(40).optional(),
-  status: z.enum(['draft', 'pending']).optional(),
+  status: z.enum(['draft', 'published']).optional(),
 });
 crud({
   path: 'sermons',
@@ -161,10 +151,10 @@ crud({
   what: 'sermon',
   fields: sermonFields,
   fixed: ['status'],
-  onCreate: (c, b) => ({ speaker: b.speaker ?? '', description: b.description ?? '', status: b.status ?? 'pending', createdById: c.get('user').id }),
+  onCreate: (c, b) => ({ speaker: b.speaker ?? '', description: b.description ?? '', status: b.status ?? 'published', createdById: c.get('user').id }),
   name: (r) => String(r.title),
 });
-approvalRoute({ path: 'sermons', delegate: db.sermon, perm: 'sermons.manage', what: 'sermon', team: 'Media Team' });
+statusRoute({ path: 'sermons', delegate: db.sermon, perm: 'sermons.manage', what: 'sermon' });
 
 crud({
   path: 'clips',
@@ -186,7 +176,7 @@ crud({
   name: (r) => String(r.title),
 });
 
-/* ───────── Events (Media Team; the Lead Pastor approves) ───────── */
+/* ───────── Events (Media Team, published straight away) ───────── */
 
 crud({
   path: 'events',
@@ -204,13 +194,13 @@ crud({
     category: text(80).optional(),
     banner: image.optional(),
     maxCapacity: z.coerce.number().int().min(0).max(100_000).nullable().optional(),
-    status: z.enum(['draft', 'pending']).optional(),
+    status: z.enum(['draft', 'published']).optional(),
   }),
   fixed: ['status'],
-  onCreate: (c, b) => ({ location: b.location ?? '', description: b.description ?? '', status: b.status ?? 'pending', createdById: c.get('user').id }),
+  onCreate: (c, b) => ({ location: b.location ?? '', description: b.description ?? '', status: b.status ?? 'published', createdById: c.get('user').id }),
   name: (r) => String(r.title),
 });
-approvalRoute({ path: 'events', delegate: db.event, perm: 'events.manage', what: 'event', team: 'Media Team' });
+statusRoute({ path: 'events', delegate: db.event, perm: 'events.manage', what: 'event' });
 
 /* ───────── Event registrations (Secretariat; the Lead Pastor only reads) ───────── */
 

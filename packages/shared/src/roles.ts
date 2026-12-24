@@ -60,7 +60,7 @@ export type Permission =
   | 'devotionals.manage' // FR10
   | 'discipleship.manage'
   | 'prayer.manage'
-  | 'content.approve' // FR14
+  | 'content.approve' // FR14: reads announcements and devotionals (Media posts without approval)
   | 'donations.view' // FR13: read the church finances and reports
   | 'finance.manage' // record money in and out (Treasurer)
   | 'stats.view' // FR17
@@ -108,10 +108,10 @@ export const can = (role: Role | null | undefined, ...anyOf: Permission[]): bool
 export const DASHBOARD_SECTIONS = [
   { key: 'overview', label: 'Dashboard', path: '', anyOf: ['dashboard.view'] },
   { key: 'highlights', label: 'Homepage Highlights', path: 'highlights', anyOf: ['highlights.manage'] },
-  { key: 'sermons', label: 'Sermons', path: 'sermons', anyOf: ['sermons.manage', 'content.approve'] },
+  { key: 'sermons', label: 'Sermons', path: 'sermons', anyOf: ['sermons.manage'] },
   { key: 'livestream', label: 'Livestream', path: 'livestream', anyOf: ['livestream.manage'] },
   { key: 'gallery', label: 'Service Gallery', path: 'gallery', anyOf: ['gallery.manage'] },
-  { key: 'events', label: 'Events', path: 'events', anyOf: ['events.manage', 'content.approve'] },
+  { key: 'events', label: 'Events', path: 'events', anyOf: ['events.manage'] },
   { key: 'registrations', label: 'Event Registrations', path: 'registrations', anyOf: ['registrations.manage', 'registrations.view'] },
   { key: 'announcements', label: 'Announcements', path: 'announcements', anyOf: ['announcements.manage', 'content.approve'] },
   { key: 'messages', label: 'Contact Messages', path: 'messages', anyOf: ['contact.manage'] },

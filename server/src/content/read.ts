@@ -105,10 +105,11 @@ export async function dashboardBundle(user: User) {
   const jobs: Promise<void>[] = [];
   const add = (key: string, load: () => Promise<unknown>) => jobs.push(load().then((v) => void (bundle[key] = v)));
 
-  if (can('sermons.manage', 'content.approve'))
+  // Drafts are only for the Media Team (it publishes without an approval step)
+  if (can('sermons.manage'))
     add('sermons', async () => (await db.sermon.findMany({ orderBy: { date: 'desc' } })).map(out.sermon));
 
-  if (can('events.manage', 'content.approve'))
+  if (can('events.manage'))
     add('events', async () => (await db.event.findMany({ orderBy: { date: 'asc' } })).map(out.event));
 
   // People's names and numbers: only the Secretariat (and the Lead Pastor, read-only). The Media Team sees seat counts.

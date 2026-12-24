@@ -135,17 +135,16 @@ export const AppProvider = ({ children }) => {
     showToast('Signed out.', 'info');
   };
 
-  /* ───────── Sermons & short clips (Media Team; the Lead Pastor approves) ───────── */
+  /* ───────── Sermons & short clips (Media Team, published straight away) ───────── */
   const addSermon = (s) =>
     save('/sermons', 'POST', s, (r) => upsertIn('sermons', byDateDesc)(r.item), (r) =>
-      r.item.status === 'pending' ? 'Sermon sent to the Lead Pastor for approval.' : 'Sermon saved as a draft.',
+      r.item.status === 'published' ? 'Sermon published on the website.' : 'Sermon saved as a draft.',
     );
   const updateSermon = (id, s) => save(`/sermons/${id}`, 'PATCH', s, (r) => upsertIn('sermons', byDateDesc)(r.item), 'Sermon saved.');
-  const setSermonStatus = (id, status, note) =>
-    save(`/sermons/${id}/status`, 'POST', { status, note }, (r) => upsertIn('sermons', byDateDesc)(r.item), {
-      pending: 'Sent to the Lead Pastor for approval.',
-      published: 'Sermon approved and published.',
-      draft: note ? 'Sent back to the Media Team with your note.' : 'Moved back to drafts.',
+  const setSermonStatus = (id, status) =>
+    save(`/sermons/${id}/status`, 'POST', { status }, (r) => upsertIn('sermons', byDateDesc)(r.item), {
+      published: 'Sermon published on the website.',
+      draft: 'Taken off the website and kept as a draft.',
     }[status]);
   const deleteSermon = (id) => save(`/sermons/${id}`, 'DELETE', undefined, () => removeFrom('sermons', id), 'Sermon deleted.', 'warning');
 
@@ -153,18 +152,17 @@ export const AppProvider = ({ children }) => {
   const updateShortVideo = (id, clip) => save(`/clips/${id}`, 'PATCH', clip, (r) => upsertIn('shortVideos')(r.item), 'Clip updated.');
   const deleteShortVideo = (id) => save(`/clips/${id}`, 'DELETE', undefined, () => removeFrom('shortVideos', id), 'Clip removed.', 'warning');
 
-  /* ───────── Events (Media Team; the Lead Pastor approves) ───────── */
+  /* ───────── Events (Media Team, published straight away) ───────── */
   const byDateAsc = (a, b) => String(a.date).localeCompare(String(b.date));
   const addEvent = (e) =>
     save('/events', 'POST', e, (r) => upsertIn('events', byDateAsc)(r.item), (r) =>
-      r.item.status === 'pending' ? 'Event sent to the Lead Pastor for approval.' : 'Event saved as a draft.',
+      r.item.status === 'published' ? 'Event published on the website.' : 'Event saved as a draft.',
     );
   const updateEvent = (id, e) => save(`/events/${id}`, 'PATCH', e, (r) => upsertIn('events', byDateAsc)(r.item), 'Event saved.');
-  const setEventStatus = (id, status, note) =>
-    save(`/events/${id}/status`, 'POST', { status, note }, (r) => upsertIn('events', byDateAsc)(r.item), {
-      pending: 'Sent to the Lead Pastor for approval.',
-      published: 'Event approved and published.',
-      draft: note ? 'Sent back to the Media Team with your note.' : 'Moved back to drafts.',
+  const setEventStatus = (id, status) =>
+    save(`/events/${id}/status`, 'POST', { status }, (r) => upsertIn('events', byDateAsc)(r.item), {
+      published: 'Event published on the website.',
+      draft: 'Taken off the website and kept as a draft.',
     }[status]);
   const deleteEvent = (id) => save(`/events/${id}`, 'DELETE', undefined, () => removeFrom('events', id), 'Event deleted.', 'warning');
 

@@ -51,10 +51,10 @@ Import with the `@/` alias inside the website (`@/components/ui/Button`) and
 
 | Role | Dashboard sections |
 |---|---|
-| Media Team | Homepage Highlights (featured event + photo cards), Sermons, Events, Livestream, Service Gallery |
+| Media Team | Homepage Highlights (featured event + photo cards), Sermons, Events, Livestream, Service Gallery (publishes straight away, no approval) |
 | Secretary | Event Registrations (call, add by hand, check in at the door, remove, download), Announcements, Contact Messages |
 | Assistant Pastor | Appointments, Devotionals, Staff & Leadership (+ discipleship & prayer on overview) |
-| Senior Pastor | Overview stats, review/approve Sermons, Events, Announcements, Devotionals; Event Registrations and Finances (read only); Activity Logs |
+| Senior Pastor | Overview stats, reads Announcements and Devotionals; Event Registrations and Finances (read only); Activity Logs |
 | Treasurer | Finances: money in and out, monthly reports (download for the committee) |
 | System Admin | Worker Accounts, Activity Logs |
 

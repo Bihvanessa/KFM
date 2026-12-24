@@ -1,10 +1,10 @@
 import type { PublishStatus } from '@kfm/shared';
 import type { PillTone } from './kit';
 
-/** Label + calm colour for content that goes through the Lead Pastor's approval. */
+/** Label + calm colour for sermon and event status (older 'pending' items count as drafts). */
 export const PUBLISH_STATUS: Record<PublishStatus, { label: string; tone: PillTone }> = {
   published: { label: 'Published', tone: 'green' },
-  pending: { label: 'Waiting for approval', tone: 'amber' },
+  pending: { label: 'Draft', tone: 'neutral' },
   draft: { label: 'Draft', tone: 'neutral' },
 };
 

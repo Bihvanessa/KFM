@@ -1,9 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import {
   CalendarDays,
-  CheckCircle2,
-  Clock3,
   Globe2,
   MapPin,
   Pencil,
@@ -12,12 +9,12 @@ import {
   Ticket,
   Trash2,
   Undo2,
-  Users,
+  FilePen,
 } from 'lucide-react';
 import { can, type ChurchEvent, type PublishStatus, type Role } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatCard, StatusPill, rise } from '@/features/dashboard/ui/kit';
-import { fmtDate, PUBLISH_STATUS, to12h, to24h, todayIso } from '@/features/dashboard/ui/format';
+import { fmtDate, to12h, to24h, todayIso } from '@/features/dashboard/ui/format';
 import { ConfirmDialog, IconButton, PhotoPicker, PrimaryButton, SearchField, SecondaryButton, Sheet, Toggle } from '@/features/dashboard/ui/overlays';
 
 const CATEGORIES = ['Worship Service', 'Special', 'Conference', 'Bible Study', 'Prayer Meeting', 'Fellowship', 'Outreach'];
@@ -60,27 +57,23 @@ const DateTile = ({ date }: { date: string }) => {
   );
 };
 
-/** Media Team: church events on the website and the Lead Pastor's approval. The Secretariat manages who registers. */
+/** Media Team: church events on the website, published straight away. The Secretariat manages who registers. */
 export const EventsMgmtPage = () => {
   const app = useApp() as unknown as AppSlice;
   const { events, currentRole } = app;
   const canEdit = can(currentRole, 'events.manage');
-  const canApprove = can(currentRole, 'content.approve');
-  const seesPeople = can(currentRole, 'registrations.manage', 'registrations.view');
   const today = todayIso();
 
-  const [tab, setTab] = useState<'upcoming' | 'pending' | 'draft' | 'past'>(canApprove && !canEdit ? 'pending' : 'upcoming');
+  const [tab, setTab] = useState<'upcoming' | 'draft' | 'past'>('upcoming');
   const [query, setQuery] = useState('');
   const [form, setForm] = useState<EventForm | null>(null);
   const [toDelete, setToDelete] = useState<ChurchEvent | null>(null);
-  const [sendBack, setSendBack] = useState<{ id: string; title: string; note: string } | null>(null);
 
   const groups = useMemo(() => {
     const byDate = (a: ChurchEvent, b: ChurchEvent) => a.date.localeCompare(b.date);
     return {
       upcoming: events.filter((e) => e.status === 'published' && e.date >= today).sort(byDate),
-      pending: events.filter((e) => e.status === 'pending').sort(byDate),
-      draft: events.filter((e) => e.status === 'draft').sort(byDate),
+      draft: events.filter((e) => e.status !== 'published').sort(byDate),
       past: events.filter((e) => e.status === 'published' && e.date < today).sort((a, b) => b.date.localeCompare(a.date)),
     };
   }, [events, today]);
@@ -105,30 +98,23 @@ export const EventsMgmtPage = () => {
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    save(form?.status === 'published' ? 'published' : 'pending');
+    save('published');
   };
 
   const stats = [
     { label: 'Upcoming events', value: groups.upcoming.length, hint: next ? `Next: ${next.title}` : 'Nothing planned yet', Icon: CalendarDays },
     { label: 'Seats registered', value: seats, hint: 'For upcoming events', Icon: Ticket },
-    {
-      label: 'Waiting for approval',
-      value: groups.pending.length,
-      hint: canApprove ? 'Need your review' : 'With the Lead Pastor',
-      Icon: Clock3,
-    },
+    { label: 'Drafts', value: groups.draft.length, hint: 'Not on the website yet', Icon: FilePen },
+
   ];
 
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow={canEdit ? 'Media Team' : "Lead Pastor's review"}
+        eyebrow="Media Team"
         title="Events"
-        intro={
-          canEdit
-            ? 'Church events on the website and how many seats are taken. The Lead Pastor approves new events before they go up; the Secretariat looks after the people who register.'
-            : 'Events from the Media Team wait here for your approval before they appear on the website.'
-        }
+        intro="Church events on the website and how many seats are taken. An event goes up as soon as you publish it; the Secretariat looks after the people who register."
+
         actions={
           canEdit && (
             <PrimaryButton Icon={Plus} onClick={() => setForm(newEvent())}>
@@ -153,7 +139,6 @@ export const EventsMgmtPage = () => {
               onChange={setTab}
               tabs={[
                 { value: 'upcoming', label: 'Upcoming', count: groups.upcoming.length },
-                { value: 'pending', label: 'Waiting', count: groups.pending.length },
                 { value: 'draft', label: 'Drafts', count: groups.draft.length },
                 { value: 'past', label: 'Past', count: groups.past.length },
               ]}
@@ -165,7 +150,7 @@ export const EventsMgmtPage = () => {
         {shown.length === 0 ? (
           <EmptyState
             Icon={CalendarDays}
-            title={q ? 'No events match your search' : tab === 'pending' ? 'Nothing waiting for approval' : tab === 'draft' ? 'No drafts' : tab === 'past' ? 'No past events' : 'No upcoming events'}
+            title={q ? 'No events match your search' : tab === 'draft' ? 'No drafts' : tab === 'past' ? 'No past events' : 'No upcoming events'}
             action={
               canEdit && !q && tab === 'upcoming' ? (
                 <PrimaryButton Icon={Plus} onClick={() => setForm(newEvent())}>
@@ -178,7 +163,6 @@ export const EventsMgmtPage = () => {
           <ul className="divide-y divide-slate-100">
             {shown.map((e) => {
               const full = e.maxCapacity ? Math.min(100, Math.round((e.registeredCount / e.maxCapacity) * 100)) : 0;
-              const status = PUBLISH_STATUS[e.status];
               return (
                 <li key={e.id} className="flex flex-col gap-4 px-4 py-5 sm:p-5 lg:flex-row lg:items-center">
                   <div className="flex min-w-0 flex-1 gap-4">
@@ -187,9 +171,10 @@ export const EventsMgmtPage = () => {
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-semibold text-kfm-navy-ink">{e.title}</p>
                         {e.status !== 'published' && (
-                          <StatusPill tone={status.tone} dot>
-                            {status.label}
+                          <StatusPill tone="neutral" dot>
+                            Draft
                           </StatusPill>
+
                         )}
                         {e.category && <StatusPill tone="blue">{e.category}</StatusPill>}
                       </div>
@@ -213,37 +198,20 @@ export const EventsMgmtPage = () => {
                           </span>
                         </div>
                       ) : null}
-                      {e.reviewNote && e.status === 'draft' && (
-                        <p className="mt-3 rounded-xl bg-[#FBF3E2] px-3 py-2 text-[13px] text-[#7A560C]">
-                          <span className="font-semibold">Lead Pastor's note:</span> {e.reviewNote}
-                        </p>
-                      )}
+
                     </div>
                   </div>
 
                   <div className="flex shrink-0 flex-wrap items-center gap-2 sm:pl-20 lg:pl-0">
-                    {canApprove && e.status === 'pending' && (
-                      <>
-                        <SecondaryButton size="sm" Icon={Undo2} onClick={() => setSendBack({ id: e.id, title: e.title, note: '' })}>
-                          Send back
-                        </SecondaryButton>
-                        <PrimaryButton size="sm" Icon={CheckCircle2} onClick={() => app.setEventStatus(e.id, 'published')}>
-                          Approve
-                        </PrimaryButton>
-                      </>
+                    {canEdit && e.status !== 'published' && (
+                      <PrimaryButton size="sm" Icon={Send} onClick={() => app.setEventStatus(e.id, 'published')}>
+                        Publish
+                      </PrimaryButton>
                     )}
-                    {canEdit && e.status === 'draft' && (
-                      <SecondaryButton size="sm" Icon={Send} onClick={() => app.setEventStatus(e.id, 'pending')}>
-                        Send for approval
+                    {canEdit && e.status === 'published' && e.date >= today && (
+                      <SecondaryButton size="sm" Icon={Undo2} onClick={() => app.setEventStatus(e.id, 'draft')}>
+                        Take down
                       </SecondaryButton>
-                    )}
-                    {seesPeople && e.status === 'published' && (
-                      <Link
-                        to={`/dashboard/registrations?event=${e.id}`}
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-kfm-navy-ink ring-1 ring-slate-200 transition-all hover:ring-kfm-navy-ink"
-                      >
-                        <Users className="h-4 w-4" /> Registrations
-                      </Link>
                     )}
                     {canEdit && (
                       <>
@@ -264,7 +232,7 @@ export const EventsMgmtPage = () => {
         open={!!form}
         onClose={() => setForm(null)}
         title={form?.id ? 'Edit event' : 'Add an event'}
-        intro={form?.status === 'published' ? 'This event is on the website. Your changes show straight away.' : 'Send it for approval when it is ready.'}
+        intro={form?.status === 'published' ? 'This event is on the website. Your changes show straight away.' : 'Publish puts it on the website straight away, open for registration.'}
         wide
         footer={
           form?.status === 'published' ? (
@@ -277,7 +245,7 @@ export const EventsMgmtPage = () => {
                 Save as draft
               </SecondaryButton>
               <PrimaryButton type="submit" form="event-form" Icon={Send}>
-                Send for approval
+                Publish
               </PrimaryButton>
             </>
           )
@@ -343,31 +311,6 @@ export const EventsMgmtPage = () => {
         )}
       </Sheet>
 
-      {/* ── Lead Pastor sends back ── */}
-      <Sheet
-        open={!!sendBack}
-        onClose={() => setSendBack(null)}
-        title="Send back to the Media Team"
-        intro={sendBack ? `"${sendBack.title}" will move back to drafts until it is approved.` : undefined}
-        footer={
-          <PrimaryButton
-            Icon={Undo2}
-            onClick={() => {
-              if (!sendBack) return;
-              app.setEventStatus(sendBack.id, 'draft', sendBack.note.trim());
-              setSendBack(null);
-            }}
-          >
-            Send back
-          </PrimaryButton>
-        }
-      >
-        {sendBack && (
-          <Field label="What should they change?" hint="optional" htmlFor="ev-note">
-            <textarea id="ev-note" rows={4} className={fieldCls} value={sendBack.note} onChange={(e) => setSendBack({ ...sendBack, note: e.target.value })} placeholder="e.g. Please add the contact numbers" />
-          </Field>
-        )}
-      </Sheet>
 
       <ConfirmDialog open={!!toDelete} onClose={() => setToDelete(null)} onConfirm={() => toDelete && app.deleteEvent(toDelete.id)} title="Delete this event?">
         "{toDelete?.title}" will be removed from the website

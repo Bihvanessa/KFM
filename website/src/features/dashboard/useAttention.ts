@@ -54,27 +54,21 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
     const add = (item: AttentionItem | false) => item && items.push(item);
 
     if (role === ROLES.MEDIA) {
-      const sentBack = app.sermons.filter((s: any) => s.status === 'draft' && s.reviewNote);
-      add(sentBack.length > 0 && {
-        id: 'sermons-sent-back',
-        title: `${plural(sentBack.length, 'sermon')} sent back with a note`,
-        detail: `"${sentBack[0].title}": ${sentBack[0].reviewNote}`,
-        to: '/dashboard/sermons',
-        tone: 'urgent',
-      });
-      const eventsBack = app.events.filter((e: any) => e.status === 'draft' && e.reviewNote);
-      add(eventsBack.length > 0 && {
-        id: 'events-sent-back',
-        title: `${plural(eventsBack.length, 'event')} sent back with a note`,
-        detail: `"${eventsBack[0].title}": ${eventsBack[0].reviewNote}`,
-        to: '/dashboard/events',
-        tone: 'urgent',
-      });      const drafts = app.sermons.filter((s: any) => s.status === 'draft' && !s.reviewNote);
+      // Media publishes without approval: remind them of anything still kept as a draft
+      const drafts = app.sermons.filter((s: any) => s.status !== 'published');
       add(drafts.length > 0 && {
         id: 'sermon-drafts',
         title: `${plural(drafts.length, 'sermon')} still in draft`,
-        detail: 'Finish and send for approval so members can listen.',
+        detail: 'Publish when ready so members can listen.',
         to: '/dashboard/sermons',
+        tone: 'normal',
+      });
+      const eventDrafts = app.events.filter((e: any) => e.status !== 'published' && daysUntil(e.date) >= 0);
+      add(eventDrafts.length > 0 && {
+        id: 'event-drafts',
+        title: `${plural(eventDrafts.length, 'event')} not published yet`,
+        detail: `${eventDrafts.map((e: any) => e.title).join(', ')}. People can only register once it is published.`,
+        to: '/dashboard/events',
         tone: 'normal',
       });
       const keep = app.galleryRetentionSettings?.retentionDays ?? 30;
@@ -147,22 +141,6 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
     }
 
     if (role === ROLES.SENIOR_PASTOR) {
-      const sermons = app.sermons.filter((s: any) => s.status === 'pending');
-      const events = app.events.filter((e: any) => e.status === 'pending');
-      add(sermons.length > 0 && {
-        id: 'approve-sermons',
-        title: `${plural(sermons.length, 'sermon')} waiting for your approval`,
-        detail: sermons.map((s: any) => s.title).join(', '),
-        to: '/dashboard/sermons',
-        tone: 'urgent',
-      });
-      add(events.length > 0 && {
-        id: 'approve-events',
-        title: `${plural(events.length, 'event')} waiting for your approval`,
-        detail: events.map((e: any) => e.title).join(', '),
-        to: '/dashboard/events',
-        tone: 'urgent',
-      });
       // Requests to meet the Senior Pastor: shown for information, Pastoral Care replies
       const mine = (app.appointments ?? []).filter((a: any) => a.meetWith === APPOINTMENT_WITH[0]);
       const asked = mine.filter((a: any) => a.status === 'Pending');

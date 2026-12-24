@@ -85,7 +85,6 @@ function useRoleOverview(role: Role) {
   const money = (n: number) => `${n < 0 ? '−' : ''}${formatXAF(Math.abs(n))}`;
   const registrations = app.eventRegistrations ?? [];
   const upcomingIds = new Set(upcoming.map((e: any) => e.id));
-  const toApprove = app.sermons.filter((s: any) => s.status === 'pending').length + app.events.filter((e: any) => e.status === 'pending').length;
   const activeWorkers = workers.filter((w) => w.status === 'ACTIVE');
 
   switch (role) {
@@ -138,22 +137,16 @@ function useRoleOverview(role: Role) {
       };
     case ROLES.SENIOR_PASTOR:
       return {
-        intro: 'A view over the whole ministry: finances, content to approve and how the teams are doing.',
+        intro: 'A view over the whole ministry: finances, events, appointments and how the teams are doing.',
         stats: [
           { label: 'Money in this month', value: monthIn, unit: 'XAF', format: formatXAF, hint: `Out: ${formatXAF(monthOut)} XAF`, Icon: HandCoins, to: '/dashboard/finances' },
-          {
-            label: 'Waiting for approval',
-            value: toApprove,
-            hint: 'Sermons and events',
-            Icon: ShieldCheck,
-            to: app.sermons.some((s: any) => s.status === 'pending') || !app.events.some((e: any) => e.status === 'pending') ? '/dashboard/sermons' : '/dashboard/events',
-          },
+          { label: 'Asked to meet you', value: app.appointments.filter((a: any) => a.status === 'Pending').length, hint: 'Pastoral Care confirms the time', Icon: CalendarCheck, to: '/dashboard/appointments' },
           { label: 'Event registrations', value: sum(upcoming, (e) => e.registeredCount), hint: 'Seats for upcoming events', Icon: Ticket, to: '/dashboard/registrations' },
-          { label: 'Upcoming events', value: upcoming.length, hint: upcoming[0] ? `Next: ${upcoming[0].title}` : 'Nothing scheduled', Icon: CalendarDays, to: '/dashboard/events' },
+          { label: 'Upcoming events', value: upcoming.length, hint: upcoming[0] ? `Next: ${upcoming[0].title}` : 'Nothing scheduled', Icon: CalendarDays, to: '/dashboard/registrations' },
         ] as Stat[],
         actions: [
-          { label: 'Review sermons', to: '/dashboard/sermons', Icon: Mic },
-          { label: 'Review events', to: '/dashboard/events', Icon: CalendarDays },
+          { label: 'Event registrations', to: '/dashboard/registrations', Icon: ClipboardCheck },
+          { label: 'Appointments', to: '/dashboard/appointments', Icon: CalendarCheck },
           { label: 'Finance report', to: '/dashboard/finances', Icon: HandCoins },
           { label: 'Activity logs', to: '/dashboard/logs', Icon: ScrollText },
         ] as QuickAction[],
