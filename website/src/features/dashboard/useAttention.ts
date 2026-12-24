@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { APPOINTMENT_WITH, ROLES, type Role } from '@kfm/shared';
+import { APPOINTMENT_WITH, OPENING_BALANCE, ROLES, type FinanceEntry, type Role } from '@kfm/shared';
 import { to12h } from '@/features/dashboard/ui/format';
 import { useApp } from '@/app/AppContext';
 import { api } from '@/lib/api';
@@ -62,7 +62,14 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
         to: '/dashboard/sermons',
         tone: 'urgent',
       });
-      const drafts = app.sermons.filter((s: any) => s.status === 'draft' && !s.reviewNote);
+      const eventsBack = app.events.filter((e: any) => e.status === 'draft' && e.reviewNote);
+      add(eventsBack.length > 0 && {
+        id: 'events-sent-back',
+        title: `${plural(eventsBack.length, 'event')} sent back with a note`,
+        detail: `"${eventsBack[0].title}": ${eventsBack[0].reviewNote}`,
+        to: '/dashboard/events',
+        tone: 'urgent',
+      });      const drafts = app.sermons.filter((s: any) => s.status === 'draft' && !s.reviewNote);
       add(drafts.length > 0 && {
         id: 'sermon-drafts',
         title: `${plural(drafts.length, 'sermon')} still in draft`,
@@ -98,14 +105,7 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
         to: '/dashboard/messages',
         tone: 'urgent',
       });
-      const sentBack = app.events.filter((e: any) => e.status === 'draft' && e.reviewNote);
-      add(sentBack.length > 0 && {
-        id: 'events-sent-back',
-        title: `${plural(sentBack.length, 'event')} sent back with a note`,
-        detail: `"${sentBack[0].title}": ${sentBack[0].reviewNote}`,
-        to: '/dashboard/events',
-        tone: 'urgent',
-      });
+
       const soon = app.events.filter((e: any) => {
         const d = daysUntil(e.date);
         return e.status === 'published' && d >= 0 && d <= 7;
@@ -113,8 +113,8 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
       add(soon.length > 0 && {
         id: 'events-soon',
         title: `${plural(soon.length, 'event')} this week`,
-        detail: soon.map((e: any) => e.title).join(', '),
-        to: '/dashboard/events',
+        detail: `${soon.map((e: any) => `${e.title} (${e.registeredCount} seats)`).join(', ')}. Get the list ready for the door.`,
+        to: `/dashboard/registrations?event=${soon[0].id}`,
         tone: 'normal',
       });
     }
@@ -180,6 +180,37 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
         detail: `${asked.map((a: any) => a.name).join(', ')}. Pastoral Care will confirm the time.`,
         to: '/dashboard/appointments',
         tone: 'normal',
+      });
+    }
+
+    if (role === ROLES.TREASURER) {
+      const finance: FinanceEntry[] = app.finance ?? [];
+      const thisMonth = todayIso().slice(0, 7);
+      const month = finance.filter((e) => e.date.startsWith(thisMonth) && e.category !== OPENING_BALANCE);
+      const last = [...finance].sort((a, b) => b.date.localeCompare(a.date))[0];
+      const quiet = !last || daysUntil(last.date) < -7;
+      add(finance.length === 0 && {
+        id: 'finance-start',
+        title: 'Start the church books',
+        detail: `Record what the church has today as "${OPENING_BALANCE}", then each offering and payment.`,
+        to: '/dashboard/finances?new=income',
+        tone: 'normal',
+      });
+      add(finance.length > 0 && quiet && {
+        id: 'finance-quiet',
+        title: 'Nothing recorded for over a week',
+        detail: `The last record was on ${last!.date}. Add Sunday's offerings and any payments.`,
+        to: '/dashboard/finances?new=income',
+        tone: 'normal',
+      });
+      const inM = month.filter((e) => e.kind === 'income').reduce((s, e) => s + e.amount, 0);
+      const outM = month.filter((e) => e.kind === 'expense').reduce((s, e) => s + e.amount, 0);
+      add(outM > inM && {
+        id: 'finance-over',
+        title: 'More went out than came in this month',
+        detail: `${(outM - inM).toLocaleString('en-US')} XAF more spent than received so far.`,
+        to: '/dashboard/finances',
+        tone: 'urgent',
       });
     }
 

@@ -2,7 +2,8 @@ import {
   BookOpen,
   CalendarCheck,
   CalendarDays,
-  HandCoins,
+  ClipboardCheck,
+  Wallet,
   Images,
   Inbox,
   LayoutDashboard,
@@ -25,12 +26,13 @@ export const SECTION_ICONS: Record<DashboardSectionKey, LucideIcon> = {
   livestream: Radio,
   gallery: Images,
   events: CalendarDays,
+  registrations: ClipboardCheck,
   announcements: Megaphone,
   messages: Inbox,
   appointments: CalendarCheck,
   devotionals: BookOpen,
   staff: Users,
-  donations: HandCoins,
+  finances: Wallet,
   workers: UserCog,
   logs: ScrollText,
 };
@@ -41,6 +43,7 @@ export const TEAM_NAME: Record<Role, string> = {
   [ROLES.SECRETARY]: 'Secretariat',
   [ROLES.ASSISTANT_PASTOR]: 'Pastoral Care',
   [ROLES.SENIOR_PASTOR]: "Lead Pastor's Office",
+  [ROLES.TREASURER]: 'Treasury',
   [ROLES.SYSTEM_ADMIN]: 'System Administration',
 };
 

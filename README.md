@@ -36,7 +36,7 @@ KFM/
 ├─ packages/shared/         @kfm/shared — used by website AND the future mobile app
 │  └─ src/
 │     ├─ brand.ts           Official name & colours (never hard-code the church name)
-│     ├─ roles.ts           5 roles, permissions, dashboard sections per role
+│     ├─ roles.ts           6 roles, permissions, dashboard sections per role
 │     ├─ types.ts           One type per database table
 │     └─ schemas.ts         Zod validation for public forms (contact, registration, giving)
 ├─ design/                  Original Stitch design mock-ups (reference only)
@@ -51,10 +51,11 @@ Import with the `@/` alias inside the website (`@/components/ui/Button`) and
 
 | Role | Dashboard sections |
 |---|---|
-| Media Team | Homepage Highlights (featured event + photo cards), Sermons, Livestream, Service Gallery |
-| Secretary | Events, Announcements, Contact Messages |
+| Media Team | Homepage Highlights (featured event + photo cards), Sermons, Events, Livestream, Service Gallery |
+| Secretary | Event Registrations (call, add by hand, check in at the door, remove, download), Announcements, Contact Messages |
 | Assistant Pastor | Appointments, Devotionals, Staff & Leadership (+ discipleship & prayer on overview) |
-| Senior Pastor | Overview stats, review/approve Sermons, Events, Announcements, Devotionals; Giving & Finances; Activity Logs |
+| Senior Pastor | Overview stats, review/approve Sermons, Events, Announcements, Devotionals; Event Registrations and Finances (read only); Activity Logs |
+| Treasurer | Finances: money in and out, monthly reports (download for the committee) |
 | System Admin | Worker Accounts, Activity Logs |
 
 To change who can see what, edit `ROLE_PERMISSIONS` / `DASHBOARD_SECTIONS` in

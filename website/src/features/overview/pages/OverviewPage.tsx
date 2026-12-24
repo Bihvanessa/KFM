@@ -2,16 +2,21 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import {
+  ArrowDownLeft,
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   CalendarCheck,
   CalendarDays,
   CheckCircle2,
+  ClipboardCheck,
+  FileSpreadsheet,
   Flame,
   HandCoins,
   HandHeart,
   Images,
   Inbox,
+  Landmark,
   LayoutTemplate,
   Megaphone,
   Mic,
@@ -23,9 +28,10 @@ import {
   UserCheck,
   UserCog,
   Users,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { ROLES, type Role } from '@kfm/shared';
+import { OPENING_BALANCE, ROLES, type FinanceEntry, type Role } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { TEAM_NAME } from '@/features/dashboard/nav';
 import { useAttention, useWorkerSummary } from '@/features/dashboard/useAttention';
@@ -71,22 +77,30 @@ function useRoleOverview(role: Role) {
   const upcoming = app.events.filter((e: any) => e.status === 'published' && daysUntil(e.date) >= 0);
   const sum = (xs: any[], f: (x: any) => number) => xs.reduce((t, x) => t + (f(x) || 0), 0);
   const thisMonth = new Date().toLocaleDateString('en-CA').slice(0, 7);
-  const monthGifts = app.donations.filter((d: any) => d.date.startsWith(thisMonth) && /Completed|Audited/.test(d.status));
+  const finance: FinanceEntry[] = app.finance ?? [];
+  const month = finance.filter((e) => e.date.startsWith(thisMonth) && e.category !== OPENING_BALANCE);
+  const monthIn = sum(month.filter((e) => e.kind === 'income'), (e) => e.amount);
+  const monthOut = sum(month.filter((e) => e.kind === 'expense'), (e) => e.amount);
+  const balance = sum(finance, (e) => (e.kind === 'income' ? e.amount : -e.amount));
+  const money = (n: number) => `${n < 0 ? '−' : ''}${formatXAF(Math.abs(n))}`;
+  const registrations = app.eventRegistrations ?? [];
+  const upcomingIds = new Set(upcoming.map((e: any) => e.id));
   const toApprove = app.sermons.filter((s: any) => s.status === 'pending').length + app.events.filter((e: any) => e.status === 'pending').length;
   const activeWorkers = workers.filter((w) => w.status === 'ACTIVE');
 
   switch (role) {
     case ROLES.MEDIA:
       return {
-        intro: 'Sermons, livestream, gallery and what people see first on the homepage.',
+        intro: 'Sermons, events, livestream, gallery and what people see first on the homepage.',
         stats: [
           { label: 'Published sermons', value: app.sermons.filter((s: any) => s.status === 'published').length, hint: `${app.shortVideos.length} short clips`, Icon: Mic, to: '/dashboard/sermons' },
           { label: 'Gallery moments', value: app.galleryMoments.length, hint: 'Photos and videos from services', Icon: Images, to: '/dashboard/gallery' },
-          { label: 'Homepage cards', value: app.promoCards.length, hint: app.featuredEvent?.isVisible ? `Featuring ${app.featuredEvent.title}` : 'No featured event', Icon: LayoutTemplate, to: '/dashboard/highlights' },
+          { label: 'Upcoming events', value: upcoming.length, hint: `Seats taken: ${sum(upcoming, (e) => e.registeredCount)}`, Icon: CalendarDays, to: '/dashboard/events' },
           { label: 'Livestream', value: app.livestream?.isLive ? 'Live' : 'Offline', hint: app.livestream?.title, Icon: Radio, to: '/dashboard/livestream' },
         ] as Stat[],
         actions: [
           { label: 'Upload a sermon', to: '/dashboard/sermons', Icon: Upload },
+          { label: 'Create an event', to: '/dashboard/events', Icon: CalendarDays },
           { label: 'Add service photos', to: '/dashboard/gallery', Icon: Images },
           { label: 'Edit the homepage', to: '/dashboard/highlights', Icon: LayoutTemplate },
           { label: 'Livestream settings', to: '/dashboard/livestream', Icon: Radio },
@@ -94,15 +108,15 @@ function useRoleOverview(role: Role) {
       };
     case ROLES.SECRETARY:
       return {
-        intro: 'Events, registrations, announcements and messages from the website.',
+        intro: 'The people registered for events, announcements and messages from the website.',
         stats: [
-          { label: 'Upcoming events', value: upcoming.length, hint: upcoming[0] ? `Next: ${upcoming[0].title}` : 'Nothing scheduled', Icon: CalendarDays, to: '/dashboard/events' },
-          { label: 'Seats registered', value: sum(upcoming, (e) => e.registeredCount), hint: 'For upcoming events', Icon: Ticket, to: '/dashboard/events' },
+          { label: 'People registered', value: registrations.filter((r: any) => upcomingIds.has(r.eventId)).length, hint: `For ${upcoming.length} upcoming event${upcoming.length === 1 ? '' : 's'}`, Icon: ClipboardCheck, to: '/dashboard/registrations' },
+          { label: 'Seats taken', value: sum(upcoming, (e) => e.registeredCount), hint: upcoming[0] ? `Next: ${upcoming[0].title}` : 'Nothing scheduled', Icon: Ticket, to: '/dashboard/registrations' },
           { label: 'New messages', value: app.contactMessages.filter((m: any) => m.status === 'New').length, hint: `${app.contactMessages.length} in the inbox`, Icon: Inbox, to: '/dashboard/messages' },
           { label: 'Announcements', value: app.announcements.filter((a: any) => a.status === 'active').length, hint: 'Currently showing', Icon: Megaphone, to: '/dashboard/announcements' },
         ] as Stat[],
         actions: [
-          { label: 'Create an event', to: '/dashboard/events', Icon: CalendarDays },
+          { label: 'Event registrations', to: '/dashboard/registrations', Icon: ClipboardCheck },
           { label: 'Post an announcement', to: '/dashboard/announcements', Icon: Megaphone },
           { label: 'Open the inbox', to: '/dashboard/messages', Icon: Inbox },
         ] as QuickAction[],
@@ -124,9 +138,9 @@ function useRoleOverview(role: Role) {
       };
     case ROLES.SENIOR_PASTOR:
       return {
-        intro: 'A view over the whole ministry: giving, content to approve and how the teams are doing.',
+        intro: 'A view over the whole ministry: finances, content to approve and how the teams are doing.',
         stats: [
-          { label: 'Giving this month', value: sum(monthGifts, (d) => d.amount), unit: 'XAF', format: formatXAF, hint: `${monthGifts.length} gifts`, Icon: HandCoins, to: '/dashboard/donations' },
+          { label: 'Money in this month', value: monthIn, unit: 'XAF', format: formatXAF, hint: `Out: ${formatXAF(monthOut)} XAF`, Icon: HandCoins, to: '/dashboard/finances' },
           {
             label: 'Waiting for approval',
             value: toApprove,
@@ -134,14 +148,29 @@ function useRoleOverview(role: Role) {
             Icon: ShieldCheck,
             to: app.sermons.some((s: any) => s.status === 'pending') || !app.events.some((e: any) => e.status === 'pending') ? '/dashboard/sermons' : '/dashboard/events',
           },
-          { label: 'Event registrations', value: sum(upcoming, (e) => e.registeredCount), hint: 'For upcoming events', Icon: Ticket, to: '/dashboard/events' },
+          { label: 'Event registrations', value: sum(upcoming, (e) => e.registeredCount), hint: 'Seats for upcoming events', Icon: Ticket, to: '/dashboard/registrations' },
           { label: 'Upcoming events', value: upcoming.length, hint: upcoming[0] ? `Next: ${upcoming[0].title}` : 'Nothing scheduled', Icon: CalendarDays, to: '/dashboard/events' },
         ] as Stat[],
         actions: [
           { label: 'Review sermons', to: '/dashboard/sermons', Icon: Mic },
           { label: 'Review events', to: '/dashboard/events', Icon: CalendarDays },
-          { label: 'Giving report', to: '/dashboard/donations', Icon: HandCoins },
+          { label: 'Finance report', to: '/dashboard/finances', Icon: HandCoins },
           { label: 'Activity logs', to: '/dashboard/logs', Icon: ScrollText },
+        ] as QuickAction[],
+      };
+    case ROLES.TREASURER:
+      return {
+        intro: 'Every offering, tithe and gift that comes in, every payment that goes out, and the reports.',
+        stats: [
+          { label: 'Money in this month', value: monthIn, unit: 'XAF', format: formatXAF, hint: `${month.filter((e) => e.kind === 'income').length} records`, Icon: ArrowDownLeft, to: '/dashboard/finances' },
+          { label: 'Money out this month', value: monthOut, unit: 'XAF', format: formatXAF, hint: `${month.filter((e) => e.kind === 'expense').length} records`, Icon: ArrowUpRight, to: '/dashboard/finances' },
+          { label: 'Difference', value: money(monthIn - monthOut), unit: 'XAF', hint: 'This month', Icon: Wallet, to: '/dashboard/finances' },
+          { label: 'Recorded balance', value: money(balance), unit: 'XAF', hint: 'Everything recorded so far', Icon: Landmark, to: '/dashboard/finances' },
+        ] as Stat[],
+        actions: [
+          { label: 'Record money in', to: '/dashboard/finances?new=income', Icon: ArrowDownLeft },
+          { label: 'Record money out', to: '/dashboard/finances?new=expense', Icon: ArrowUpRight },
+          { label: 'Finance report', to: '/dashboard/finances', Icon: FileSpreadsheet },
         ] as QuickAction[],
       };
     default:
@@ -232,7 +261,7 @@ export const OverviewPage = () => {
   const role = app.currentRole as Role;
   const { intro, stats, actions } = useRoleOverview(role);
   const attention = useAttention(role);
-  const ownTeamOnly = role === ROLES.MEDIA || role === ROLES.SECRETARY || role === ROLES.ASSISTANT_PASTOR;
+  const ownTeamOnly = role === ROLES.MEDIA || role === ROLES.SECRETARY || role === ROLES.ASSISTANT_PASTOR || role === ROLES.TREASURER;
   // From the server's activity log: the Lead Pastor and System Admin see everything; teams see their own changes
   const serverLog = useQuery({
     queryKey: ['logs', 'overview', ownTeamOnly],

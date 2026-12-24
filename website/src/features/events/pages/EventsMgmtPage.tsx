@@ -1,9 +1,9 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import {
   CalendarDays,
   CheckCircle2,
   Clock3,
-  Download,
   Globe2,
   MapPin,
   Pencil,
@@ -14,10 +14,10 @@ import {
   Undo2,
   Users,
 } from 'lucide-react';
-import { can, type ChurchEvent, type EventRegistration, type PublishStatus, type Role } from '@kfm/shared';
+import { can, type ChurchEvent, type PublishStatus, type Role } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatCard, StatusPill, rise } from '@/features/dashboard/ui/kit';
-import { downloadCsv, fmtDate, PUBLISH_STATUS, timeAgo, to12h, to24h, todayIso } from '@/features/dashboard/ui/format';
+import { fmtDate, PUBLISH_STATUS, to12h, to24h, todayIso } from '@/features/dashboard/ui/format';
 import { ConfirmDialog, IconButton, PhotoPicker, PrimaryButton, SearchField, SecondaryButton, Sheet, Toggle } from '@/features/dashboard/ui/overlays';
 
 const CATEGORIES = ['Worship Service', 'Special', 'Conference', 'Bible Study', 'Prayer Meeting', 'Fellowship', 'Outreach'];
@@ -40,7 +40,6 @@ const newEvent = (): EventForm => ({
 interface AppSlice {
   currentRole: Role;
   events: ChurchEvent[];
-  eventRegistrations: EventRegistration[];
   addEvent: (e: Partial<ChurchEvent>) => void;
   updateEvent: (id: string, e: Partial<ChurchEvent>) => void;
   deleteEvent: (id: string) => void;
@@ -61,18 +60,18 @@ const DateTile = ({ date }: { date: string }) => {
   );
 };
 
-/** Secretariat: church events on the website, their registrations, and the Lead Pastor's approval. */
+/** Media Team: church events on the website and the Lead Pastor's approval. The Secretariat manages who registers. */
 export const EventsMgmtPage = () => {
   const app = useApp() as unknown as AppSlice;
-  const { events, eventRegistrations, currentRole } = app;
+  const { events, currentRole } = app;
   const canEdit = can(currentRole, 'events.manage');
   const canApprove = can(currentRole, 'content.approve');
+  const seesPeople = can(currentRole, 'registrations.manage', 'registrations.view');
   const today = todayIso();
 
   const [tab, setTab] = useState<'upcoming' | 'pending' | 'draft' | 'past'>(canApprove && !canEdit ? 'pending' : 'upcoming');
   const [query, setQuery] = useState('');
   const [form, setForm] = useState<EventForm | null>(null);
-  const [regsFor, setRegsFor] = useState<ChurchEvent | null>(null);
   const [toDelete, setToDelete] = useState<ChurchEvent | null>(null);
   const [sendBack, setSendBack] = useState<{ id: string; title: string; note: string } | null>(null);
 
@@ -90,8 +89,6 @@ export const EventsMgmtPage = () => {
   const shown = groups[tab].filter((e) => !q || [e.title, e.location, e.category].some((v) => v?.toLowerCase().includes(q)));
   const seats = groups.upcoming.reduce((n, e) => n + e.registeredCount, 0);
   const next = groups.upcoming[0];
-
-  const regs = regsFor ? eventRegistrations.filter((r) => r.eventId === regsFor.id) : [];
 
   /* ── Saving ── */
   const save = (status: PublishStatus) => {
@@ -111,12 +108,6 @@ export const EventsMgmtPage = () => {
     save(form?.status === 'published' ? 'published' : 'pending');
   };
 
-  const exportList = (ev: ChurchEvent) =>
-    downloadCsv(`${ev.title.replace(/[^\w]+/g, '-')}-registrations.csv`, [
-      ['Name', 'Phone', 'Email', 'Seats', 'Registered on'],
-      ...eventRegistrations.filter((r) => r.eventId === ev.id).map((r) => [r.name, r.phone ?? '', r.email, r.tickets, r.registeredAt]),
-    ]);
-
   const stats = [
     { label: 'Upcoming events', value: groups.upcoming.length, hint: next ? `Next: ${next.title}` : 'Nothing planned yet', Icon: CalendarDays },
     { label: 'Seats registered', value: seats, hint: 'For upcoming events', Icon: Ticket },
@@ -131,12 +122,12 @@ export const EventsMgmtPage = () => {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow={canEdit ? 'Secretariat' : "Lead Pastor's review"}
+        eyebrow={canEdit ? 'Media Team' : "Lead Pastor's review"}
         title="Events"
         intro={
           canEdit
-            ? 'Church events on the website and who has registered. The Lead Pastor approves new events before they go up.'
-            : 'Events from the Secretariat wait here for your approval before they appear on the website.'
+            ? 'Church events on the website and how many seats are taken. The Lead Pastor approves new events before they go up; the Secretariat looks after the people who register.'
+            : 'Events from the Media Team wait here for your approval before they appear on the website.'
         }
         actions={
           canEdit && (
@@ -246,10 +237,13 @@ export const EventsMgmtPage = () => {
                         Send for approval
                       </SecondaryButton>
                     )}
-                    {e.status === 'published' && (
-                      <SecondaryButton size="sm" Icon={Users} onClick={() => setRegsFor(e)}>
-                        Registrations
-                      </SecondaryButton>
+                    {seesPeople && e.status === 'published' && (
+                      <Link
+                        to={`/dashboard/registrations?event=${e.id}`}
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-kfm-navy-ink ring-1 ring-slate-200 transition-all hover:ring-kfm-navy-ink"
+                      >
+                        <Users className="h-4 w-4" /> Registrations
+                      </Link>
                     )}
                     {canEdit && (
                       <>
@@ -349,56 +343,11 @@ export const EventsMgmtPage = () => {
         )}
       </Sheet>
 
-      {/* ── Who registered ── */}
-      <Sheet
-        open={!!regsFor}
-        onClose={() => setRegsFor(null)}
-        title="Registrations"
-        intro={regsFor ? `${regsFor.title} · ${fmtDate(regsFor.date)} · ${regsFor.registeredCount} seats taken` : undefined}
-        footer={
-          regs.length > 0 &&
-          regsFor && (
-            <PrimaryButton Icon={Download} onClick={() => exportList(regsFor)}>
-              Download list (Excel)
-            </PrimaryButton>
-          )
-        }
-      >
-        {regs.length === 0 ? (
-          <EmptyState Icon={Users} title="No online registrations yet">
-            People who register on the website will appear here.
-          </EmptyState>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {regs.map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-4 py-4 first:pt-0">
-                <div className="min-w-0">
-                  <p className="font-semibold text-kfm-navy-ink">{r.name}</p>
-                  <p className="mt-0.5 truncate text-sm text-slate-500">
-                    {r.phone ? (
-                      <a href={`tel:${r.phone.replace(/\s/g, '')}`} className="hover:text-kfm-navy-ink">
-                        {r.phone}
-                      </a>
-                    ) : (
-                      r.email
-                    )}{' '}
-                    · {timeAgo(r.registeredAt)}
-                  </p>
-                </div>
-                <StatusPill tone="blue">
-                  {r.tickets} seat{r.tickets === 1 ? '' : 's'}
-                </StatusPill>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Sheet>
-
       {/* ── Lead Pastor sends back ── */}
       <Sheet
         open={!!sendBack}
         onClose={() => setSendBack(null)}
-        title="Send back to the Secretariat"
+        title="Send back to the Media Team"
         intro={sendBack ? `"${sendBack.title}" will move back to drafts until it is approved.` : undefined}
         footer={
           <PrimaryButton

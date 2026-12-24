@@ -10,6 +10,7 @@ export const ROLES = {
   SECRETARY: 'Secretary',
   ASSISTANT_PASTOR: 'Assistant Pastor',
   SENIOR_PASTOR: 'Senior Pastor',
+  TREASURER: 'Treasurer',
   SYSTEM_ADMIN: 'System Admin',
 } as const;
 
@@ -21,6 +22,7 @@ export const ROLE_DB_VALUE: Record<Role, string> = {
   [ROLES.SECRETARY]: 'secretary',
   [ROLES.ASSISTANT_PASTOR]: 'assistant_pastor',
   [ROLES.SENIOR_PASTOR]: 'senior_pastor',
+  [ROLES.TREASURER]: 'treasurer',
   [ROLES.SYSTEM_ADMIN]: 'system_admin',
 };
 
@@ -34,6 +36,7 @@ export const DEPARTMENTS = {
   SANCTUARY: 'Sanctuary Care & Hospitality',
   PASTORAL: 'Pastoral & Discipleship',
   EXECUTIVE: 'Executive Leadership',
+  FINANCE: 'Finance & Treasury',
   ADMIN: 'System Administration',
 } as const;
 
@@ -48,7 +51,8 @@ export type Permission =
   | 'appointments.manage' // pastoral appointment bookings
   | 'appointments.view' // read-only: requests made to meet the Senior Pastor
   | 'events.manage' // FR06
-  | 'registrations.view' // FR07
+  | 'registrations.view' // FR07: read the people registered for events
+  | 'registrations.manage' // check people in, add by hand, remove (frees the seats)
   | 'announcements.manage' // FR08
   | 'contact.manage' // FR11
   | 'partners.manage'
@@ -57,21 +61,15 @@ export type Permission =
   | 'discipleship.manage'
   | 'prayer.manage'
   | 'content.approve' // FR14
-  | 'donations.view' // FR13
+  | 'donations.view' // FR13: read the church finances and reports
+  | 'finance.manage' // record money in and out (Treasurer)
   | 'stats.view' // FR17
   | 'workers.manage' // FR15
   | 'logs.view'; // FR16
 
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  [ROLES.MEDIA]: ['dashboard.view', 'highlights.manage', 'sermons.manage', 'livestream.manage', 'gallery.manage'],
-  [ROLES.SECRETARY]: [
-    'dashboard.view',
-    'events.manage',
-    'registrations.view',
-    'announcements.manage',
-    'contact.manage',
-    'partners.manage',
-  ],
+  [ROLES.MEDIA]: ['dashboard.view', 'highlights.manage', 'sermons.manage', 'events.manage', 'livestream.manage', 'gallery.manage'],
+  [ROLES.SECRETARY]: ['dashboard.view', 'registrations.manage', 'announcements.manage', 'contact.manage', 'partners.manage'],
   [ROLES.ASSISTANT_PASTOR]: [
     'dashboard.view',
     'appointments.manage',
@@ -89,6 +87,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'appointments.view',
     'logs.view',
   ],
+  [ROLES.TREASURER]: ['dashboard.view', 'finance.manage', 'donations.view'],
   [ROLES.SYSTEM_ADMIN]: ['dashboard.view', 'workers.manage', 'logs.view'],
 };
 
@@ -113,12 +112,13 @@ export const DASHBOARD_SECTIONS = [
   { key: 'livestream', label: 'Livestream', path: 'livestream', anyOf: ['livestream.manage'] },
   { key: 'gallery', label: 'Service Gallery', path: 'gallery', anyOf: ['gallery.manage'] },
   { key: 'events', label: 'Events', path: 'events', anyOf: ['events.manage', 'content.approve'] },
+  { key: 'registrations', label: 'Event Registrations', path: 'registrations', anyOf: ['registrations.manage', 'registrations.view'] },
   { key: 'announcements', label: 'Announcements', path: 'announcements', anyOf: ['announcements.manage', 'content.approve'] },
   { key: 'messages', label: 'Contact Messages', path: 'messages', anyOf: ['contact.manage'] },
   { key: 'appointments', label: 'Appointments', path: 'appointments', anyOf: ['appointments.manage', 'appointments.view'] },
   { key: 'devotionals', label: 'Devotionals', path: 'devotionals', anyOf: ['devotionals.manage', 'content.approve'] },
   { key: 'staff', label: 'Staff & Leadership', path: 'staff', anyOf: ['staff.manage'] },
-  { key: 'donations', label: 'Giving & Finances', path: 'donations', anyOf: ['donations.view'] },
+  { key: 'finances', label: 'Finances', path: 'finances', anyOf: ['finance.manage', 'donations.view'] },
   { key: 'workers', label: 'Worker Accounts', path: 'workers', anyOf: ['workers.manage'] },
   { key: 'logs', label: 'Activity Logs', path: 'logs', anyOf: ['logs.view'] },
 ] as const satisfies readonly {

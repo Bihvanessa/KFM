@@ -25,6 +25,7 @@ enum Role {
   SECRETARY         // Secretary
   ASSISTANT_PASTOR  // Assistant Pastor
   SENIOR_PASTOR     // Senior Pastor
+  TREASURER         // Treasurer (church finances)
   SYSTEM_ADMIN      // System Admin
 }
 
@@ -286,6 +287,8 @@ model EventRegistration {
   phone        String   @default("")
   tickets      Int      @default(1)
   registeredAt DateTime @default(now())
+  checkedInAt  DateTime? // ticked in at the door by the Secretariat
+  addedBy      String   @default("") // worker's name when added by hand (phone call, walk-in)
 
   @@index([eventId])
   @@index([email])
@@ -493,6 +496,26 @@ model Partner {
 // ─────────────────────────── Giving ───────────────────────────
 
 /// Created as PENDING when a gift starts; only the server marks it COMPLETED after Fapshi confirms it.
+/// Money in and out, recorded by the Treasurer. Online gifts stay in `donations` and are added
+/// to the reports once confirmed.
+model FinanceEntry {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  kind         String // income | expense
+  date         String // YYYY-MM-DD
+  amount       Int // XAF has no minor unit
+  category     String
+  party        String   @default("") // from whom (income) / paid to (expense)
+  method       String   @default("Cash")
+  reference    String   @default("") // receipt or transaction number
+  note         String   @default("")
+  recordedById String?  @db.ObjectId
+  recordedBy   String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([date])
+  @@map("finance_entries")
+}
 model Donation {
   id              String         @id @default(auto()) @map("_id") @db.ObjectId
   donorName       String

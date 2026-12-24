@@ -20,6 +20,7 @@ const ACCOUNTS: { name: string; email: string; role: Role; department: string }[
   { name: 'Brenda Nkem', email: 'secretary@kfm.test', role: 'SECRETARY', department: 'Secretariat & Records' },
   { name: 'Pastor Mary Fon', email: 'pastoral@kfm.test', role: 'ASSISTANT_PASTOR', department: 'Pastoral & Discipleship' },
   { name: 'Lead Pastor (test)', email: 'pastor@kfm.test', role: 'SENIOR_PASTOR', department: 'Executive Leadership' },
+  { name: 'Treasurer (test)', email: 'treasurer@kfm.test', role: 'TREASURER', department: 'Finance & Treasury' },
   { name: 'Admin (test)', email: 'admin@kfm.test', role: 'SYSTEM_ADMIN', department: 'System Administration' },
 ];
 

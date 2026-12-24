@@ -2,7 +2,6 @@ import React, { createContext, useCallback, useContext, useMemo, useRef, useStat
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth';
 import { api } from '@/lib/api';
-import { initialDonations, donationStats } from '@/features/giving/data/mockDonations';
 import { getMomentAgeDays } from '@/features/gallery/data/mockGallery';
 import { ROLES, DEPARTMENTS } from '@/features/workers/data/mockUsers';
 
@@ -15,7 +14,7 @@ import { ROLES, DEPARTMENTS } from '@/features/workers/data/mockUsers';
  * - Every change goes to the server first; the page updates when the server says it is saved.
  *   The server checks the worker's role on every change, so nothing here decides access.
  *
- * Still sample data for now: gifts (online giving with Fapshi comes later).
+ * Finances: the Treasurer's records; online gifts (Fapshi, later) are added by the server once confirmed.
  */
 const AppContext = createContext();
 
@@ -33,6 +32,7 @@ const EMPTY = {
   promoCards: [],
   appointments: [],
   contactMessages: [],
+  finance: [],
   galleryMoments: [],
   galleryRetentionSettings: { autoDeleteEnabled: true, retentionDays: 30, allowPermanentPreserve: true },
   featuredEvent: { isVisible: false, eyebrow: '', title: '', date: '2000-01-01', startTime: '00:00', venue: '', poster: '' },
@@ -60,9 +60,6 @@ export const AppProvider = ({ children }) => {
   });
 
   const data = useMemo(() => ({ ...EMPTY, ...(site.data ?? {}), ...(dash.data ?? {}) }), [site.data, dash.data]);
-
-  // Gifts stay sample data until online giving is connected
-  const [donations, setDonations] = useState(initialDonations);
 
   // Audio player state
   const [activeAudio, setActiveAudio] = useState(null); // { title, speaker, audioUrl, isPlaying }
@@ -156,7 +153,7 @@ export const AppProvider = ({ children }) => {
   const updateShortVideo = (id, clip) => save(`/clips/${id}`, 'PATCH', clip, (r) => upsertIn('shortVideos')(r.item), 'Clip updated.');
   const deleteShortVideo = (id) => save(`/clips/${id}`, 'DELETE', undefined, () => removeFrom('shortVideos', id), 'Clip removed.', 'warning');
 
-  /* ───────── Events (Secretariat; the Lead Pastor approves) ───────── */
+  /* ───────── Events (Media Team; the Lead Pastor approves) ───────── */
   const byDateAsc = (a, b) => String(a.date).localeCompare(String(b.date));
   const addEvent = (e) =>
     save('/events', 'POST', e, (r) => upsertIn('events', byDateAsc)(r.item), (r) =>
@@ -167,7 +164,7 @@ export const AppProvider = ({ children }) => {
     save(`/events/${id}/status`, 'POST', { status, note }, (r) => upsertIn('events', byDateAsc)(r.item), {
       pending: 'Sent to the Lead Pastor for approval.',
       published: 'Event approved and published.',
-      draft: note ? 'Sent back to the Secretariat with your note.' : 'Moved back to drafts.',
+      draft: note ? 'Sent back to the Media Team with your note.' : 'Moved back to drafts.',
     }[status]);
   const deleteEvent = (id) => save(`/events/${id}`, 'DELETE', undefined, () => removeFrom('events', id), 'Event deleted.', 'warning');
 
@@ -238,23 +235,33 @@ export const AppProvider = ({ children }) => {
   };
   const updateAppointmentStatus = (id, status) => updateAppointment(id, { status });
 
-  /* ───────── Gifts (sample data until online giving is connected) ───────── */
-  const addDonation = (formData) => {
-    const gift = {
-      id: `trx-${Date.now()}`,
-      donorName: formData.donorName || 'Congregational Offering',
-      donorEmail: formData.donorEmail || '',
-      amount: Number(formData.amount),
-      currency: 'XAF',
-      purpose: formData.purpose || 'Tithes & General Offering',
-      paymentMethod: formData.paymentMethod || 'Bank Transfer / Mobile Money',
-      date: formData.date || new Date().toISOString().substring(0, 10),
-      status: 'Audited',
-    };
-    setDonations((prev) => [gift, ...prev]);
-    showToast(`${gift.amount.toLocaleString()} XAF recorded under ${gift.purpose}.`);
-    return gift;
-  };
+  /* ───────── Event registrations (Secretariat) ───────── */
+  const setSeats = (eventId, registeredCount) =>
+    patch('events', (list) => list.map((e) => (e.id === eventId ? { ...e, registeredCount } : e)));
+  /** Someone who registered by phone or at the door. */
+  const addRegistration = (r) =>
+    save('/registrations', 'POST', r, (res) => {
+      patch('eventRegistrations', (list) => [res.registration, ...list]);
+      setSeats(r.eventId, res.registeredCount);
+    }, (res) => `${res.registration.name} added to ${res.registration.eventTitle}.`);
+  /** Ticked in at the door (quiet: no message, it happens many times in a row). */
+  const setCheckedIn = (id, checkedIn) =>
+    save(`/registrations/${id}`, 'PATCH', { checkedIn }, (res) => upsertIn('eventRegistrations')(res.registration));
+  const removeRegistration = (id) =>
+    save(`/registrations/${id}`, 'DELETE', undefined, (res) => {
+      removeFrom('eventRegistrations', id);
+      setSeats(res.eventId, res.registeredCount);
+    }, 'Registration removed. The seats are free again.', 'warning');
+
+  /* ───────── Finances (Treasurer; the Lead Pastor only reads) ───────── */
+  const byEntryDate = (a, b) => String(b.date).localeCompare(String(a.date)) || String(b.recordedAt).localeCompare(String(a.recordedAt));
+  const money = (n) => `${Number(n).toLocaleString('en-US')} XAF`;
+  const addFinance = (e) =>
+    save('/finance', 'POST', e, (r) => upsertIn('finance', byEntryDate)(r.item), (r) =>
+      `${r.item.kind === 'expense' ? 'Money out' : 'Money in'} recorded: ${money(r.item.amount)}, ${r.item.category}.`,
+    );
+  const updateFinance = (id, e) => save(`/finance/${id}`, 'PATCH', e, (r) => upsertIn('finance', byEntryDate)(r.item), 'Record saved.');
+  const deleteFinance = (id) => save(`/finance/${id}`, 'DELETE', undefined, () => removeFrom('finance', id), 'Record deleted.', 'warning');
 
   /* ───────── Staff & leadership (Pastoral Care) ───────── */
   const byOrderStaff = (a, b) => a.displayOrder - b.displayOrder;
@@ -371,6 +378,9 @@ export const AppProvider = ({ children }) => {
       setEventStatus,
       deleteEvent,
       registerForEvent,
+      addRegistration,
+      setCheckedIn,
+      removeRegistration,
       staff: data.staff,
       addStaff,
       updateStaff,
@@ -387,10 +397,11 @@ export const AppProvider = ({ children }) => {
       updateAnnouncement,
       deleteAnnouncement,
 
-      // Gifts (sample data until online giving is connected)
-      donations,
-      addDonation,
-      donationStats,
+      // Finances
+      finance: data.finance,
+      addFinance,
+      updateFinance,
+      deleteFinance,
 
       // Homepage highlights & appointments
       featuredEvent: data.featuredEvent,

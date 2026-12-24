@@ -98,6 +98,10 @@ export interface EventRegistration {
   phone?: string;
   tickets: number;
   registeredAt: ISODateTime;
+  /** When the person arrived (ticked in at the door by the Secretariat) */
+  checkedInAt?: ISODateTime | null;
+  /** Added by the Secretariat (phone call, walk-in) rather than on the website */
+  addedBy?: string;
 }
 
 /** staff */
@@ -168,6 +172,25 @@ export interface Donation {
   status: DonationStatus;
   /** Fapshi transaction id — set only by the server */
   providerTransId?: string;
+}
+
+/** finance_entries: money in and out recorded by the Treasurer (online gifts are added read-only) */
+export interface FinanceEntry {
+  id: ID;
+  kind: 'income' | 'expense';
+  date: ISODate;
+  amount: number;
+  category: string;
+  /** Who it came from (money in) or who was paid (money out) */
+  party: string;
+  method: string;
+  /** Receipt or transaction number */
+  reference: string;
+  note: string;
+  recordedBy: string;
+  recordedAt: ISODateTime;
+  /** True for a confirmed online gift: shown in the reports, never edited by hand */
+  online?: boolean;
 }
 
 /** contact_messages */

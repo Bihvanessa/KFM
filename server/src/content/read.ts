@@ -1,4 +1,4 @@
-import type { Appointment, ContactMessage, EventRegistration, GalleryMoment, User } from '@prisma/client';
+import type { Appointment, ContactMessage, Donation, EventRegistration, FinanceEntry, GalleryMoment, User } from '@prisma/client';
 import { APPOINTMENT_WITH } from '@kfm/shared';
 import { db } from '../db.js';
 import { hasPermission } from '../roles.js';
@@ -14,7 +14,31 @@ const withoutNote = <T extends { reviewNote?: string | null }>(row: T) => {
 export const out = {
   sermon: (r: Parameters<typeof clean>[0]) => clean(r),
   event: (r: Parameters<typeof clean>[0]) => clean(r),
-  registration: (r: EventRegistration, eventTitle: string) => ({ ...clean(r), registeredAt: stamp(r.registeredAt), eventTitle }),
+  registration: (r: EventRegistration, eventTitle: string) => ({
+    ...clean(r),
+    registeredAt: stamp(r.registeredAt),
+    checkedInAt: r.checkedInAt ? stamp(r.checkedInAt) : null,
+    eventTitle,
+  }),
+  finance: (r: FinanceEntry) => {
+    const { recordedById: _id, ...rest } = clean(r) as FinanceEntry;
+    return { ...rest, recordedAt: stamp(r.createdAt) };
+  },
+  /** A confirmed online gift, shown in the finance reports as money in (never edited by hand). */
+  gift: (d: Donation) => ({
+    id: d.id,
+    kind: 'income' as const,
+    date: stamp(d.createdAt).slice(0, 10),
+    amount: d.amount,
+    category: d.purpose,
+    party: d.donorName,
+    method: `Online (${d.paymentMethod})`,
+    reference: d.providerTransId ?? '',
+    note: '',
+    recordedBy: 'Website',
+    recordedAt: stamp(d.createdAt),
+    online: true,
+  }),
   appointment: (r: Appointment, withPrivateNotes = true) => {
     const { pastorNote, ...rest } = clean(r) as Appointment;
     return { ...rest, submittedAt: stamp(r.submittedAt), ...(withPrivateNotes && pastorNote ? { pastorNote } : {}) };
@@ -87,7 +111,8 @@ export async function dashboardBundle(user: User) {
   if (can('events.manage', 'content.approve'))
     add('events', async () => (await db.event.findMany({ orderBy: { date: 'asc' } })).map(out.event));
 
-  if (can('registrations.view', 'events.manage'))
+  // People's names and numbers: only the Secretariat (and the Lead Pastor, read-only). The Media Team sees seat counts.
+  if (can('registrations.manage', 'registrations.view'))
     add('eventRegistrations', async () => {
       const rows = await db.eventRegistration.findMany({ orderBy: { registeredAt: 'desc' }, include: { event: { select: { title: true } } } });
       return rows.map(({ event, ...r }) => out.registration(r, event.title));
@@ -112,6 +137,15 @@ export async function dashboardBundle(user: User) {
         out.appointment(a, false),
       ),
     );
+
+  if (can('finance.manage', 'donations.view'))
+    add('finance', async () => {
+      const [entries, gifts] = await Promise.all([
+        db.financeEntry.findMany({ orderBy: [{ date: 'desc' }, { createdAt: 'desc' }] }),
+        db.donation.findMany({ where: { status: 'COMPLETED' }, orderBy: { createdAt: 'desc' } }),
+      ]);
+      return [...entries.map(out.finance), ...gifts.map(out.gift)].sort((a, b) => b.date.localeCompare(a.date));
+    });
 
   if (can('contact.manage'))
     add('contactMessages', async () => (await db.contactMessage.findMany({ orderBy: { submittedAt: 'desc' } })).map(out.message));

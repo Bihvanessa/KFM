@@ -15,6 +15,7 @@ const TEST_ACCOUNTS = import.meta.env.DEV
       ['Secretariat', 'secretary@kfm.test'],
       ['Pastoral Care', 'pastoral@kfm.test'],
       ["Lead Pastor's Office", 'pastor@kfm.test'],
+      ['Treasury', 'treasurer@kfm.test'],
       ['System Admin', 'admin@kfm.test'],
     ]
   : [];

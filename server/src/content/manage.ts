@@ -1,11 +1,11 @@
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import type { Permission } from '@kfm/shared';
+import { FINANCE_KINDS, type Permission } from '@kfm/shared';
 import { db } from '../db.js';
 import { audit, fail } from '../http.js';
 import { hasPermission, ROLE_LABEL } from '../roles.js';
 import { requirePermission, type AuthVars } from '../auth/guard.js';
-import { clean, day, hhmm, image, isResponse, link, readBody, required, stamp, text, todayWat, validId } from './shared.js';
+import { clean, day, email, hhmm, image, isResponse, link, phone, readBody, required, stamp, text, todayWat, validId } from './shared.js';
 import { dashboardBundle, out } from './read.js';
 import { leftBehind, removeFiles } from '../uploads/cloudinary.js';
 
@@ -186,7 +186,7 @@ crud({
   name: (r) => String(r.title),
 });
 
-/* ───────── Events (Secretariat; the Lead Pastor approves) ───────── */
+/* ───────── Events (Media Team; the Lead Pastor approves) ───────── */
 
 crud({
   path: 'events',
@@ -210,7 +210,94 @@ crud({
   onCreate: (c, b) => ({ location: b.location ?? '', description: b.description ?? '', status: b.status ?? 'pending', createdById: c.get('user').id }),
   name: (r) => String(r.title),
 });
-approvalRoute({ path: 'events', delegate: db.event, perm: 'events.manage', what: 'event', team: 'Secretariat' });
+approvalRoute({ path: 'events', delegate: db.event, perm: 'events.manage', what: 'event', team: 'Media Team' });
+
+/* ───────── Event registrations (Secretariat; the Lead Pastor only reads) ───────── */
+
+const seatsLeftMessage = (left: number) => (left > 0 ? `Only ${left} seat${left === 1 ? '' : 's'} left.` : 'This event is full.');
+
+/* Someone who registered by phone or at the door */
+manageRoutes.post('/registrations', requirePermission('registrations.manage'), async (c) => {
+  const body = await readBody(
+    c,
+    z.object({
+      eventId: z.string().refine(validId, 'Choose the event.'),
+      name: required(120),
+      phone: phone.regex(/^[+\d\s().-]*$/, 'Enter a valid phone number.').optional(),
+      email: email.or(z.literal('')).optional(),
+      tickets: z.coerce.number().int().min(1).max(50),
+    }),
+  );
+  if (isResponse(body)) return body;
+  if (!body.phone && !body.email) return fail(c, 400, 'Add a phone number or an email, so the person can be reached.');
+  const event = await db.event.findUnique({ where: { id: body.eventId } });
+  if (!event || event.status !== 'published') return notFound(c, 'event');
+
+  // Same rule as the website: take the seats in one step so two people can't take the last one
+  const seats = await db.event.updateMany({
+    where: { id: event.id, ...(event.maxCapacity ? { registeredCount: { lte: event.maxCapacity - body.tickets } } : {}) },
+    data: { registeredCount: { increment: body.tickets } },
+  });
+  if (seats.count === 0) return fail(c, 409, seatsLeftMessage(Math.max(0, (event.maxCapacity ?? 0) - event.registeredCount)));
+
+  const user = c.get('user');
+  const row = await db.eventRegistration.create({
+    data: { eventId: event.id, name: body.name, phone: body.phone ?? '', email: body.email ?? '', tickets: body.tickets, addedBy: user.name },
+  });
+  await audit(user, 'Added registration', event.title, `${row.name} (${row.tickets} seat${row.tickets === 1 ? '' : 's'}), added by hand`);
+  return c.json({ registration: out.registration(row, event.title), registeredCount: event.registeredCount + row.tickets }, 201);
+});
+
+/* Ticked in at the door (or un-ticked). Not written to the activity log: there can be hundreds on the day. */
+manageRoutes.patch('/registrations/:id', requirePermission('registrations.manage'), async (c) => {
+  const id = c.req.param('id');
+  if (!validId(id)) return notFound(c, 'registration');
+  const body = await readBody(c, z.object({ checkedIn: z.boolean() }));
+  if (isResponse(body)) return body;
+  const existing = await db.eventRegistration.findUnique({ where: { id }, include: { event: { select: { title: true } } } });
+  if (!existing) return notFound(c, 'registration');
+  const row = await db.eventRegistration.update({ where: { id }, data: { checkedInAt: body.checkedIn ? new Date() : null } });
+  return c.json({ registration: out.registration(row, existing.event.title) });
+});
+
+/* Remove a registration: the seats become free again */
+manageRoutes.delete('/registrations/:id', requirePermission('registrations.manage'), async (c) => {
+  const id = c.req.param('id');
+  if (!validId(id)) return notFound(c, 'registration');
+  const existing = await db.eventRegistration.findUnique({ where: { id }, include: { event: { select: { title: true, registeredCount: true } } } });
+  if (!existing) return notFound(c, 'registration');
+  const freed = Math.min(existing.tickets, existing.event.registeredCount);
+  const [, event] = await db.$transaction([
+    db.eventRegistration.delete({ where: { id } }),
+    db.event.update({ where: { id: existing.eventId }, data: { registeredCount: { decrement: freed } } }),
+  ]);
+  await audit(c.get('user'), 'Removed registration', existing.event.title, `${existing.name} (${existing.tickets} seat${existing.tickets === 1 ? '' : 's'} freed)`);
+  return c.json({ ok: true, eventId: existing.eventId, registeredCount: event.registeredCount });
+});
+
+/* ───────── Church finances (Treasurer; the Lead Pastor only reads) ───────── */
+
+const XAF = (n: unknown) => `${Number(n).toLocaleString('en-US')} XAF`;
+crud({
+  path: 'finance',
+  delegate: db.financeEntry,
+  perm: 'finance.manage',
+  what: 'finance record',
+  fields: z.object({
+    kind: z.enum(FINANCE_KINDS),
+    date: day,
+    amount: z.coerce.number().int('Use a whole amount in XAF.').min(1, 'Enter the amount.').max(10_000_000_000),
+    category: required(80),
+    party: text(200).optional(),
+    method: text(60).optional(),
+    reference: text(80).optional(),
+    note: text(1000).optional(),
+  }),
+  check: (d) => (String(d.date) > todayWat() ? 'The date cannot be in the future.' : null),
+  onCreate: (c) => ({ recordedById: c.get('user').id, recordedBy: c.get('user').name }),
+  name: (r) => `${r.kind === 'expense' ? 'Money out' : 'Money in'}: ${XAF(r.amount)}, ${r.category}`,
+  send: (r) => out.finance(r as never),
+});
 
 /* ───────── Announcements (Secretariat) ───────── */
 
