@@ -98,7 +98,7 @@ export const AboutPage = () => {
         setSent(data.name.split(' ')[0] || 'friend');
         setForm(EMPTY);
       },
-    );
+    ).catch(() => {}); // the reason is shown as a message; the form stays filled in
   };
 
   return (

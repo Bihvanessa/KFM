@@ -55,15 +55,13 @@ export const ContactPage = () => {
       return;
     }
     run(
-      () => {
-        if (SUBJECTS.find((s) => s.value === parsed.data.subject)?.pastoral) submitPrayerRequest(parsed.data);
-        else submitContactMessage(parsed.data);
-      },
+      () =>
+        SUBJECTS.find((s) => s.value === parsed.data.subject)?.pastoral ? submitPrayerRequest(parsed.data) : submitContactMessage(parsed.data),
       () => {
         setSent(parsed.data.name.split(' ')[0]);
         setForm(EMPTY);
       },
-    );
+    ).catch(() => {}); // the reason is shown as a message; the form stays filled in
   };
 
   const channels = [

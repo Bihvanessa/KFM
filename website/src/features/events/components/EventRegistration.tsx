@@ -45,7 +45,7 @@ export const EventRegistrationModal = ({ event, onClose }: { event: ChurchEvent 
     run(
       () => registerForEvent(event.id, { ...parsed.data, eventTitle: event.title }),
       () => setDone(true),
-    );
+    ).catch(() => {}); // e.g. "Only 2 seats left": shown as a message, the form stays filled in
   };
 
   return (

@@ -233,17 +233,17 @@ export const OverviewPage = () => {
   const { intro, stats, actions } = useRoleOverview(role);
   const attention = useAttention(role);
   const ownTeamOnly = role === ROLES.MEDIA || role === ROLES.SECRETARY || role === ROLES.ASSISTANT_PASTOR;
-  // The System Admin sees the real server log (sign-ins, account changes); teams see their content changes
+  // From the server's activity log: the Lead Pastor and System Admin see everything; teams see their own changes
   const serverLog = useQuery({
-    queryKey: ['logs', 'overview'],
-    queryFn: () => api<{ logs: any[] }>('/logs?limit=6'),
-    enabled: role === ROLES.SYSTEM_ADMIN,
+    queryKey: ['logs', 'overview', ownTeamOnly],
+    queryFn: () => api<{ logs: any[] }>(ownTeamOnly ? '/content/activity' : '/logs?limit=6'),
+    enabled: !!role,
     staleTime: 30_000,
   });
-  const activity =
-    role === ROLES.SYSTEM_ADMIN
-      ? (serverLog.data?.logs ?? []).map((l) => ({ ...l, timestamp: new Date(l.timestamp).toLocaleString('sv-SE').slice(0, 16) }))
-      : app.logs.filter((l: any) => !ownTeamOnly || l.role === role).slice(0, 6);
+  const activity = (serverLog.data?.logs ?? []).map((l) => ({
+    ...l,
+    timestamp: /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(l.timestamp) ? l.timestamp : new Date(l.timestamp).toLocaleString('sv-SE').slice(0, 16),
+  }));
   const dateLine = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (

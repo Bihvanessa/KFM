@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ImagePlus, Search, Trash2, X, type LucideIcon } from 'lucide-react';
+import { CHURCH_PHOTOS } from '@/lib/churchPhotos';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -295,9 +296,7 @@ export const HoldButton = ({
 };
 
 /* ───────── Photo picker: church photos or an upload ───────── */
-const LIBRARY = Object.values(
-  import.meta.glob('/src/assets/**/*.{jpeg,jpg,png,webp}', { eager: true, import: 'default' }) as Record<string, string>,
-).filter((src) => !/logo|hero\.png|posters\//.test(src));
+const LIBRARY = CHURCH_PHOTOS; // fixed addresses, safe to save
 
 export const PhotoPicker = ({
   value,

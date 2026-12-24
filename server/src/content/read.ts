@@ -1,0 +1,121 @@
+import type { Appointment, ContactMessage, EventRegistration, GalleryMoment, User } from '@prisma/client';
+import { APPOINTMENT_WITH } from '@kfm/shared';
+import { db } from '../db.js';
+import { hasPermission } from '../roles.js';
+import { clean, stamp, todayWat } from './shared.js';
+
+/* ───────── How each record is sent to the website ───────── */
+
+const withoutNote = <T extends { reviewNote?: string | null }>(row: T) => {
+  const { reviewNote: _n, ...rest } = clean(row) as T;
+  return rest;
+};
+
+export const out = {
+  sermon: (r: Parameters<typeof clean>[0]) => clean(r),
+  event: (r: Parameters<typeof clean>[0]) => clean(r),
+  registration: (r: EventRegistration, eventTitle: string) => ({ ...clean(r), registeredAt: stamp(r.registeredAt), eventTitle }),
+  appointment: (r: Appointment, withPrivateNotes = true) => {
+    const { pastorNote, ...rest } = clean(r) as Appointment;
+    return { ...rest, submittedAt: stamp(r.submittedAt), ...(withPrivateNotes && pastorNote ? { pastorNote } : {}) };
+  },
+  message: (r: ContactMessage) => ({ ...clean(r), submittedAt: stamp(r.submittedAt) }),
+  moment: (r: GalleryMoment) => ({ ...clean(r), uploadedAt: stamp(r.createdAt) }),
+  single: <T extends { updatedAt: Date }>(r: T) => ({ ...clean(r), updatedAt: stamp(r.updatedAt) }),
+};
+
+/** Shown when a homepage record has never been filled in (the section stays hidden). */
+const EMPTY_FEATURED = { isVisible: false, eyebrow: '', title: '', date: '2000-01-01', startTime: '00:00', venue: '', poster: '' };
+const EMPTY_PROGRAM = { isVisible: false, title: '', startDate: '2000-01-01', endDate: '2000-01-01' };
+const EMPTY_LIVESTREAM = { title: 'Sunday Service Live', embedUrl: '', isLive: false };
+const DEFAULT_RETENTION = { autoDeleteEnabled: true, retentionDays: 30, allowPermanentPreserve: true };
+
+/** Everything the public website shows. No personal data, no drafts, nothing hidden. */
+export async function siteBundle() {
+  const today = todayWat();
+  const [sermons, clips, events, staff, devotionals, announcements, featured, program, cards, live, moments, retention] = await Promise.all([
+    db.sermon.findMany({ where: { status: 'published' }, orderBy: { date: 'desc' } }),
+    db.shortClip.findMany({ orderBy: { createdAt: 'desc' } }),
+    db.event.findMany({ where: { status: 'published' }, orderBy: { date: 'asc' } }),
+    db.staffMember.findMany({ where: { isVisible: true }, orderBy: { displayOrder: 'asc' } }),
+    db.devotional.findMany({
+      where: { status: 'published', showOnWebsite: true, date: { lte: today } },
+      orderBy: { date: 'desc' },
+      take: 30,
+    }),
+    db.announcement.findMany({
+      where: { status: 'active', showOnWebsite: true, startDate: { lte: today }, endDate: { gte: today } },
+      orderBy: { startDate: 'desc' },
+    }),
+    db.featuredEvent.findUnique({ where: { key: 'main' } }),
+    db.ongoingProgram.findUnique({ where: { key: 'main' } }),
+    db.promoCard.findMany({ where: { isVisible: true }, orderBy: { order: 'asc' } }),
+    db.livestream.findUnique({ where: { key: 'main' } }),
+    db.galleryMoment.findMany({ orderBy: { serviceDate: 'desc' } }),
+    db.gallerySettings.findUnique({ where: { key: 'main' } }),
+  ]);
+
+  return {
+    sermons: sermons.map(withoutNote),
+    shortVideos: clips.map(clean),
+    events: events.map(withoutNote),
+    staff: staff.map(clean),
+    devotionals: devotionals.map(clean),
+    announcements: announcements.map(clean),
+    featuredEvent: featured ? out.single(featured) : EMPTY_FEATURED,
+    ongoingProgram: program ? out.single(program) : EMPTY_PROGRAM,
+    promoCards: cards.map(clean),
+    livestream: live ? out.single(live) : EMPTY_LIVESTREAM,
+    galleryMoments: moments.map(out.moment),
+    galleryRetentionSettings: retention ? clean(retention) : DEFAULT_RETENTION,
+  };
+}
+
+/**
+ * The full lists a signed-in worker may see, on top of the public ones.
+ * Only the lists the role has rights to are included; the rest stay as the public versions.
+ */
+export async function dashboardBundle(user: User) {
+  const can = (...p: Parameters<typeof hasPermission>[1][]) => hasPermission(user.role, ...p);
+  const bundle: Record<string, unknown> = {};
+  const jobs: Promise<void>[] = [];
+  const add = (key: string, load: () => Promise<unknown>) => jobs.push(load().then((v) => void (bundle[key] = v)));
+
+  if (can('sermons.manage', 'content.approve'))
+    add('sermons', async () => (await db.sermon.findMany({ orderBy: { date: 'desc' } })).map(out.sermon));
+
+  if (can('events.manage', 'content.approve'))
+    add('events', async () => (await db.event.findMany({ orderBy: { date: 'asc' } })).map(out.event));
+
+  if (can('registrations.view', 'events.manage'))
+    add('eventRegistrations', async () => {
+      const rows = await db.eventRegistration.findMany({ orderBy: { registeredAt: 'desc' }, include: { event: { select: { title: true } } } });
+      return rows.map(({ event, ...r }) => out.registration(r, event.title));
+    });
+
+  if (can('staff.manage')) add('staff', async () => (await db.staffMember.findMany({ orderBy: { displayOrder: 'asc' } })).map(clean));
+
+  if (can('devotionals.manage', 'content.approve'))
+    add('devotionals', async () => (await db.devotional.findMany({ orderBy: { date: 'desc' } })).map(clean));
+
+  if (can('announcements.manage', 'content.approve'))
+    add('announcements', async () => (await db.announcement.findMany({ orderBy: { startDate: 'desc' } })).map(clean));
+
+  if (can('highlights.manage')) add('promoCards', async () => (await db.promoCard.findMany({ orderBy: { order: 'asc' } })).map(clean));
+
+  if (can('appointments.manage'))
+    add('appointments', async () => (await db.appointment.findMany({ orderBy: { submittedAt: 'desc' } })).map((a) => out.appointment(a)));
+  else if (can('appointments.view'))
+    // The Lead Pastor reads only the requests to meet the Senior Pastor, without Pastoral Care's private notes.
+    add('appointments', async () =>
+      (await db.appointment.findMany({ where: { meetWith: APPOINTMENT_WITH[0] }, orderBy: { submittedAt: 'desc' } })).map((a) =>
+        out.appointment(a, false),
+      ),
+    );
+
+  if (can('contact.manage'))
+    add('contactMessages', async () => (await db.contactMessage.findMany({ orderBy: { submittedAt: 'desc' } })).map(out.message));
+
+  await Promise.all(jobs);
+  return bundle;
+}

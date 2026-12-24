@@ -17,9 +17,13 @@ export const DiscipleshipPage = () => {
     background: 'New Believer seeking spiritual growth'
   });
 
-  const handleEnrollSubmit = (e) => {
+  const handleEnrollSubmit = async (e) => {
     e.preventDefault();
-    registerDisciple(formData);
+    try {
+      await registerDisciple(formData);
+    } catch {
+      return; // the reason is shown as a message; the form stays open and filled in
+    }
     setIsEnrollModalOpen(false);
     setFormData({
       name: '',

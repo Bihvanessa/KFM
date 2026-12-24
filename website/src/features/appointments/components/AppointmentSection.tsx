@@ -76,7 +76,7 @@ export const AppointmentSection = () => {
         setBooked(parsed.data);
         setForm(EMPTY);
       },
-    );
+    ).catch(() => {}); // the reason is shown as a message; the form stays filled in
   };
 
   return (

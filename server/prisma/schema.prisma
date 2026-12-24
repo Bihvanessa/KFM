@@ -5,6 +5,8 @@
 // - Calendar days (event dates, programme start/end, service dates) are stored as "YYYY-MM-DD" strings so they
 //   never shift with time zones (the church runs on WAT). Moments in time (createdAt, submittedAt, …) are DateTime.
 // - Single-record settings (featured event, livestream, …) use `key = "main"`.
+// - Content fields and status words match what the website uses (e.g. status "draft" | "pending" | "published"),
+//   so nothing has to be translated between the database and the pages.
 // - Roles are enforced by the API server, never by the browser. Payments are confirmed server-side only.
 
 generator client {
@@ -32,49 +34,12 @@ enum AccountStatus {
   INACTIVE
 }
 
-enum PublishStatus {
-  DRAFT
-  PENDING_APPROVAL
-  PUBLISHED
-  ARCHIVED
-}
-
-enum Priority {
-  HIGH
-  MEDIUM
-  LOW
-}
-
-enum MessageStatus {
-  NEW
-  READ
-  REPLIED
-  ARCHIVED
-}
-
-enum AppointmentStatus {
-  PENDING
-  CONFIRMED
-  COMPLETED
-  CANCELLED
-}
-
 enum DonationStatus {
   PENDING
   COMPLETED
   FAILED
   EXPIRED
   AUDITED // entered manually by the treasury
-}
-
-enum MediaType {
-  IMAGE
-  VIDEO
-}
-
-enum PromoKind {
-  PHOTO
-  POSTER
 }
 
 // ─────────────────────────── Workers & access ───────────────────────────
@@ -106,7 +71,7 @@ model User {
   /// Signing in from a device not on this list sends a "new sign-in" email.
   knownDevices          String[]  @default([])
 
-  sermons      Sermon[]
+  sermons       Sermon[]
   events        Event[]
   devotionals   Devotional[]
   announcements Announcement[]
@@ -169,26 +134,28 @@ model ActivityLog {
 
 // ─────────────────────────── Teaching & media ───────────────────────────
 
+/// Media Team adds them; the Lead Pastor approves before they go on the website.
 model Sermon {
-  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
   title       String
   speaker     String
   date        String // YYYY-MM-DD
-  series      String?
-  category    String? // one of the four arms
-  scripture   String?
+  series      String   @default("")
+  category    String   @default("") // one of the four arms
+  scripture   String   @default("")
   description String
-  audioUrl    String?
-  videoUrl    String? // YouTube embed URL
-  thumbnail   String?
-  duration    String?
-  downloads   Int           @default(0)
-  views       Int           @default(0)
-  status      PublishStatus @default(DRAFT)
-  createdById String?       @db.ObjectId
-  createdBy   User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  audioUrl    String   @default("")
+  videoUrl    String   @default("") // YouTube embed URL
+  thumbnail   String   @default("")
+  duration    String   @default("")
+  downloads   Int      @default(0)
+  views       Int      @default(0)
+  status      String   @default("draft") // draft | pending | published
+  reviewNote  String? // the Lead Pastor's note when sent back
+  createdById String?  @db.ObjectId
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([status, date(sort: Desc)])
   @@map("sermons")
@@ -199,33 +166,33 @@ model ShortClip {
   id             String   @id @default(auto()) @map("_id") @db.ObjectId
   title          String
   speaker        String
-  duration       String
-  topic          String
-  excerpt        String
-  youtubeFullUrl String
-  embedUrl       String
-  thumbnail      String?
-  views          Int      @default(0)
-  isVisible      Boolean  @default(true)
-  order          Int      @default(0)
+  duration       String   @default("")
+  topic          String   @default("")
+  excerpt        String   @default("")
+  youtubeFullUrl String   @default("")
+  embedUrl       String   @default("")
+  thumbnail      String   @default("")
+  views          String   @default("") // shown as written, e.g. "4.8k"
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
+  @@index([createdAt(sort: Desc)])
   @@map("short_clips")
 }
 
 model Devotional {
-  id          String        @id @default(auto()) @map("_id") @db.ObjectId
-  title       String
-  author      String
-  date        String // YYYY-MM-DD
-  passage     String?
-  content     String
-  status      PublishStatus @default(DRAFT)
-  createdById String?       @db.ObjectId
-  createdBy   User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  title         String
+  author        String
+  date          String // YYYY-MM-DD; published ones dated later count as scheduled
+  passage       String   @default("")
+  content       String
+  status        String   @default("draft") // draft | published
+  showOnWebsite Boolean  @default(false) // off: workers only
+  createdById   String?  @db.ObjectId
+  createdBy     User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([status, date(sort: Desc)])
   @@map("devotionals")
@@ -233,39 +200,40 @@ model Devotional {
 
 /// Single record: the current livestream.
 model Livestream {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  key         String   @unique @default("main")
-  title       String
-  embedUrl    String
-  isLive      Boolean  @default(false)
-  viewers     Int?
-  updatedBy   String?
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  key       String   @unique @default("main")
+  title     String
+  embedUrl  String   @default("")
+  isLive    Boolean  @default(false)
+  viewers   Int?
+  updatedBy String?
+  updatedAt DateTime @updatedAt
 
   @@map("livestream")
 }
 
-/// Service photos/videos; auto-deleted after the retention period unless preserved.
+/// Service photos/videos; past the retention period they can be cleared unless kept for good.
 model GalleryMoment {
-  id           String    @id @default(auto()) @map("_id") @db.ObjectId
-  title        String
-  caption      String?
-  mediaType    MediaType @default(IMAGE)
-  mediaUrl     String
-  thumbnailUrl String?
-  serviceDate  String // YYYY-MM-DD
-  serviceType  String?
-  category     String?
-  isPermanent  Boolean   @default(false)
-  expiresAt    DateTime?
-  likesCount   Int       @default(0)
-  viewsCount   Int       @default(0)
-  uploadedById String?   @db.ObjectId
-  uploadedBy   User?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
-  createdAt    DateTime  @default(now())
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  title         String
+  caption       String   @default("")
+  mediaType     String   @default("image") // image | video
+  mediaUrl      String
+  thumbnailUrl  String   @default("")
+  duration      String?
+  serviceDate   String // YYYY-MM-DD
+  serviceType   String   @default("")
+  category      String   @default("")
+  isPermanent   Boolean  @default(false)
+  expiresInDays Int?
+  likesCount    Int      @default(0)
+  viewsCount    Int      @default(0)
+  uploadedBy    String   @default("") // shown as "Name (Department)"
+  uploadedById  String?  @db.ObjectId
+  uploader      User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
 
   @@index([serviceDate(sort: Desc)])
-  @@index([expiresAt])
   @@map("gallery_moments")
 }
 
@@ -282,24 +250,26 @@ model GallerySettings {
 
 // ─────────────────────────── Events & homepage ───────────────────────────
 
+/// The Secretariat adds them; the Lead Pastor approves before they go on the website.
 model Event {
-  id              String        @id @default(auto()) @map("_id") @db.ObjectId
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
   title           String
   date            String // YYYY-MM-DD
-  time            String        @default("") // "8:00 PM", or empty when no set time
+  time            String   @default("") // "8:00 PM", or empty when no set time
   location        String
-  isOnline        Boolean       @default(false)
-  meetingLink     String?
+  isOnline        Boolean  @default(false)
+  meetingLink     String   @default("")
   description     String
-  category        String?
-  banner          String?
+  category        String   @default("")
+  banner          String   @default("")
   maxCapacity     Int?
-  registeredCount Int           @default(0)
-  status          PublishStatus @default(DRAFT)
-  createdById     String?       @db.ObjectId
-  createdBy       User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  registeredCount Int      @default(0) // seats taken; goes up with each online registration
+  status          String   @default("draft") // draft | pending | published
+  reviewNote      String?
+  createdById     String?  @db.ObjectId
+  createdBy       User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   registrations EventRegistration[]
 
@@ -313,7 +283,7 @@ model EventRegistration {
   event        Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
   name         String
   email        String
-  phone        String?
+  phone        String   @default("")
   tickets      Int      @default(1)
   registeredAt DateTime @default(now())
 
@@ -323,19 +293,20 @@ model EventRegistration {
 }
 
 model Announcement {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  title       String
-  message     String
-  startDate   String // YYYY-MM-DD
-  endDate     String // YYYY-MM-DD
-  priority    Priority @default(MEDIUM)
-  isActive    Boolean  @default(true)
-  createdById String?  @db.ObjectId
-  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  title         String
+  message       String
+  startDate     String // YYYY-MM-DD
+  endDate       String // YYYY-MM-DD
+  priority      String   @default("Medium") // High | Medium | Low
+  status        String   @default("active") // active | inactive (hidden)
+  showOnWebsite Boolean  @default(false) // off: dashboard only
+  createdById   String?  @db.ObjectId
+  createdBy     User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  @@index([isActive, startDate, endDate])
+  @@index([status, startDate, endDate])
   @@map("announcements")
 }
 
@@ -344,17 +315,17 @@ model FeaturedEvent {
   id           String   @id @default(auto()) @map("_id") @db.ObjectId
   key          String   @unique @default("main")
   isVisible    Boolean  @default(true)
-  eyebrow      String
+  eyebrow      String   @default("")
   title        String
-  subtitle     String?
-  ministers    String?
+  subtitle     String   @default("")
+  ministers    String   @default("")
   date         String // YYYY-MM-DD
   startTime    String // HH:mm (24h)
-  endTime      String?
+  endTime      String   @default("")
   venue        String
-  address      String?
-  poster       String
-  registerLink String?
+  address      String   @default("")
+  poster       String   @default("")
+  registerLink String   @default("")
   updatedBy    String?
   updatedAt    DateTime @updatedAt
 
@@ -363,17 +334,17 @@ model FeaturedEvent {
 
 /// "What's happening" cards on the homepage (Media Team).
 model PromoCard {
-  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
   title     String
   text      String
   image     String
-  ctaLabel  String
-  ctaLink   String
-  kind      PromoKind @default(PHOTO)
-  isVisible Boolean   @default(true)
-  order     Int       @default(0)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  ctaLabel  String   @default("")
+  ctaLink   String   @default("")
+  kind      String   @default("photo") // photo | poster
+  isVisible Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([isVisible, order])
   @@map("promo_cards")
@@ -381,19 +352,20 @@ model PromoCard {
 
 /// Single record: a multi-day programme in progress, e.g. the 30 Days Prayer Challenge (Media Team).
 model OngoingProgram {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  key       String   @unique @default("main")
-  isVisible Boolean  @default(true)
-  title     String
-  focus     String?
-  leader    String?
-  startDate String // YYYY-MM-DD (inclusive)
-  endDate   String // YYYY-MM-DD (inclusive, ends 23:59 WAT)
-  poster    String?
-  ctaLabel  String?
-  ctaLink   String?
-  updatedBy String?
-  updatedAt DateTime @updatedAt
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  key            String   @unique @default("main")
+  isVisible      Boolean  @default(true)
+  title          String
+  focus          String   @default("")
+  leader         String   @default("")
+  startDate      String // YYYY-MM-DD (inclusive)
+  endDate        String // YYYY-MM-DD (inclusive, ends 23:59 WAT)
+  poster         String   @default("")
+  ctaLabel       String   @default("")
+  ctaLink        String   @default("")
+  joinOnWhatsApp Boolean  @default(false) // the button opens the WhatsApp choices
+  updatedBy      String?
+  updatedAt      DateTime @updatedAt
 
   @@map("ongoing_program")
 }
@@ -404,10 +376,10 @@ model OngoingProgram {
 model StaffMember {
   id           String   @id @default(auto()) @map("_id") @db.ObjectId
   name         String
-  title        String // public position, e.g. "Lead Pastor & Founder"
-  photo        String?
-  bio          String
-  email        String?
+  role         String // public position, e.g. "Lead Pastor & Founder"
+  photo        String   @default("")
+  bio          String   @default("")
+  email        String   @default("")
   displayOrder Int      @default(0)
   isVisible    Boolean  @default(true)
   createdAt    DateTime @default(now())
@@ -417,35 +389,39 @@ model StaffMember {
   @@map("staff")
 }
 
+/// Booked from the website; handled by Pastoral Care. The Lead Pastor can read the ones for the Senior Pastor.
 model Appointment {
-  id            String            @id @default(auto()) @map("_id") @db.ObjectId
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
   name          String
   email         String
-  phone         String?
+  phone         String   @default("")
   meetWith      String
   reason        String
   preferredDate String // YYYY-MM-DD
   preferredTime String
-  message       String?
-  status        AppointmentStatus @default(PENDING)
-  handledBy     String?
-  submittedAt   DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  message       String   @default("")
+  status        String   @default("Pending") // Pending | Confirmed | Completed | Cancelled
+  confirmedDate String? // YYYY-MM-DD
+  confirmedTime String? // HH:mm
+  pastorNote    String? // private to Pastoral Care
+  cancelReason  String?
+  submittedAt   DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([status, preferredDate])
   @@map("appointments")
 }
 
 model ContactMessage {
-  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
   name        String
   email       String
-  phone       String?
+  phone       String   @default("")
   subject     String
   message     String
-  status      MessageStatus @default(NEW)
-  submittedAt DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  status      String   @default("New") // New | Read | Replied | Archived
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([status, submittedAt(sort: Desc)])
   @@map("contact_messages")
@@ -512,33 +488,6 @@ model Partner {
 
   @@index([status])
   @@map("partners")
-}
-
-model Ordination {
-  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
-  candidateName       String
-  calling             String
-  trainingPeriod      String?
-  characterAssessment String?
-  status              String
-  scheduledDate       String?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
-
-  @@map("ordinations")
-}
-
-model Marriage {
-  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
-  couple              String
-  counsellingStatus   String?
-  officiatingMinister String?
-  weddingDate         String? // YYYY-MM-DD
-  civilStatus         String?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
-
-  @@map("marriages")
 }
 
 // ─────────────────────────── Giving ───────────────────────────

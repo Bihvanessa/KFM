@@ -9,6 +9,8 @@ import { authRoutes } from './auth/routes.js';
 import { purgeExpired } from './auth/session.js';
 import { workerRoutes } from './workers/routes.js';
 import { logRoutes } from './logs/routes.js';
+import { publicRoutes } from './content/public.js';
+import { manageRoutes } from './content/manage.js';
 import { checkLaunchSafety } from './launch-check.js';
 
 const app = new Hono();
@@ -25,6 +27,8 @@ app.get('/api/health', (c) => c.json({ ok: true }));
 app.route('/api/auth', authRoutes);
 app.route('/api/workers', workerRoutes);
 app.route('/api/logs', logRoutes);
+app.route('/api/content', manageRoutes);
+app.route('/api', publicRoutes); // /api/site and the public forms (/api/public/…)
 
 app.notFound((c) => c.json({ error: 'Not found.' }, 404));
 app.onError((err, c) => {

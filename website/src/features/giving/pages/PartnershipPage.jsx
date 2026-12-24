@@ -17,11 +17,15 @@ export const PartnershipPage = () => {
     commitmentNotes: ''
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newPartner = registerPartner(form);
-    setPartnerRef(newPartner.id);
-    setSubmitted(true);
+    try {
+      const newPartner = await registerPartner(form);
+      setPartnerRef(newPartner.id);
+      setSubmitted(true);
+    } catch {
+      /* the reason is shown as a message; the form stays filled in */
+    }
   };
 
   return (
