@@ -8,6 +8,8 @@ interface PageHeroProps {
   accentWords?: string[];
   intro?: ReactNode;
   image: string;
+  /** Which part of a tall photo stays in view, e.g. 'center 20%' to keep faces (default: centre). */
+  imagePosition?: string;
   /** Extra content under the intro (buttons, meta) */
   children?: ReactNode;
   /** Bottom strip inside the panel (stats, quick facts) */
@@ -21,13 +23,13 @@ interface PageHeroProps {
  * Rounded, inset dark photo panel used at the top of inner pages — same language as the
  * homepage hero, shorter. The transparent header sits on top of it (see lib/heroRoutes).
  */
-export const PageHero = ({ eyebrow, title, accentWords = [], intro, image, children, footer, size = 'md', poster }: PageHeroProps) => (
+export const PageHero = ({ eyebrow, title, accentWords = [], intro, image, imagePosition, children, footer, size = 'md', poster }: PageHeroProps) => (
   <section
     className={`relative m-1.5 sm:m-3 rounded-[22px] sm:rounded-[30px] overflow-hidden isolate bg-kfm-navy text-white flex flex-col ${
       size === 'lg' ? 'min-h-[max(620px,min(78svh,820px))]' : 'min-h-[max(520px,min(64svh,680px))]'
     }`}
   >
-    <img src={image} alt="" className="absolute inset-0 -z-10 w-full h-full object-cover animate-kenburns" />
+    <img src={image} alt="" style={imagePosition ? { objectPosition: imagePosition } : undefined} className="absolute inset-0 -z-10 w-full h-full object-cover animate-kenburns" />
     <div className="absolute inset-0 -z-10 bg-gradient-to-t from-kfm-navy via-kfm-navy/70 to-kfm-navy/30" />
     <div className="absolute inset-0 -z-10 bg-gradient-to-r from-kfm-navy/70 via-transparent to-transparent" />
 

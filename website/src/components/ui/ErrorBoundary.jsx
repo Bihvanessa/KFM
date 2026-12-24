@@ -1,13 +1,15 @@
 import React from 'react';
+import { TriangleAlert } from 'lucide-react';
 
+/** Shows a calm message instead of a blank page when one part of the dashboard fails. */
 export class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
+  static getDerivedStateFromError() {
+    return { hasError: true };
   }
 
   componentDidCatch(error, errorInfo) {
@@ -15,34 +17,31 @@ export class ErrorBoundary extends React.Component {
   }
 
   render() {
-    if (this.state.hasError) {
-      return (
-        <div className="min-h-[50vh] flex flex-col items-center justify-center p-6 text-center space-y-4 bg-slate-50 rounded-3xl m-4 border border-slate-200">
-          <div className="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center">
-            <span className="material-symbols-outlined text-3xl">warning</span>
-          </div>
-          <h2 className="text-xl font-black text-slate-900">Something went wrong</h2>
-          <p className="text-xs text-slate-600 max-w-md font-medium">
-            An unexpected error occurred while loading this section.
-          </p>
-          <div className="flex gap-3">
-            <button
-              onClick={() => this.setState({ hasError: false, error: null })}
-              className="px-5 py-2.5 rounded-full bg-blue-700 text-white font-bold text-xs hover:bg-blue-800 transition-colors shadow"
-            >
-              Try Again
-            </button>
-            <a
-              href="/"
-              className="px-5 py-2.5 rounded-full bg-slate-200 text-slate-800 font-bold text-xs hover:bg-slate-300 transition-colors"
-            >
-              Back to Home
-            </a>
-          </div>
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <div role="alert" className="min-h-[50vh] m-4 rounded-[22px] bg-kfm-ice/70 p-8 flex flex-col items-center justify-center text-center">
+        <span className="w-14 h-14 rounded-full bg-white text-kfm-rose flex items-center justify-center">
+          <TriangleAlert className="w-6 h-6" />
+        </span>
+        <h2 className="mt-5 text-2xl font-semibold text-kfm-navy-ink">Something went wrong</h2>
+        <p className="mt-2 text-slate-600 max-w-md">This part of the page could not load. Try again, or reload the page.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false })}
+            className="btn-sweep btn-main h-11 px-6 rounded-full text-sm font-semibold"
+          >
+            Try again
+          </button>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="h-11 px-6 rounded-full border border-slate-300 text-kfm-navy-ink text-sm font-semibold hover:bg-white transition-colors"
+          >
+            Reload the page
+          </button>
         </div>
-      );
-    }
-
-    return this.props.children;
+      </div>
+    );
   }
 }
