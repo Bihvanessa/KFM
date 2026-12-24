@@ -1,10 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Flame } from 'lucide-react';
 import type { OngoingProgram as Program } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { Reveal } from '@/components/ui/Reveal';
 import { eventStart } from '@/lib/calendar';
+import { JoinOnWhatsApp } from './JoinOnWhatsApp';
 
 const DAY = 864e5;
 /** Today's date in Cameroon (WAT) as YYYY-MM-DD. */
@@ -39,8 +40,10 @@ const useProgress = (p: Program) => {
   };
 };
 
+const CTA_CLS = 'btn-sweep group inline-flex items-center gap-2 px-7 py-3.5 rounded-full btn-main font-semibold';
+
 const CtaLink = ({ to, children }: { to: string; children: ReactNode }) => {
-  const cls = 'btn-sweep group inline-flex items-center gap-2 px-7 py-3.5 rounded-full btn-main font-semibold';
+  const cls = CTA_CLS;
   return /^https?:\/\//.test(to) ? (
     <a href={to} target="_blank" rel="noreferrer" className={cls}>{children}</a>
   ) : (
@@ -61,6 +64,8 @@ export const OngoingProgram = ({ compact = false }: { compact?: boolean }) => {
 
 const Band = ({ p, compact }: { p: Program; compact: boolean }) => {
   const { phase, total, day, clock } = useProgress(p);
+  const [joining, setJoining] = useState(false);
+  const closeJoin = useCallback(() => setJoining(false), []);
   if (phase === 'ended') return null;
   const daysLeft = clock[0][0];
   const lastDay = phase === 'live' && daysLeft === 0;
@@ -151,13 +156,24 @@ const Band = ({ p, compact }: { p: Program; compact: boolean }) => {
                 </div>
               </div>
 
-              {!compact && p.ctaLink && (
+              {!compact && p.joinOnWhatsApp ? (
                 <div className="mt-9">
-                  <CtaLink to={p.ctaLink}>
-                    {p.ctaLabel || 'Learn more'}
+                  <button type="button" onClick={() => setJoining(true)} className={CTA_CLS}>
+                    {p.ctaLabel || 'Join the challenge'}
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </CtaLink>
+                  </button>
+                  <JoinOnWhatsApp open={joining} onClose={closeJoin} programme={p.title} />
                 </div>
+              ) : (
+                !compact &&
+                p.ctaLink && (
+                  <div className="mt-9">
+                    <CtaLink to={p.ctaLink}>
+                      {p.ctaLabel || 'Learn more'}
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    </CtaLink>
+                  </div>
+                )
               )}
             </div>
           </div>

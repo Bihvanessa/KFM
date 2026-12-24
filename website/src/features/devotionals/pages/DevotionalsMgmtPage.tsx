@@ -4,7 +4,7 @@ import { can, type Devotional, type Role, type StaffMember } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatusPill, rise } from '@/features/dashboard/ui/kit';
 import { fmtDate, todayIso } from '@/features/dashboard/ui/format';
-import { ConfirmDialog, IconButton, PrimaryButton, SearchField, SecondaryButton, Sheet } from '@/features/dashboard/ui/overlays';
+import { ConfirmDialog, IconButton, PrimaryButton, SearchField, SecondaryButton, Sheet, Toggle } from '@/features/dashboard/ui/overlays';
 
 type Tab = 'published' | 'scheduled' | 'draft';
 type Form = Omit<Devotional, 'id' | 'status'> & { id?: string; status?: Devotional['status'] };
@@ -44,7 +44,7 @@ export const DevotionalsMgmtPage = () => {
   const [toDelete, setToDelete] = useState<Devotional | null>(null);
 
   const authors = [...new Set(app.staff.filter((s) => s.isVisible).map((s) => s.name))];
-  const blank = (): Form => ({ title: '', author: app.currentUser?.name && authors.includes(app.currentUser.name) ? app.currentUser.name : authors[0] ?? '', date: today, passage: '', content: '' });
+  const blank = (): Form => ({ title: '', author: app.currentUser?.name && authors.includes(app.currentUser.name) ? app.currentUser.name : authors[0] ?? '', date: today, passage: '', content: '', showOnWebsite: false });
 
   const groups: Record<Tab, Devotional[]> = {
     published: app.devotionals.filter((d) => d.status === 'published' && d.date <= today).sort((a, b) => b.date.localeCompare(a.date)),
@@ -127,6 +127,14 @@ export const DevotionalsMgmtPage = () => {
                     <p className="font-semibold text-kfm-navy-ink">{d.title}</p>
                     {tab === 'scheduled' && <StatusPill tone="blue" dot>Appears {fmtDate(d.date)}</StatusPill>}
                     {tab === 'draft' && <StatusPill tone="neutral">Draft</StatusPill>}
+                    {tab !== 'draft' &&
+                      (d.showOnWebsite ? (
+                        <StatusPill tone="green" dot>
+                          On the website
+                        </StatusPill>
+                      ) : (
+                        <StatusPill tone="neutral">Workers only</StatusPill>
+                      ))}
                   </div>
                   <p className="mt-0.5 text-sm text-slate-500">
                     {[d.passage, d.author, tab === 'published' ? fmtDate(d.date) : null].filter(Boolean).join(' · ')}
@@ -203,6 +211,16 @@ export const DevotionalsMgmtPage = () => {
                 placeholder="Share the word for the day, a short reflection and a prayer…"
               />
             </Field>
+            <Toggle
+              checked={!!form.showOnWebsite}
+              onChange={(v) => setForm({ ...form, showOnWebsite: v })}
+              label="Show on the public website"
+              hint={
+                form.showOnWebsite
+                  ? `Visitors will see it on the homepage as the daily word${scheduled ? ` from ${fmtDate(form.date)}` : ''}, until a newer one is shown.`
+                  : 'Off: only workers see it here in the dashboard.'
+              }
+            />
           </form>
         )}
       </Sheet>

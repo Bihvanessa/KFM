@@ -187,13 +187,25 @@ export const HighlightsMgmtPage = () => {
                 <p className={`text-[13px] ${progDatesOk ? 'text-slate-500' : 'text-kfm-rose-hover'}`}>
                   {progDatesOk ? (prog.startDate && prog.endDate ? `${daysBetween(prog.startDate, prog.endDate)} days in total.` : '') : 'The last day must be after the first day.'}
                 </p>
+                <Toggle
+                  checked={!!prog.joinOnWhatsApp}
+                  onChange={(v) => setP('joinOnWhatsApp', v)}
+                  label="People join on WhatsApp"
+                  hint={
+                    prog.joinOnWhatsApp
+                      ? 'The button lets people join the church WhatsApp group, or message one of the church numbers privately.'
+                      : 'Off: the button opens the page or link you choose below.'
+                  }
+                />
                 <div className="grid gap-5 sm:grid-cols-2">
                   <Field label="Button text" hint="optional" htmlFor="pg-cta">
                     <input id="pg-cta" className={fieldCls} value={prog.ctaLabel ?? ''} onChange={(e) => setP('ctaLabel', e.target.value)} placeholder="Join the challenge" />
                   </Field>
-                  <Field label="Button goes to" hint="optional" htmlFor="pg-link">
-                    <input id="pg-link" className={fieldCls} value={prog.ctaLink ?? ''} onChange={(e) => setP('ctaLink', e.target.value)} placeholder="/events" />
-                  </Field>
+                  {!prog.joinOnWhatsApp && (
+                    <Field label="Button goes to" hint="optional" htmlFor="pg-link">
+                      <input id="pg-link" className={fieldCls} value={prog.ctaLink ?? ''} onChange={(e) => setP('ctaLink', e.target.value)} placeholder="/events" />
+                    </Field>
+                  )}
                 </div>
                 <Toggle checked={prog.isVisible} onChange={(v) => setP('isVisible', v)} label="Show on the homepage" />
               </div>

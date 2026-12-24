@@ -32,7 +32,8 @@ export const initialOngoingProgram: OngoingProgram = {
   endDate: '2026-12-31',
   poster: prayerPoster,
   ctaLabel: 'Join the challenge',
-  ctaLink: '/contact',
+  ctaLink: '',
+  joinOnWhatsApp: true,
 };
 
 export const initialPromoCards: PromoCard[] = [

@@ -7,7 +7,8 @@ export const initialDevotionals = [
     date: '2026-12-25',
     passage: 'John 1:4-5',
     content: 'In Him was life, and that life was the light of all people. Whatever darkness you are facing this season, it cannot overcome the Light that came for you. Rejoice today: Christ is born.\n\nPrayer: Lord Jesus, shine in every dark place of my life and my home. Amen.',
-    status: 'published'
+    status: 'published',
+    showOnWebsite: true
   },
   {
     id: 'dev-5',
@@ -25,7 +26,8 @@ export const initialDevotionals = [
     date: '2026-12-23',
     passage: 'Psalm 119:105',
     content: 'God’s word is not a headlight that reveals the next 10 miles; it is a lamp unto our feet that guides our next single step. Trust Him today even when the full picture is not yet visible.',
-    status: 'published'
+    status: 'published',
+    showOnWebsite: true
   },
   {
     id: 'dev-2',

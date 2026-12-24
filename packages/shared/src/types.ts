@@ -122,6 +122,8 @@ export interface Devotional {
   passage?: string;
   content: string;
   status: PublishStatus;
+  /** Pastoral Care chose to show it on the public website (off by default: workers only). */
+  showOnWebsite?: boolean;
   createdBy?: ID;
 }
 
@@ -228,6 +230,8 @@ export interface OngoingProgram {
   poster?: string;
   ctaLabel?: string;
   ctaLink?: string;
+  /** The button opens WhatsApp choices (the church group, or a private chat with a church number) instead of ctaLink. */
+  joinOnWhatsApp?: boolean;
   updatedBy?: string;
   updatedAt?: ISODateTime;
 }

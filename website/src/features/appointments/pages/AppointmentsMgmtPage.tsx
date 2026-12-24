@@ -12,7 +12,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react';
-import type { Appointment, AppointmentStatus } from '@kfm/shared';
+import { APPOINTMENT_WITH, can, type Appointment, type AppointmentStatus, type Role } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { Avatar, EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatCard, StatusPill, rise, type PillTone } from '@/features/dashboard/ui/kit';
 import { fmtDate, timeAgo, to12h, todayIso } from '@/features/dashboard/ui/format';
@@ -40,7 +40,11 @@ const waNumber = (phone: string) => {
 };
 const first = (name: string) => name.split(' ')[0];
 
+/** The "I would like to meet" choice that belongs to the Lead Pastor. */
+const SENIOR_PASTOR_CHOICE: string = APPOINTMENT_WITH[0];
+
 interface AppSlice {
+  currentRole: Role;
   appointments: Appointment[];
   updateAppointment: (id: string, data: Partial<Appointment>) => void;
 }
@@ -50,9 +54,18 @@ type Step =
   | { kind: 'cancel'; apt: Appointment; reason: string }
   | { kind: 'notify'; apt: Appointment; subject: string; text: string };
 
-/** Pastoral Care: appointment requests booked from the homepage form. */
+/**
+ * Pastoral Care: appointment requests booked from the homepage form.
+ * The Lead Pastor's Office sees, read-only, only the requests made to meet the Senior Pastor:
+ * Pastoral Care still confirms, changes and cancels them, and their private notes stay hidden.
+ */
 export const AppointmentsMgmtPage = () => {
   const app = useApp() as unknown as AppSlice;
+  const canManage = can(app.currentRole, 'appointments.manage');
+  const visible = useMemo(
+    () => (canManage ? app.appointments : app.appointments.filter((a) => a.meetWith === SENIOR_PASTOR_CHOICE)),
+    [app.appointments, canManage],
+  );
   const today = todayIso();
   const [tab, setTab] = useState<Tab>('requests');
   const [query, setQuery] = useState('');
@@ -60,7 +73,7 @@ export const AppointmentsMgmtPage = () => {
   const [noteFor, setNoteFor] = useState<{ apt: Appointment; note: string } | null>(null);
 
   const by = useMemo(() => {
-    const list = (s: AppointmentStatus) => app.appointments.filter((a) => a.status === s);
+    const list = (s: AppointmentStatus) => visible.filter((a) => a.status === s);
     const when = (a: Appointment) => a.confirmedDate ?? a.preferredDate;
     return {
       requests: list('Pending').sort((a, b) => a.submittedAt.localeCompare(b.submittedAt)),
@@ -68,7 +81,7 @@ export const AppointmentsMgmtPage = () => {
       done: list('Completed').sort((a, b) => when(b).localeCompare(when(a))),
       cancelled: list('Cancelled').sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)),
     };
-  }, [app.appointments]);
+  }, [visible]);
 
   const q = query.trim().toLowerCase();
   const shown = by[tab].filter((a) => !q || [a.name, a.reason, a.meetWith, a.email, a.phone].some((v) => v?.toLowerCase().includes(q)));
@@ -77,7 +90,12 @@ export const AppointmentsMgmtPage = () => {
   const doneThisMonth = by.done.filter((a) => (a.confirmedDate ?? a.preferredDate).slice(0, 7) === today.slice(0, 7)).length;
 
   const stats = [
-    { label: 'New requests', value: by.requests.length, hint: by.requests.length ? 'Waiting for a reply' : 'All answered', Icon: Inbox },
+    {
+      label: 'New requests',
+      value: by.requests.length,
+      hint: by.requests.length ? (canManage ? 'Waiting for a reply' : 'Pastoral Care will confirm') : 'All answered',
+      Icon: Inbox,
+    },
     { label: 'This week', value: thisWeek, hint: 'Confirmed meetings', Icon: CalendarClock },
     { label: 'Done this month', value: doneThisMonth, hint: 'Meetings held', Icon: CheckCheck },
   ];
@@ -110,9 +128,13 @@ export const AppointmentsMgmtPage = () => {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Pastoral Care"
+        eyebrow={canManage ? 'Pastoral Care' : "Lead Pastor's view"}
         title="Appointments"
-        intro="Requests to meet a pastor, booked from the website. Confirm a day and time, then let the person know."
+        intro={
+          canManage
+            ? 'Requests to meet a pastor, booked from the website. Confirm a day and time, then let the person know.'
+            : 'People who asked to meet the Senior Pastor. Pastoral Care confirms the day and time and keeps you informed here.'
+        }
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -144,7 +166,11 @@ export const AppointmentsMgmtPage = () => {
             Icon={tab === 'requests' ? Inbox : CalendarCheck}
             title={q ? 'No appointments match your search' : tab === 'requests' ? 'No new requests' : tab === 'upcoming' ? 'Nothing coming up' : `No ${tab} appointments`}
           >
-            {!q && tab === 'requests' ? 'When someone books on the website, the request appears here.' : undefined}
+            {!q && tab === 'requests'
+              ? canManage
+                ? 'When someone books on the website, the request appears here.'
+                : 'When someone asks to meet the Senior Pastor, the request appears here.'
+              : undefined}
           </EmptyState>
         ) : (
           <ul className="divide-y divide-slate-100">
@@ -165,7 +191,7 @@ export const AppointmentsMgmtPage = () => {
                           </StatusPill>
                         ) : overdue ? (
                           <StatusPill tone="amber" dot>
-                            Was it held?
+                            {canManage ? 'Was it held?' : 'Not marked done yet'}
                           </StatusPill>
                         ) : (
                           a.status !== 'Confirmed' && <StatusPill tone={st.tone}>{st.label}</StatusPill>
@@ -191,7 +217,7 @@ export const AppointmentsMgmtPage = () => {
 
                       {a.message && <p className="mt-3 text-[15px] leading-relaxed text-slate-600">“{a.message}”</p>}
                       {a.cancelReason && a.status === 'Cancelled' && <p className="mt-2 text-[13px] text-slate-500">Reason: {a.cancelReason}</p>}
-                      {a.pastorNote && (
+                      {canManage && a.pastorNote && (
                         <p className="mt-3 flex gap-2 rounded-xl bg-[#FBF3E2] px-3 py-2 text-[13px] text-[#7A560C]">
                           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                           <span>{a.pastorNote}</span>
@@ -212,6 +238,7 @@ export const AppointmentsMgmtPage = () => {
                     </div>
                   </div>
 
+                  {canManage && (
                   <div className="flex shrink-0 flex-wrap items-center gap-2 sm:pl-[60px] lg:pl-0">
                     {a.status === 'Pending' && (
                       <PrimaryButton
@@ -250,6 +277,7 @@ export const AppointmentsMgmtPage = () => {
                       </SecondaryButton>
                     )}
                   </div>
+                  )}
                 </li>
               );
             })}
@@ -258,7 +286,10 @@ export const AppointmentsMgmtPage = () => {
       </Panel>
 
       <p className="flex items-start gap-2 text-[13px] text-slate-500">
-        <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Only Pastoral Care can see these requests and notes. The activity log records actions, never the reasons.
+        <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        {canManage
+          ? "Only Pastoral Care can see these requests and notes; the Lead Pastor's Office sees, without changing them, the ones made to meet the Senior Pastor. The activity log records actions, never the reasons."
+          : 'You can see these requests but not change them; Pastoral Care handles the replies. Their private notes are not shown here.'}
       </p>
 
       {/* ── Confirm / change time ── */}

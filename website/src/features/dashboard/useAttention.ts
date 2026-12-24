@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ROLES, type Role } from '@kfm/shared';
+import { APPOINTMENT_WITH, ROLES, type Role } from '@kfm/shared';
+import { to12h } from '@/features/dashboard/ui/format';
 import { useApp } from '@/app/AppContext';
 import { api } from '@/lib/api';
 import { getMomentAgeDays } from '@/features/gallery/data/mockGallery';
@@ -161,6 +162,24 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
         detail: events.map((e: any) => e.title).join(', '),
         to: '/dashboard/events',
         tone: 'urgent',
+      });
+      // Requests to meet the Senior Pastor: shown for information, Pastoral Care replies
+      const mine = (app.appointments ?? []).filter((a: any) => a.meetWith === APPOINTMENT_WITH[0]);
+      const asked = mine.filter((a: any) => a.status === 'Pending');
+      const todays = mine.filter((a: any) => a.status === 'Confirmed' && a.confirmedDate === todayIso());
+      add(todays.length > 0 && {
+        id: 'meetings-today-sp',
+        title: `${plural(todays.length, 'meeting')} with you today`,
+        detail: todays.map((a: any) => `${a.name}${a.confirmedTime ? ` at ${to12h(a.confirmedTime)}` : ''}`).join(', '),
+        to: '/dashboard/appointments',
+        tone: 'normal',
+      });
+      add(asked.length > 0 && {
+        id: 'asked-to-meet-sp',
+        title: `${plural(asked.length, 'person', 'people')} asked to meet you`,
+        detail: `${asked.map((a: any) => a.name).join(', ')}. Pastoral Care will confirm the time.`,
+        to: '/dashboard/appointments',
+        tone: 'normal',
       });
     }
 

@@ -46,6 +46,7 @@ export type Permission =
   | 'gallery.manage'
   | 'highlights.manage' // homepage featured event + promo cards (Media Team)
   | 'appointments.manage' // pastoral appointment bookings
+  | 'appointments.view' // read-only: requests made to meet the Senior Pastor
   | 'events.manage' // FR06
   | 'registrations.view' // FR07
   | 'announcements.manage' // FR08
@@ -85,6 +86,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'content.approve',
     'donations.view',
     'registrations.view',
+    'appointments.view',
     'logs.view',
   ],
   [ROLES.SYSTEM_ADMIN]: ['dashboard.view', 'workers.manage', 'logs.view'],
@@ -113,7 +115,7 @@ export const DASHBOARD_SECTIONS = [
   { key: 'events', label: 'Events', path: 'events', anyOf: ['events.manage', 'content.approve'] },
   { key: 'announcements', label: 'Announcements', path: 'announcements', anyOf: ['announcements.manage', 'content.approve'] },
   { key: 'messages', label: 'Contact Messages', path: 'messages', anyOf: ['contact.manage'] },
-  { key: 'appointments', label: 'Appointments', path: 'appointments', anyOf: ['appointments.manage'] },
+  { key: 'appointments', label: 'Appointments', path: 'appointments', anyOf: ['appointments.manage', 'appointments.view'] },
   { key: 'devotionals', label: 'Devotionals', path: 'devotionals', anyOf: ['devotionals.manage', 'content.approve'] },
   { key: 'staff', label: 'Staff & Leadership', path: 'staff', anyOf: ['staff.manage'] },
   { key: 'donations', label: 'Giving & Finances', path: 'donations', anyOf: ['donations.view'] },
