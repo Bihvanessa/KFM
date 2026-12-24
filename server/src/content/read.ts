@@ -106,6 +106,17 @@ export async function dashboardBundle(user: User) {
   const add = (key: string, load: () => Promise<unknown>) => jobs.push(load().then((v) => void (bundle[key] = v)));
 
   // Drafts are only for the Media Team (it publishes without an approval step)
+  // Current announcements for every worker (including the ones marked "Workers only"), shown on the overview
+  add('teamNotices', async () => {
+    const today = todayWat();
+    const rows = await db.announcement.findMany({
+      where: { status: 'active', startDate: { lte: today }, endDate: { gte: today } },
+      orderBy: { startDate: 'desc' },
+      take: 5,
+    });
+    return rows.map((a) => ({ id: a.id, title: a.title, message: a.message, priority: a.priority, showOnWebsite: a.showOnWebsite, endDate: a.endDate }));
+  });
+
   if (can('sermons.manage'))
     add('sermons', async () => (await db.sermon.findMany({ orderBy: { date: 'desc' } })).map(out.sermon));
 

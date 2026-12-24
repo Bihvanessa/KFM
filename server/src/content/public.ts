@@ -65,6 +65,11 @@ publicRoutes.post('/public/events/:id/register', async (c) => {
   const event = await db.event.findUnique({ where: { id } });
   if (!event || event.status !== 'published' || event.date < todayWat()) return fail(c, 404, 'This event is no longer open for registration.');
 
+  // One registration per email per event (seats for the whole family go in one registration)
+  const already = await db.eventRegistration.findFirst({ where: { eventId: id, email: body.email } });
+  if (already)
+    return fail(c, 409, `You are already registered for this event with ${already.tickets} seat${already.tickets === 1 ? '' : 's'}. To change it, please contact the church office.`);
+
   // Take the seats in one step, so two people can't grab the last seat at the same moment.
   const seats = await db.event.updateMany({
     where: {

@@ -391,6 +391,8 @@ export const AppProvider = ({ children }) => {
       updateDevotional,
       deleteDevotional,
       announcements: data.announcements,
+      /** Current announcements for all workers (incl. workers-only), from the dashboard load. */
+      teamNotices: data.teamNotices ?? [],
       addAnnouncement,
       updateAnnouncement,
       deleteAnnouncement,

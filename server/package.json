@@ -10,6 +10,7 @@
     "start": "tsx --env-file-if-exists=.env src/index.ts",
     "typecheck": "tsc --noEmit -p .",
     "create-admin": "tsx --env-file-if-exists=.env scripts/create-admin.ts",
+    "recount-seats": "tsx --env-file-if-exists=.env scripts/recount-seats.ts",
     "backup": "tsx --env-file-if-exists=.env scripts/backup.ts",
     "dev-accounts": "tsx --env-file-if-exists=.env scripts/dev-accounts.ts",
     "db:validate": "prisma validate",

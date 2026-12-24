@@ -299,6 +299,24 @@ export const OverviewPage = () => {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
+          {/* Announcements for the whole team (including "Workers only" ones) */}
+          {(app.teamNotices ?? []).length > 0 && (
+            <Panel title="Notices for the team" className="dash-rise" style={rise(4).style} bodyClassName="px-6 pb-5">
+              <ul className="divide-y divide-slate-100">
+                {app.teamNotices.map((n: any) => (
+                  <li key={n.id} className="py-3.5 first:pt-0 last:pb-0">
+                    <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-kfm-navy-ink">
+                      <Megaphone className="h-4 w-4 text-kfm-blue" />
+                      {n.title}
+                      {!n.showOnWebsite && <StatusPill tone="neutral">Workers only</StatusPill>}
+                    </p>
+                    <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-600">{n.message}</p>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
           {/* Needs attention */}
           <Panel
             title="Needs your attention"

@@ -60,6 +60,11 @@ async function issueTempPassword(userId: string) {
 
 export const workerRoutes = new Hono<AuthVars>();
 workerRoutes.use('*', requirePermission('workers.manage'));
+// A worker id is always 24 hex characters; anything else can't be a worker (and must not reach the database as an id)
+workerRoutes.on(['PATCH', 'DELETE', 'POST'], ['/:id', '/:id/*'], async (c, next) => {
+  if (!/^[a-f0-9]{24}$/i.test(c.req.param('id') ?? '')) return fail(c, 404, 'Worker not found.');
+  await next();
+});
 
 /* List */
 workerRoutes.get('/', async (c) => {

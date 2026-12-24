@@ -197,6 +197,12 @@ crud({
     status: z.enum(['draft', 'published']).optional(),
   }),
   fixed: ['status'],
+  // Never fewer seats than people have already taken
+  check: (d, existing) => {
+    const taken = Number(existing?.registeredCount ?? 0);
+    const cap = d.maxCapacity == null ? 0 : Number(d.maxCapacity);
+    return cap > 0 && cap < taken ? `${taken} seats are already taken, so the event needs at least ${taken} seats (or no limit).` : null;
+  },
   onCreate: (c, b) => ({ location: b.location ?? '', description: b.description ?? '', status: b.status ?? 'published', createdById: c.get('user').id }),
   name: (r) => String(r.title),
 });
