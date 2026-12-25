@@ -241,6 +241,47 @@ export interface ContactMessage {
   status: 'New' | 'Read' | 'Replied' | 'Archived' | string;
 }
 
+export type MailStatus = 'new' | 'read' | 'replied' | 'archived';
+
+export interface MailAttachment {
+  id: string;
+  filename: string;
+  contentType: string;
+  size?: number;
+}
+
+/** mail_messages — one email in the church Mailbox: received at contact@/info@ ("in") or a reply sent from the dashboard ("out"). */
+export interface MailMessage {
+  id: ID;
+  direction: 'in' | 'out';
+  /** The first email of the conversation; replies share it */
+  threadId: ID;
+  /** Which church address it was sent to (in) or from (out): 'contact' | 'info' */
+  mailbox: string;
+  fromEmail: string;
+  fromName: string;
+  to: string[];
+  cc: string[];
+  subject: string;
+  /** Plain text of the email (HTML emails are converted) */
+  text: string;
+  attachments: MailAttachment[];
+  /** Received: new | read | replied | archived. A reply sent from the dashboard: sent */
+  status: MailStatus | 'sent';
+  /** Worker who sent the reply (out) or last changed the status (in) */
+  handledBy?: string | null;
+  /** Gmail addresses a copy was forwarded to */
+  forwardedTo: string[];
+  createdAt: ISODateTime;
+}
+
+/** One line of the Mailbox list: the first email of a conversation with its latest activity */
+export interface MailThread extends Omit<MailMessage, 'text'> {
+  preview: string;
+  replies: number;
+  lastAt: ISODateTime;
+}
+
 /** featured_event (single record, managed by the Media Team, shown on the homepage) */
 export interface FeaturedEvent {
   isVisible: boolean;

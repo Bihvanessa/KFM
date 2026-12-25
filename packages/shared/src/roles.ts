@@ -55,6 +55,7 @@ export type Permission =
   | 'registrations.manage' // check people in, add by hand, remove (frees the seats)
   | 'announcements.manage' // FR08
   | 'contact.manage' // FR11
+  | 'mail.manage' // the church mailbox: emails to contact@ / info@, replies
   | 'partners.manage' // partnership forms (Secretariat)
   | 'partners.view' // read-only list of partners
   | 'newcomers.manage' // connect cards from first-time visitors
@@ -71,7 +72,7 @@ export type Permission =
 
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   [ROLES.MEDIA]: ['dashboard.view', 'highlights.manage', 'sermons.manage', 'events.manage', 'livestream.manage', 'gallery.manage'],
-  [ROLES.SECRETARY]: ['dashboard.view', 'registrations.manage', 'announcements.manage', 'contact.manage', 'partners.manage'],
+  [ROLES.SECRETARY]: ['dashboard.view', 'registrations.manage', 'announcements.manage', 'contact.manage', 'partners.manage', 'mail.manage'],
   [ROLES.ASSISTANT_PASTOR]: [
     'dashboard.view',
     'appointments.manage',
@@ -92,7 +93,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'logs.view',
   ],
   [ROLES.TREASURER]: ['dashboard.view', 'finance.manage', 'donations.view', 'partners.view'],
-  [ROLES.SYSTEM_ADMIN]: ['dashboard.view', 'workers.manage', 'logs.view'],
+  [ROLES.SYSTEM_ADMIN]: ['dashboard.view', 'workers.manage', 'logs.view', 'mail.manage'],
 };
 
 export const isRole = (value: unknown): value is Role =>
@@ -118,6 +119,7 @@ export const DASHBOARD_SECTIONS = [
   { key: 'events', label: 'Events', path: 'events', anyOf: ['events.manage'] },
   { key: 'registrations', label: 'Event Registrations', path: 'registrations', anyOf: ['registrations.manage', 'registrations.view'] },
   { key: 'announcements', label: 'Announcements', path: 'announcements', anyOf: ['announcements.manage', 'content.approve'] },
+  { key: 'mailbox', label: 'Mailbox', path: 'mailbox', anyOf: ['mail.manage'] },
   { key: 'messages', label: 'Contact Messages', path: 'messages', anyOf: ['contact.manage'] },
   { key: 'partners', label: 'Partners', path: 'partners', anyOf: ['partners.manage', 'partners.view'] },
   { key: 'appointments', label: 'Appointments', path: 'appointments', anyOf: ['appointments.manage', 'appointments.view'] },

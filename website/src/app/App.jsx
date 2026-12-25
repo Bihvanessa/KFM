@@ -40,6 +40,7 @@ const GalleryMgmtPage = lazyNamed(() => import('@/features/gallery/pages/Gallery
 const EventsMgmtPage = lazyNamed(() => import('@/features/events/pages/EventsMgmtPage'), 'EventsMgmtPage');
 const AnnouncementsMgmtPage = lazyNamed(() => import('@/features/announcements/pages/AnnouncementsMgmtPage'), 'AnnouncementsMgmtPage');
 const ContactMessagesPage = lazyNamed(() => import('@/features/contact/pages/ContactMessagesPage'), 'ContactMessagesPage');
+const MailboxPage = lazyNamed(() => import('@/features/mailbox/pages/MailboxPage'), 'MailboxPage');
 const DevotionalsMgmtPage = lazyNamed(() => import('@/features/devotionals/pages/DevotionalsMgmtPage'), 'DevotionalsMgmtPage');
 const StaffMgmtPage = lazyNamed(() => import('@/features/staff/pages/StaffMgmtPage'), 'StaffMgmtPage');
 const RegistrationsMgmtPage = lazyNamed(() => import('@/features/events/pages/RegistrationsMgmtPage'), 'RegistrationsMgmtPage');
@@ -72,6 +73,7 @@ const DASHBOARD_PAGES = {
   events: EventsMgmtPage,
   announcements: AnnouncementsMgmtPage,
   messages: ContactMessagesPage,
+  mailbox: MailboxPage,
   devotionals: DevotionalsMgmtPage,
   staff: StaffMgmtPage,
   registrations: RegistrationsMgmtPage,

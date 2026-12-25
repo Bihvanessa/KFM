@@ -35,6 +35,8 @@ export const config = {
   /** Photo and video storage. Paste CLOUDINARY_URL from the Cloudinary dashboard (or the three parts). */
   cloudinary: cloudinarySettings(),
   mailFrom: env.MAIL_FROM ?? 'KFM Global <onboarding@resend.dev>',
+  /** Optional: Resend webhook signing secret (whsec_…). Received emails are always re-read from Resend, so this is an extra check. */
+  resendWebhookSecret: (env.RESEND_WEBHOOK_SECRET ?? '').trim(),
 
   session: {
     cookie: isProd ? '__Host-kfm_session' : 'kfm_session',

@@ -12,6 +12,7 @@ import { logRoutes } from './logs/routes.js';
 import { publicRoutes } from './content/public.js';
 import { manageRoutes } from './content/manage.js';
 import { uploadRoutes } from './uploads/routes.js';
+import { inboundEmail, mailRoutes } from './mail/routes.js';
 import { checkLaunchSafety } from './launch-check.js';
 import { serveWebsite } from './website.js';
 import { compress } from 'hono/compress';
@@ -45,6 +46,8 @@ app.use(
 );
 app.use('*', compress()); // smaller replies on slow mobile data (already-compressed files are skipped)
 app.use('/api/*', bodyLimit({ maxSize: 100 * 1024, onError: (c) => c.json({ error: 'That request is too large.' }, 413) }));
+// Resend calls this when an email arrives (a server, not a browser, so it comes before the same-site check).
+app.post('/api/mail/inbound', inboundEmail);
 app.use('/api/*', sameOriginOnly);
 app.use('/api/*', async (c, next) => {
   await next();
@@ -57,6 +60,7 @@ app.route('/api/workers', workerRoutes);
 app.route('/api/logs', logRoutes);
 app.route('/api/content', manageRoutes);
 app.route('/api/uploads', uploadRoutes);
+app.route('/api/mail', mailRoutes);
 app.route('/api', publicRoutes); // /api/site and the public forms (/api/public/…)
 
 // In production this one server also hands out the website (same address → first-party cookie).

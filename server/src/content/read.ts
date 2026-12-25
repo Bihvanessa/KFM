@@ -193,6 +193,17 @@ export async function dashboardBundle(user: User) {
   if (can('contact.manage'))
     add('contactMessages', async () => (await db.contactMessage.findMany({ orderBy: { submittedAt: 'desc' } })).map(out.message));
 
+  // Mailbox: how many received emails nobody has opened yet (the list itself loads on the Mailbox page)
+  if (can('mail.manage'))
+    add('mailNew', async () => {
+      const where = { direction: 'in', status: 'new' };
+      const [count, latest] = await Promise.all([
+        db.mailMessage.count({ where }),
+        db.mailMessage.findFirst({ where, orderBy: { createdAt: 'desc' }, select: { fromName: true, fromEmail: true, subject: true } }),
+      ]);
+      return { count, latestFrom: latest ? latest.fromName || latest.fromEmail : null, latestSubject: latest?.subject ?? null };
+    });
+
   await Promise.all(jobs);
   return bundle;
 }

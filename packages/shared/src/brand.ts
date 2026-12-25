@@ -20,6 +20,14 @@ export const CONTACT = {
   officeHours: 'Tuesday – Friday, 9:00 – 17:00',
 } as const;
 
+/** The church's email addresses. Mail to them lands in the dashboard Mailbox; replies are sent from them. */
+export const MAILBOXES = [
+  { key: 'contact', label: 'Contact', address: 'contact@kingdomfellowshipglobal.org' },
+  { key: 'info', label: 'Info', address: 'info@kingdomfellowshipglobal.org' },
+] as const;
+export type MailboxKey = (typeof MAILBOXES)[number]['key'];
+export const MAIL_DOMAIN = 'kingdomfellowshipglobal.org';
+
 export const SERVICE_TIMES = [
   { day: 'Sunday', label: 'Worship Celebration', time: '08:00 & 10:30' },
   { day: 'Wednesday', label: 'Word & Intercession', time: '16:00 – 18:00' },

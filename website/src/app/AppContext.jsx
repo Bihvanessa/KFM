@@ -448,6 +448,10 @@ export const AppProvider = ({ children }) => {
       updateContactMessageStatus,
       deleteContactMessage,
 
+      // Mailbox (contact@ / info@): only the count of unopened emails lives here; the Mailbox page loads the rest
+      mailNew: data.mailNew ?? { count: 0, latestFrom: null, latestSubject: null },
+      refreshMailNew: () => qc.invalidateQueries({ queryKey: dashKey }),
+
       // Livestream
       livestream: data.livestream,
       updateLivestream,

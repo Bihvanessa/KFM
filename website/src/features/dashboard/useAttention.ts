@@ -90,6 +90,16 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
       });
     }
 
+    // Emails to contact@ / info@ (Secretariat and System Admin)
+    const mail = app.mailNew;
+    add((role === ROLES.SECRETARY || role === ROLES.SYSTEM_ADMIN) && mail?.count > 0 && {
+      id: 'mail-new',
+      title: `${plural(mail.count, 'new email')} in the Mailbox`,
+      detail: `Latest from ${mail.latestFrom}${mail.latestSubject ? `: ${mail.latestSubject}` : ''}`,
+      to: '/dashboard/mailbox',
+      tone: 'urgent',
+    });
+
     if (role === ROLES.SECRETARY) {
       const fresh = app.contactMessages.filter((m: any) => m.status === 'New');
       add(fresh.length > 0 && {

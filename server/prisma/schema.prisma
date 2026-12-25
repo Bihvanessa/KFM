@@ -430,6 +430,45 @@ model ContactMessage {
   @@map("contact_messages")
 }
 
+/// The church Mailbox: emails received at contact@ / info@ (direction "in", delivered by Resend)
+/// and the replies workers send from the dashboard (direction "out").
+model MailMessage {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  direction   String // in | out
+  resendId    String? // Resend's id of a received email (to ignore a delivery sent twice)
+  messageId   String? // the email's Message-ID header, for threading replies
+  threadId    String // id of the first email in the conversation (itself for a new email)
+  mailbox     String   @default("contact") // contact | info
+  fromEmail   String
+  fromName    String   @default("")
+  to          String[]
+  cc          String[]
+  subject     String   @default("")
+  text        String   @default("")
+  attachments Json? // [{ id, filename, contentType, size }] (files stay at Resend)
+  status      String   @default("new") // in: new | read | replied | archived; out: sent
+  handledBy   String?
+  forwardedTo String[]
+  createdAt   DateTime @default(now())
+
+  @@index([resendId])
+  @@index([messageId])
+  @@index([threadId, createdAt])
+  @@index([direction, status, createdAt(sort: Desc)])
+  @@map("mail_messages")
+}
+
+/// Mailbox settings (one record): where a copy of every received email is forwarded.
+model MailSettings {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  key       String   @unique @default("main")
+  forwardTo String[]
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+
+  @@map("mail_settings")
+}
+
 /// Confidential — only pastoral roles may read these.
 model PrayerRequest {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
