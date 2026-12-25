@@ -141,7 +141,7 @@ export const PublicHeader = () => {
               {CONTACT.email}
             </a>
             <Link
-              to="/give"
+              to="/partnership"
               className={`hidden md:inline-flex items-center h-[38px] px-5 rounded-full text-sm font-semibold transition-all duration-300 ${
                 light ? 'bg-white/15 text-white ring-1 ring-white/40 backdrop-blur-md hover:bg-white hover:text-kfm-navy-ink' : 'bg-kfm-ice text-kfm-navy-ink hover:bg-kfm-blue hover:text-white'
               }`}
