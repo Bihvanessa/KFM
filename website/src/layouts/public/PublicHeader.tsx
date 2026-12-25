@@ -145,7 +145,7 @@ export const PublicHeader = () => {
                 light ? 'bg-white/15 text-white ring-1 ring-white/40 backdrop-blur-md hover:bg-white hover:text-kfm-navy-ink' : 'bg-kfm-ice text-kfm-navy-ink hover:bg-kfm-blue hover:text-white'
               }`}
             >
-              Give
+              Partnership
             </Link>
             <a
               href={watchUrl(livestream?.embedUrl)}
