@@ -45,7 +45,7 @@ export const downloadIcs = (e: CalendarEvent) => {
     'VERSION:2.0',
     'PRODID:-//KFM Global//Website//EN',
     'BEGIN:VEVENT',
-    `UID:${Date.now()}@kfmchurch.org`,
+    `UID:${Date.now()}@kingdomfellowshipglobal.org`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`,
     // No start time → an all-day event
     ...(e.startTime

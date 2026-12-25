@@ -14,7 +14,7 @@ export const CONTACT = {
   /** Second line, shown next to the main number */
   phoneAlt: '+237 681 091 879',
   whatsapp: '+237 680 770 818',
-  email: 'info@kfmchurch.org',
+  email: 'contact@kingdomfellowshipglobal.org',
   address: 'KFM Main Sanctuary, Yaoundé, Centre Region, Cameroon',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Yaound%C3%A9%2C%20Cameroon',
   officeHours: 'Tuesday – Friday, 9:00 – 17:00',
