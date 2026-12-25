@@ -51,7 +51,7 @@ export const GivePage = () => {
   return (
     <>
       <PageHero
-        eyebrow="Giving"
+        eyebrow="Support"
         title="Give with a cheerful heart."
         accentWords={['cheerful']}
         image={heroImg}

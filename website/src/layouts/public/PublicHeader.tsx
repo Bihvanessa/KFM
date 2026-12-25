@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Mail, Phone } from 'lucide-react';
+import { ArrowUpRight, Mail, Phone, Play } from 'lucide-react';
 import { BRAND, CONTACT, SERVICE_TIMES, SOCIAL_LINKS } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { videoWatch } from '@/lib/video';
@@ -23,7 +23,7 @@ export const NAV_LINKS = [
   { name: 'Gallery', path: '/gallery' },
   { name: 'Discipleship', path: '/discipleship' },
   { name: 'Partnership', path: '/partnership' },
-  { name: 'Give', path: '/give' },
+  { name: 'Support', path: '/support' },
   { name: 'Contact', path: '/contact' },
 ];
 
@@ -148,21 +148,36 @@ export const PublicHeader = () => {
             >
               Partnership
             </Link>
-            <a
-              href={watchUrl(livestream?.embedUrl)}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-beam sweep-host group rounded-full shadow-lg shadow-kfm-rose/25"
-            >
-              <span className="btn-sweep inline-flex items-center gap-2.5 h-[42px] sm:h-[48px] px-4 sm:px-6 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover text-white text-[15px] font-semibold transition-colors duration-300">
-                <span className="relative flex w-2 h-2">
-                  {isLive && <span className="absolute inset-0 rounded-full bg-white animate-ping opacity-75" />}
-                  <span className="relative w-2 h-2 rounded-full bg-white" />
+            {isLive ? (
+              // Red "Live" only while the Media Team has switched the livestream on
+              <a
+                href={watchUrl(livestream?.embedUrl)}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-beam sweep-host group rounded-full shadow-lg shadow-kfm-rose/25"
+              >
+                <span className="btn-sweep inline-flex items-center gap-2.5 h-[42px] sm:h-[48px] px-4 sm:px-6 rounded-full bg-kfm-rose group-hover:bg-kfm-rose-hover text-white text-[15px] font-semibold transition-colors duration-300">
+                  <span className="relative flex w-2 h-2">
+                    <span className="absolute inset-0 rounded-full bg-white animate-ping opacity-75" />
+                    <span className="relative w-2 h-2 rounded-full bg-white" />
+                  </span>
+                  <span className="hidden sm:inline">Watch Live</span>
+                  <span className="sm:hidden">Live</span>
                 </span>
-                <span className="hidden sm:inline">{isLive ? 'Watch Live' : 'Watch Online'}</span>
-                <span className="sm:hidden">Live</span>
-              </span>
-            </a>
+              </a>
+            ) : (
+              // Not live: a quiet navy button to the messages
+              <Link
+                to="/sermons"
+                className={`inline-flex items-center gap-2 h-[42px] sm:h-[48px] px-4 sm:px-6 rounded-full text-[15px] font-semibold transition-colors duration-300 ${
+                  light ? 'bg-white text-kfm-navy-ink hover:bg-kfm-ice' : 'bg-kfm-navy-ink text-white hover:bg-kfm-blue'
+                }`}
+              >
+                <Play className="w-4 h-4" />
+                <span className="hidden sm:inline">Watch Messages</span>
+                <span className="sm:hidden">Watch</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>

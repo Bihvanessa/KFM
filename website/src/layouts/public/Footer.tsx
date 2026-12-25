@@ -9,7 +9,7 @@ const BIG_LINKS = [
   { name: 'Watch', to: '/sermons' },
   { name: 'About', to: '/about' },
   { name: 'Events', to: '/events' },
-  { name: 'Giving', to: '/give' },
+  { name: 'Support', to: '/support' },
   { name: 'Contact', to: '/contact' },
 ];
 

@@ -101,7 +101,8 @@ export default function App() {
             <Route path="events" element={page(<EventsPage />)} />
             <Route path="events/:id" element={page(<EventDetailPage />)} />
             <Route path="gallery" element={page(<GalleryPage />)} />
-            <Route path="give" element={page(<GivePage />)} />
+            <Route path="support" element={page(<GivePage />)} />
+            <Route path="give" element={<Navigate to="/support" replace />} />
             <Route path="partnership" element={page(<PartnershipPage />)} />
             <Route path="contact" element={page(<ContactPage />)} />
             <Route path="discipleship" element={page(<DiscipleshipPage />)} />

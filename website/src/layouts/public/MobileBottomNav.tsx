@@ -5,7 +5,7 @@ const ITEMS = [
   { name: 'Home', path: '/', Icon: Home },
   { name: 'Sermons', path: '/sermons', Icon: Headphones },
   { name: 'Events', path: '/events', Icon: CalendarDays },
-  { name: 'Give', path: '/give', Icon: HandHeart },
+  { name: 'Support', path: '/support', Icon: HandHeart },
   { name: 'Contact', path: '/contact', Icon: MessageCircle },
 ];
 
