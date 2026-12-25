@@ -6,7 +6,7 @@ services:
     name: kfm-global
     runtime: node
     region: frankfurt # closest Render region to Cameroon
-    plan: starter # the free plan sleeps after 15 minutes: the first visitor then waits about a minute
+    plan: free # chosen by the church: sleeps after 15 minutes without visitors, the next visitor waits about a minute. Change to starter to keep it awake.
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
