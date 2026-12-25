@@ -6,6 +6,7 @@ import { DownloadButton } from '@/components/ui/buttons';
 import { PageHero, SectionHeading } from '@/components/ui/PageHero';
 import { Reveal } from '@/components/ui/Reveal';
 import { SermonRow, fmtSermonDate, usePlaySermon } from '@/features/sermons/components/SermonRow';
+import { videoEmbed } from '@/lib/video';
 import fallback from '@/assets/im6.jpeg';
 
 export const SermonDetailPage = () => {
@@ -49,6 +50,7 @@ export const SermonDetailPage = () => {
     <>
       <PageHero eyebrow={sermon.series || 'Sermon'} title={sermon.title} image={sermon.thumbnail || fallback} intro={<>Preached by <span className="text-white font-semibold">{sermon.speaker}</span></>}>
         <div className="flex flex-wrap gap-3">
+          {sermon.audioUrl && (<>
           <button
             onClick={() => toggle(sermon)}
             className="btn-sweep btn-main-light btn-shine-idle inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full font-semibold"
@@ -59,6 +61,15 @@ export const SermonDetailPage = () => {
             {playing ? 'Pause' : 'Listen now'}
           </button>
           <DownloadButton tone="light" onDownload={() => downloadSermon(sermon)} />
+          </>)}
+          {!sermon.audioUrl && sermon.videoUrl && (
+            <a href="#watch" className="btn-sweep btn-main-light btn-shine-idle inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full font-semibold">
+              <span className="w-10 h-10 rounded-full bg-kfm-navy-ink text-white flex items-center justify-center">
+                <Play className="w-4 h-4 fill-current ml-0.5" />
+              </span>
+              Watch the message
+            </a>
+          )}
         </div>
       </PageHero>
 
@@ -71,12 +82,13 @@ export const SermonDetailPage = () => {
           <div className="mt-8 grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className="lg:col-span-8 space-y-12">
               {sermon.videoUrl && (
-                <Reveal className="aspect-video rounded-[24px] overflow-hidden bg-black shadow-2xl shadow-kfm-navy/20">
+                <Reveal className="aspect-video rounded-[24px] overflow-hidden bg-black shadow-2xl shadow-kfm-navy/20 scroll-mt-28">
                   <iframe
-                    src={sermon.videoUrl}
+                    id="watch"
+                    src={videoEmbed(sermon.videoUrl) ?? sermon.videoUrl}
                     title={sermon.title}
                     className="w-full h-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                   />
                 </Reveal>

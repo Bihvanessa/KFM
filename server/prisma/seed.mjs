@@ -40,7 +40,7 @@ async function main() {
       category: 'Special', registeredCount: 412, maxCapacity: 600, status: 'published', banner: '/assets/posters/crossover-2026.jpg',
     },
     {
-      title: 'Midweek Word & Intercession', date: '2027-01-06', time: '6:00 PM', location: 'KFM Main Sanctuary, Yaoundé',
+      title: 'Midweek Word & Intercession', date: '2027-01-06', time: '4:00 PM', location: 'KFM Main Sanctuary, Yaoundé',
       description: 'Dig deeper into the Word and stand in the gap for our families, city and nation.',
       category: 'Bible Study', registeredCount: 120, maxCapacity: 250, status: 'published', banner: '/assets/im2.jpeg',
     },

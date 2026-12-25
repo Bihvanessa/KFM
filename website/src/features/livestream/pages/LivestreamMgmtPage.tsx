@@ -2,15 +2,15 @@ import { useState, type FormEvent } from 'react';
 import { ExternalLink, Play, Radio, Save, Square } from 'lucide-react';
 import type { Livestream } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
-import { youTubeEmbed, youTubeThumb } from '@/lib/youtube';
+import { videoEmbed, videoSite, videoThumb } from '@/lib/video';
 import { Field, fieldCls, PageHeader, Panel, rise } from '@/features/dashboard/ui/kit';
 import { ConfirmDialog, PrimaryButton, SecondaryButton, UnsavedNote } from '@/features/dashboard/ui/overlays';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
 const STEPS = [
-  'Start the live stream on the church YouTube channel.',
-  'On YouTube, tap Share and copy the link.',
+  'Start the live stream on the church Facebook page (or YouTube).',
+  'Open the live video, tap Share, then Copy link.',
   'Paste the link here and press Save.',
   'Press Go live. The website shows the stream with a red LIVE sign.',
   'After the service, press End stream.',
@@ -27,8 +27,9 @@ export const LivestreamMgmtPage = () => {
   const [playing, setPlaying] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
 
-  const embed = youTubeEmbed(url);
-  const thumb = youTubeThumb(url);
+  const embed = videoEmbed(url);
+  const thumb = videoThumb(url);
+  const site = videoSite(url) ?? 'Facebook';
   const dirty = title.trim() !== livestream.title || (embed ?? url) !== livestream.embedUrl;
   const live = livestream.isLive;
 
@@ -96,7 +97,7 @@ export const LivestreamMgmtPage = () => {
             <Field label="Title shown to visitors" htmlFor="ls-title">
               <input id="ls-title" required className={fieldCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Sunday Celebration Service" />
             </Field>
-            <Field label="YouTube link" htmlFor="ls-url">
+            <Field label="Live video link (Facebook or YouTube)" htmlFor="ls-url">
               <input
                 id="ls-url"
                 type="url"
@@ -107,10 +108,10 @@ export const LivestreamMgmtPage = () => {
                   setUrl(e.target.value);
                   setPlaying(false);
                 }}
-                placeholder="https://youtube.com/live/…"
+                placeholder="https://www.facebook.com/…/videos/…"
               />
               <p className={cx('mt-2 text-[13px]', url && !embed ? 'text-kfm-rose-hover' : 'text-slate-500')}>
-                {url && !embed ? "That doesn't look like a YouTube link. Copy it from the Share button on YouTube." : 'Any YouTube link works: watch, live or share links.'}
+                {url && !embed ? "That doesn't look like a Facebook or YouTube video link. Open the live video, tap Share, then Copy link." : 'Facebook video and live links work, and so do YouTube links. The video must be public.'}
               </p>
             </Field>
 
@@ -118,7 +119,7 @@ export const LivestreamMgmtPage = () => {
             <div className="relative aspect-video overflow-hidden rounded-2xl bg-kfm-navy-ink">
               {embed && playing ? (
                 <iframe
-                  src={`${embed}?autoplay=1`}
+                  src={`${embed}${embed.includes('?') ? '&' : '?'}autoplay=1`}
                   title="Livestream preview"
                   className="h-full w-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
@@ -134,7 +135,7 @@ export const LivestreamMgmtPage = () => {
                   </span>
                 </button>
               ) : (
-                <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-white/50">Paste a YouTube link to see a preview</p>
+                <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-white/50">Paste a Facebook or YouTube link to see a preview</p>
               )}
             </div>
 
@@ -170,7 +171,7 @@ export const LivestreamMgmtPage = () => {
         confirmLabel="End stream"
         danger={false}
       >
-        The LIVE sign disappears from the website. Remember to also end the stream on YouTube.
+        The LIVE sign disappears from the website. Remember to also end the stream on {site}.
       </ConfirmDialog>
     </div>
   );

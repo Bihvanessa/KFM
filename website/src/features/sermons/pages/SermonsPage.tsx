@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Pause, Play, Search, X } from 'lucide-react';
-import type { Sermon } from '@kfm/shared';
+import { SOCIAL_LINKS, type Sermon } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { Modal } from '@/components/ui/Modal';
 import { SocialIcon } from '@/components/ui/SocialIcon';
@@ -9,6 +9,7 @@ import { PageHero, SectionHeading } from '@/components/ui/PageHero';
 import { Assemble } from '@/components/ui/Assemble';
 import { DownloadButton, SwapContent } from '@/components/ui/buttons';
 import { SermonRow, fmtSermonDate, usePlaySermon } from '@/features/sermons/components/SermonRow';
+import { videoSite } from '@/lib/video';
 import heroImg from '@/assets/im6.jpeg';
 
 interface Clip {
@@ -24,7 +25,10 @@ interface Clip {
 }
 
 const ARMS = ['Study of the Word', 'Prayer & Intercession', 'Fasting & Consecration', 'Charity & Compassion'];
-const YOUTUBE_CHANNEL = 'https://www.youtube.com'; // TODO: official channel URL
+/** Where full services are posted: the church Facebook page first (they rarely use YouTube). Hidden until set in brand.ts. */
+const CHANNEL = (['facebook', 'youtube'] as const)
+  .map((key) => SOCIAL_LINKS.find((s) => s.key === key))
+  .find((s) => s?.url);
 
 export const SermonsPage = () => {
   const { sermons, shortVideos: allClips, downloadSermon } = useApp() as {
@@ -32,7 +36,7 @@ export const SermonsPage = () => {
     shortVideos: Clip[];
     downloadSermon: (s: Sermon) => void;
   };
-  // Only clips with a working YouTube link are shown to visitors
+  // Only clips with a working Facebook or YouTube link are shown to visitors
   const shortVideos = allClips.filter((c) => c.embedUrl);
   const { isPlaying, toggle } = usePlaySermon();
   const [query, setQuery] = useState('');
@@ -78,23 +82,37 @@ export const SermonsPage = () => {
                 <span className="text-white/60">{l}</span>
               </p>
             ))}
-            <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-2 font-semibold text-white/85 hover:text-white">
-              <SocialIcon name="youtube" className="w-5 h-5" /> <span className="link-underline">Our YouTube channel</span>
-            </a>
+            {CHANNEL && (
+              <a href={CHANNEL.url} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-2 font-semibold text-white/85 hover:text-white">
+                <SocialIcon name={CHANNEL.key} className="w-5 h-5" /> <span className="link-underline">Our {CHANNEL.label} page</span>
+              </a>
+            )}
           </div>
         }
       >
         {latest && (
           <div className="flex flex-wrap gap-3">
-            <button
-              onClick={() => toggle(latest)}
-              className="btn-sweep btn-main-light btn-shine-idle group inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full font-semibold"
-            >
-              <span className="w-10 h-10 rounded-full bg-kfm-navy-ink text-white flex items-center justify-center">
-                {isPlaying(latest) ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
-              </span>
-              {isPlaying(latest) ? 'Pause latest message' : 'Play latest message'}
-            </button>
+            {latest.audioUrl ? (
+              <button
+                onClick={() => toggle(latest)}
+                className="btn-sweep btn-main-light btn-shine-idle group inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full font-semibold"
+              >
+                <span className="w-10 h-10 rounded-full bg-kfm-navy-ink text-white flex items-center justify-center">
+                  {isPlaying(latest) ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
+                </span>
+                {isPlaying(latest) ? 'Pause latest message' : 'Play latest message'}
+              </button>
+            ) : (
+              <Link
+                to={`/sermons/${latest.id}`}
+                className="btn-sweep btn-main-light btn-shine-idle group inline-flex items-center gap-3 h-14 pl-2 pr-7 rounded-full font-semibold"
+              >
+                <span className="w-10 h-10 rounded-full bg-kfm-navy-ink text-white flex items-center justify-center">
+                  <Play className="w-4 h-4 fill-current ml-0.5" />
+                </span>
+                Watch latest message
+              </Link>
+            )}
             <a href="#archive" className="btn-swap btn-swap--light h-14">
               <SwapContent>Browse the archive</SwapContent>
             </a>
@@ -134,14 +152,18 @@ export const SermonsPage = () => {
               </p>
               <p className="mt-6 text-[17px] leading-relaxed text-slate-600">{latest.description}</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <button
-                  onClick={() => toggle(latest)}
-                  className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-kfm-navy-ink hover:bg-kfm-blue text-white font-semibold transition-colors"
-                >
-                  {isPlaying(latest) ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
-                  {isPlaying(latest) ? 'Pause' : 'Listen now'}
-                </button>
-                <DownloadButton onDownload={() => downloadSermon(latest)} />
+                {latest.audioUrl && (
+                  <>
+                    <button
+                      onClick={() => toggle(latest)}
+                      className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-kfm-navy-ink hover:bg-kfm-blue text-white font-semibold transition-colors"
+                    >
+                      {isPlaying(latest) ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+                      {isPlaying(latest) ? 'Pause' : 'Listen now'}
+                    </button>
+                    <DownloadButton onDownload={() => downloadSermon(latest)} />
+                  </>
+                )}
                 <Link to={`/sermons/${latest.id}`} className="group inline-flex items-center gap-2 h-12 px-2 font-semibold text-kfm-navy-ink">
                   <span className="link-underline">Notes & video</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -163,10 +185,12 @@ export const SermonsPage = () => {
                 </p>
                 <h2 className="mt-4 font-display text-[clamp(2.1rem,4.2vw,3.25rem)] leading-[1.02] font-semibold tracking-tight">Short clips</h2>
               </div>
-              <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-2 font-semibold text-white/85 hover:text-white">
-                <span className="link-underline">Full sermons on YouTube</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </a>
+              {CHANNEL && (
+                <a href={CHANNEL.url} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-2 font-semibold text-white/85 hover:text-white">
+                  <span className="link-underline">Full services on {CHANNEL.label}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </a>
+              )}
             </div></Assemble>
 
             <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -198,7 +222,7 @@ export const SermonsPage = () => {
       <section id="archive" className="py-24 sm:py-28 scroll-mt-24 overflow-x-clip">
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
           <Assemble y={70}><div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-            <SectionHeading eyebrow="Audio archive" title="Every message">
+            <SectionHeading eyebrow="Archive" title="Every message">
               Search by title, scripture or minister, or filter by the four arms of our ministry.
             </SectionHeading>
             <label className="relative block w-full lg:w-[360px]">
@@ -238,7 +262,12 @@ export const SermonsPage = () => {
             </select>
           </div></Assemble>
 
-          {archive.length > 0 ? (
+          {published.length === 0 ? (
+            <div className="mt-6 rounded-[22px] bg-kfm-ice/70 px-6 py-16 text-center">
+              <p className="text-xl font-semibold text-kfm-navy-ink">Messages are coming soon.</p>
+              <p className="mt-2 text-slate-500">Sermons will appear here as soon as the Media Team posts them.</p>
+            </div>
+          ) : archive.length > 0 ? (
             <ul className="mt-6 border-t border-slate-200">
               {archive.map((s, i) => (
                 <SermonRow key={s.id} sermon={s} index={i} />
@@ -266,7 +295,7 @@ export const SermonsPage = () => {
                 src={clip.embedUrl}
                 title={clip.title}
                 className="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
               />
             </div>
@@ -281,7 +310,7 @@ export const SermonsPage = () => {
                 rel="noreferrer"
                 className="btn-sweep btn-main inline-flex items-center gap-2 h-12 px-6 rounded-full font-semibold"
               >
-                <SocialIcon name="youtube" className="w-5 h-5" /> Watch the full sermon
+                <SocialIcon name={videoSite(clip.youtubeFullUrl) === 'Facebook' ? 'facebook' : 'youtube'} className="w-5 h-5" /> Watch the full sermon
               </a>
             </div>
           </div>

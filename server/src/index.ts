@@ -32,7 +32,8 @@ app.use(
       imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://img.youtube.com', 'https://i.ytimg.com'],
       mediaSrc: ["'self'", 'blob:', 'https:'], // sermon audio may live on any secure podcast host
       connectSrc: ["'self'", 'https://api.cloudinary.com'],
-      frameSrc: ['https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://maps.google.com', 'https://www.google.com'],
+      // Sermon, clip and livestream players: YouTube and Facebook (the church streams on Facebook).
+      frameSrc: ['https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://www.facebook.com', 'https://web.facebook.com', 'https://maps.google.com', 'https://www.google.com'],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
       formAction: ["'self'"],

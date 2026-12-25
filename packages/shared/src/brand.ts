@@ -22,7 +22,7 @@ export const CONTACT = {
 
 export const SERVICE_TIMES = [
   { day: 'Sunday', label: 'Worship Celebration', time: '08:00 & 10:30' },
-  { day: 'Wednesday', label: 'Word & Intercession', time: '18:00 – 20:00' },
+  { day: 'Wednesday', label: 'Word & Intercession', time: '16:00 – 18:00' },
   { day: 'Friday', label: 'Fire Prayer Vigil', time: '22:00' },
 ] as const;
 

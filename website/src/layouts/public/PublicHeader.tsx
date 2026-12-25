@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
-import { BRAND, CONTACT, SERVICE_TIMES } from '@kfm/shared';
+import { BRAND, CONTACT, SERVICE_TIMES, SOCIAL_LINKS } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
+import { videoWatch } from '@/lib/video';
 import logoImg from '@/assets/logo.jpeg';
 import { hasDarkHero } from '@/lib/heroRoutes';
 
@@ -26,9 +27,9 @@ export const NAV_LINKS = [
   { name: 'Contact', path: '/contact' },
 ];
 
-/** YouTube embed URL → watch URL for "Watch Live". */
+/** Stream address (Facebook or YouTube) → page to open for "Watch Online"; otherwise the church Facebook/YouTube page, else the sermons. */
 export const watchUrl = (embedUrl?: string) =>
-  embedUrl ? embedUrl.replace('/embed/', '/watch?v=') : 'https://www.youtube.com';
+  videoWatch(embedUrl) ?? SOCIAL_LINKS.find((s) => (s.key === 'facebook' || s.key === 'youtube') && s.url)?.url ?? '/sermons';
 
 /** Two-line burger that turns into a cross. */
 const Burger = ({ open }: { open: boolean }) => (

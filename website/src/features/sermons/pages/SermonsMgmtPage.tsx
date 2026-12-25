@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { can, type PublishStatus, type Role, type Sermon, type ShortClip } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
-import { youTubeEmbed, youTubeThumb, youTubeWatch } from '@/lib/youtube';
+import { videoEmbed, videoThumb, videoWatch } from '@/lib/video';
 import { EmptyState, Field, fieldCls, PageHeader, Panel, SegmentedTabs, StatCard, StatusPill, rise } from '@/features/dashboard/ui/kit';
 import { fmtDate } from '@/features/dashboard/ui/format';
 import {
@@ -95,7 +95,7 @@ export const SermonsMgmtPage = () => {
   const saveSermon = (status: PublishStatus) => {
     if (!sermonForm) return;
     const { id, ...rest } = sermonForm;
-    const data = { ...rest, videoUrl: youTubeEmbed(rest.videoUrl) ?? rest.videoUrl, thumbnail: rest.thumbnail || youTubeThumb(rest.videoUrl) || '' };
+    const data = { ...rest, videoUrl: videoEmbed(rest.videoUrl) ?? rest.videoUrl, thumbnail: rest.thumbnail || videoThumb(rest.videoUrl) || '' };
     if (id) {
       app.updateSermon(id, data);
       if (status !== sermonForm.status) app.setSermonStatus(id, status);
@@ -115,17 +115,17 @@ export const SermonsMgmtPage = () => {
     const { id, ...rest } = clipForm;
     const data = {
       ...rest,
-      youtubeFullUrl: youTubeWatch(rest.youtubeFullUrl) ?? rest.youtubeFullUrl,
-      embedUrl: youTubeEmbed(rest.youtubeFullUrl) ?? undefined,
-      thumbnail: youTubeThumb(rest.youtubeFullUrl) ?? rest.thumbnail,
+      youtubeFullUrl: videoWatch(rest.youtubeFullUrl) ?? rest.youtubeFullUrl,
+      embedUrl: videoEmbed(rest.youtubeFullUrl) ?? undefined,
+      thumbnail: rest.thumbnail || videoThumb(rest.youtubeFullUrl) || '',
     };
     if (id) app.updateShortVideo(id, data);
     else app.addShortVideo(data);
     setClipForm(null);
   };
 
-  const sermonVideoOk = !sermonForm?.videoUrl || !!youTubeEmbed(sermonForm.videoUrl);
-  const clipVideoOk = !!youTubeEmbed(clipForm?.youtubeFullUrl);
+  const sermonVideoOk = !sermonForm?.videoUrl || !!videoEmbed(sermonForm.videoUrl);
+  const clipVideoOk = !!videoEmbed(clipForm?.youtubeFullUrl);
 
   const stats: { label: string; value: number; hint: string; Icon: LucideIcon }[] = [
     { label: 'Published', value: counts.published, hint: 'On the website now', Icon: CheckCircle2 },
@@ -243,15 +243,15 @@ export const SermonsMgmtPage = () => {
         {tab === 'clips' &&
           (shownClips.length === 0 ? (
             <EmptyState Icon={Clapperboard} title={q ? 'No clips match your search' : 'No short clips yet'}>
-              {!q && 'Short clips are 1–3 minute moments from a sermon, linked to the full message on YouTube.'}
+              {!q && 'Short clips are 1–3 minute moments from a sermon, linked to the full message on Facebook or YouTube.'}
             </EmptyState>
           ) : (
             <div className="grid gap-5 p-5 sm:grid-cols-2 xl:grid-cols-3">
               {shownClips.map((c) => (
                 <article key={c.id} className="overflow-hidden rounded-[20px] ring-1 ring-slate-200/80">
                   <div className="relative aspect-video bg-slate-100">
-                    {(youTubeThumb(c.youtubeFullUrl) || c.thumbnail) && (
-                      <img src={c.thumbnail || youTubeThumb(c.youtubeFullUrl)!} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    {(videoThumb(c.youtubeFullUrl) || c.thumbnail) && (
+                      <img src={c.thumbnail || videoThumb(c.youtubeFullUrl)!} alt="" className="h-full w-full object-cover" loading="lazy" />
                     )}
                     <span className="absolute bottom-3 right-3 rounded-full bg-kfm-navy/80 px-2.5 py-1 text-xs font-semibold text-white">{c.duration}</span>
                   </div>
@@ -261,7 +261,7 @@ export const SermonsMgmtPage = () => {
                     <p className="mt-1 text-sm text-slate-500">{c.speaker}</p>
                     <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
                       <a
-                        href={youTubeWatch(c.youtubeFullUrl) ?? c.youtubeFullUrl}
+                        href={videoWatch(c.youtubeFullUrl) ?? c.youtubeFullUrl}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-kfm-blue hover:text-kfm-navy-ink"
@@ -335,9 +335,9 @@ export const SermonsMgmtPage = () => {
               <Field label="Short summary" hint="optional" htmlFor="s-desc">
                 <textarea id="s-desc" rows={3} className={fieldCls} value={sermonForm.description} onChange={(e) => setSermonForm({ ...sermonForm, description: e.target.value })} placeholder="Two or three sentences about the message" />
               </Field>
-              <Field label="YouTube link" hint="optional" htmlFor="s-video">
-                <input id="s-video" type="url" className={fieldCls} value={sermonForm.videoUrl ?? ''} onChange={(e) => setSermonForm({ ...sermonForm, videoUrl: e.target.value })} placeholder="https://youtu.be/…" />
-                {!sermonVideoOk && <p className="mt-2 text-[13px] text-kfm-rose-hover">That doesn't look like a YouTube link. Copy it from the Share button on YouTube.</p>}
+              <Field label="Video link (Facebook or YouTube)" hint="optional" htmlFor="s-video">
+                <input id="s-video" type="url" className={fieldCls} value={sermonForm.videoUrl ?? ''} onChange={(e) => setSermonForm({ ...sermonForm, videoUrl: e.target.value })} placeholder="https://www.facebook.com/…/videos/…" />
+                {!sermonVideoOk && <p className="mt-2 text-[13px] text-kfm-rose-hover">That doesn't look like a Facebook or YouTube video link. On Facebook, open the video, tap Share, then Copy link.</p>}
               </Field>
               <div className="grid gap-5 sm:grid-cols-[1fr_140px]">
                 <Field label="Audio link" hint="optional" htmlFor="s-audio">
@@ -348,8 +348,8 @@ export const SermonsMgmtPage = () => {
                 </Field>
               </div>
             </div>
-            <Field label="Cover photo" hint={sermonForm.videoUrl && !sermonForm.thumbnail ? 'YouTube picture is used' : 'optional'}>
-              <PhotoPicker purpose="sermons" value={sermonForm.thumbnail || youTubeThumb(sermonForm.videoUrl) || ''} onChange={(src) => setSermonForm({ ...sermonForm, thumbnail: src })} aspect="aspect-square" />
+            <Field label="Cover photo" hint={videoThumb(sermonForm.videoUrl) && !sermonForm.thumbnail ? 'YouTube picture is used' : sermonForm.videoUrl ? 'recommended for Facebook videos' : 'optional'}>
+              <PhotoPicker purpose="sermons" value={sermonForm.thumbnail || videoThumb(sermonForm.videoUrl) || ''} onChange={(src) => setSermonForm({ ...sermonForm, thumbnail: src })} aspect="aspect-square" />
             </Field>
           </form>
         )}
@@ -360,7 +360,7 @@ export const SermonsMgmtPage = () => {
         open={!!clipForm}
         onClose={() => setClipForm(null)}
         title={clipForm?.id ? 'Edit short clip' : 'Add a short clip'}
-        intro="A short moment from a sermon. Visitors tap it to watch the full message on YouTube."
+        intro="A short moment from a sermon. Visitors tap it to watch it here, with a link to the full message on Facebook or YouTube."
         footer={
           <PrimaryButton type="submit" form="clip-form" disabled={!clipVideoOk}>
             {clipForm?.id ? 'Save changes' : 'Add clip'}
@@ -369,11 +369,16 @@ export const SermonsMgmtPage = () => {
       >
         {clipForm && (
           <form id="clip-form" onSubmit={submitClip} className="space-y-5">
-            <Field label="YouTube link to the full message" htmlFor="c-url">
-              <input id="c-url" type="url" required className={fieldCls} value={clipForm.youtubeFullUrl} onChange={(e) => setClipForm({ ...clipForm, youtubeFullUrl: e.target.value })} placeholder="https://youtu.be/…" />
-              {clipForm.youtubeFullUrl && !clipVideoOk && <p className="mt-2 text-[13px] text-kfm-rose-hover">That doesn't look like a YouTube link.</p>}
+            <Field label="Video link (Facebook or YouTube)" htmlFor="c-url">
+              <input id="c-url" type="url" required className={fieldCls} value={clipForm.youtubeFullUrl} onChange={(e) => setClipForm({ ...clipForm, youtubeFullUrl: e.target.value })} placeholder="https://www.facebook.com/…/videos/…" />
+              {clipForm.youtubeFullUrl && !clipVideoOk && <p className="mt-2 text-[13px] text-kfm-rose-hover">That doesn't look like a Facebook or YouTube video link.</p>}
             </Field>
-            {clipVideoOk && <img src={youTubeThumb(clipForm.youtubeFullUrl)!} alt="Video preview" className="aspect-video w-full rounded-2xl object-cover" />}
+            {clipVideoOk && videoThumb(clipForm.youtubeFullUrl) && !clipForm.thumbnail && <img src={videoThumb(clipForm.youtubeFullUrl)!} alt="Video preview" className="aspect-video w-full rounded-2xl object-cover" />}
+            {clipVideoOk && (!videoThumb(clipForm.youtubeFullUrl) || clipForm.thumbnail) && (
+              <Field label="Cover photo" hint="shown on the clip card">
+                <PhotoPicker purpose="sermons" value={clipForm.thumbnail ?? ''} onChange={(src) => setClipForm({ ...clipForm, thumbnail: src })} aspect="aspect-video" />
+              </Field>
+            )}
             <Field label="Title" htmlFor="c-title">
               <input id="c-title" required className={fieldCls} value={clipForm.title} onChange={(e) => setClipForm({ ...clipForm, title: e.target.value })} />
             </Field>
