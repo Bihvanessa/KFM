@@ -5,7 +5,7 @@ import { DEPARTMENTS, EXTRA_ROLE_CHOICES, ROLES, type Role } from '@kfm/shared';
 import { db } from '../db.js';
 import { config } from '../config.js';
 import { audit, fail } from '../http.js';
-import { DB_ROLE, ROLE_LABEL } from '../roles.js';
+import { DB_ROLE, ROLE_LABEL, rolesOf } from '../roles.js';
 import { sendPositionAnswer, sendWelcome } from '../mail.js';
 import { generateTempPassword, hashPassword } from '../auth/password.js';
 import { endAllSessions } from '../auth/session.js';
@@ -104,21 +104,51 @@ workerRoutes.post('/', async (c) => {
       email: z.string().trim().toLowerCase().email().max(200),
       phone: z.string().trim().max(40).optional(),
       role: roleLabel,
+      /** Other teams they also serve on, chosen when they are registered */
+      extraRoles: z.array(extraRole).max(EXTRA_ROLE_CHOICES.length).optional(),
       department: z.string().trim().max(80).optional(),
     })
     .safeParse(await c.req.json().catch(() => null));
   if (!body.success) return fail(c, 400, 'Check the name, email and role.');
   const { name, email, phone, role, department } = body.data;
   const dbRole = DB_ROLE[role];
+  const asked = [dbRole, ...(body.data.extraRoles ?? []).map((r) => DB_ROLE[r])];
 
-  if (await db.user.findUnique({ where: { email } })) return fail(c, 409, 'A worker with this email already exists.');
+  // Already a worker with this email: add the new positions to their account (one person, one account)
+  const existing = await db.user.findUnique({ where: { email } });
+  if (existing) {
+    if (existing.status !== 'ACTIVE') {
+      return fail(c, 409, `${existing.name} already has an account with this email, but their access was removed. Restore it first, then add the positions.`);
+    }
+    if (asked.includes('SYSTEM_ADMIN') && existing.role !== 'SYSTEM_ADMIN') {
+      return fail(c, 409, `${existing.name} already has an account. System Admin can only be a main role: change their main role with the Positions button instead.`);
+    }
+    const held = rolesOf(existing);
+    const added = [...new Set(asked)].filter((r) => !held.includes(r));
+    if (added.length === 0) return fail(c, 409, `${existing.name} already holds ${new Set(asked).size > 1 ? 'these positions' : 'this position'}.`);
+    const updated = await db.user.update({
+      where: { id: existing.id },
+      data: {
+        extraRoles: [...new Set([...existing.extraRoles, ...added])].filter((r) => r !== existing.role),
+        // A request for one of these positions is answered by this
+        ...(existing.roleRequest && added.includes(existing.roleRequest) ? { roleRequest: null, roleRequestNote: null, roleRequestedAt: null } : {}),
+      },
+    });
+    const labels = added.map((r) => ROLE_LABEL[r]);
+    let emailed = true;
+    await sendPositionAnswer(updated, labels.join(' and '), true).catch(() => (emailed = false));
+    await audit(admin, 'Added positions to worker', existing.name, `${labels.join(', ')} · same account (${email})`);
+    return c.json({ worker: listItem(updated), emailed, merged: true, added: labels });
+  }
 
+  const extras = [...new Set(asked.slice(1))].filter((r) => r !== dbRole && r !== 'SYSTEM_ADMIN');
   const user = await db.user.create({
     data: {
       name,
       email,
       phone: phone || null,
       role: dbRole,
+      extraRoles: extras,
       department: department || DEFAULT_DEPARTMENT[dbRole],
       status: 'ACTIVE',
       approvedAt: new Date(),
@@ -126,8 +156,9 @@ workerRoutes.post('/', async (c) => {
   });
   const temp = await issueTempPassword(user.id);
   let emailed = true;
-  await sendWelcome(user, role, temp).catch(() => (emailed = false));
-  await audit(admin, 'Added worker', name, `${role} · login details emailed to ${email}`);
+  const teams = [role, ...extras.map((r) => ROLE_LABEL[r])].join(', ');
+  await sendWelcome(user, teams, temp).catch(() => (emailed = false));
+  await audit(admin, 'Added worker', name, `${teams} · login details emailed to ${email}`);
   const fresh = await db.user.findUniqueOrThrow({ where: { id: user.id } });
   return c.json({ worker: listItem(fresh), emailed }, 201);
 });

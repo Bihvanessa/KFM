@@ -59,7 +59,7 @@ export const WorkersMgmtPage = () => {
   const qc = useQueryClient();
   const [tab, setTab] = useState<'active' | 'removed'>('active');
   const [query, setQuery] = useState('');
-  const [adding, setAdding] = useState<{ name: string; email: string; phone: string; role: Role; department: string } | null>(null);
+  const [adding, setAdding] = useState<{ name: string; email: string; phone: string; role: Role; extraRoles: Role[]; department: string } | null>(null);
   const [roleFor, setRoleFor] = useState<{ w: Worker; role: Role; extras: Role[] } | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [formError, setFormError] = useState('');
@@ -70,10 +70,19 @@ export const WorkersMgmtPage = () => {
   const onError = (e: unknown) => showToast(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.', 'error');
 
   const add = useMutation({
-    mutationFn: (body: NonNullable<typeof adding>) => api<{ worker: Worker; emailed: boolean }>('/workers', { body: { ...body, phone: body.phone || undefined, department: body.department || undefined } }),
+    mutationFn: (body: NonNullable<typeof adding>) =>
+      api<{ worker: Worker; emailed: boolean; merged?: boolean; added?: Role[] }>('/workers', {
+        body: { ...body, extraRoles: body.extraRoles.filter((r) => r !== body.role), phone: body.phone || undefined, department: body.department || undefined },
+      }),
     onSuccess: (r) => {
       setAdding(null);
       refresh();
+      if (r.worker.id === me?.id) refreshUser().catch(() => {});
+      if (r.merged) {
+        const teams = (r.added ?? []).map((x) => ROLE_SHORT[x] ?? x).join(' and ');
+        showToast(`${r.worker.name} already had an account, so ${teams} was added to it.${r.emailed ? ' They have been told by email.' : ''}`);
+        return;
+      }
       showToast(r.emailed ? `Account created. Login details sent to ${r.worker.email}.` : 'Account created, but the email could not be sent. Use "Send new password".', r.emailed ? 'success' : 'warning');
     },
     onError: (e) => setFormError(e instanceof ApiError ? e.message : 'Could not create the account.'),
@@ -128,11 +137,14 @@ export const WorkersMgmtPage = () => {
     { label: 'Locked', value: active.filter((w) => w.locked).length, hint: 'Too many wrong passwords', Icon: ShieldAlert },
   ];
 
+  // Someone who already has an account with the email being typed: the new positions go onto that account
+  const existing = adding ? workers.find((w) => w.email.toLowerCase() === adding.email.trim().toLowerCase()) : undefined;
+
   const submitAdd = (e: FormEvent) => {
     e.preventDefault();
     if (!adding) return;
     setFormError('');
-    add.mutate(adding);
+    add.mutate(existing ? { ...adding, name: existing.name } : adding);
   };
 
   const runConfirm = () => {
@@ -149,13 +161,13 @@ export const WorkersMgmtPage = () => {
       <PageHeader
         eyebrow="System Admin"
         title="Worker Accounts"
-        intro="Create an account for each worker; their login is emailed to them. Each person has one main role, and can also serve on other teams: they can open everything those positions allow."
+        intro="Create an account for each worker; their login is emailed to them. A team can have as many workers as you need. Someone who serves on two or more teams keeps one account: tick their other teams when you add them, or add them again with the same email."
         actions={
           <PrimaryButton
             Icon={UserPlus}
             onClick={() => {
               setFormError('');
-              setAdding({ name: '', email: '', phone: '', role: ROLES.MEDIA, department: '' });
+              setAdding({ name: '', email: '', phone: '', role: ROLES.MEDIA, extraRoles: [], department: '' });
             }}
           >
             Add a worker
@@ -308,11 +320,11 @@ export const WorkersMgmtPage = () => {
         open={!!adding}
         onClose={() => setAdding(null)}
         title="Add a worker"
-        intro="They get an email with a temporary password, which they must change the first time they sign in."
+        intro="They get an email with a temporary password, which they must change the first time they sign in. Already a worker? Enter their email to add another team to their account."
         wide
         footer={
-          <PrimaryButton type="submit" form="worker-form" Icon={MailCheck} disabled={add.isPending}>
-            {add.isPending ? 'Creating…' : 'Create and email login'}
+          <PrimaryButton type="submit" form="worker-form" Icon={existing ? UserCog : MailCheck} disabled={add.isPending || existing?.status === 'INACTIVE'}>
+            {add.isPending ? 'Saving…' : existing ? 'Add to their account' : 'Create and email login'}
           </PrimaryButton>
         }
       >
@@ -320,7 +332,7 @@ export const WorkersMgmtPage = () => {
           <form id="worker-form" onSubmit={submitAdd} className="space-y-6">
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Full name" htmlFor="w-name">
-                <input id="w-name" required minLength={2} maxLength={100} className={fieldCls} value={adding.name} onChange={(e) => setAdding({ ...adding, name: e.target.value })} placeholder="e.g. Brenda Nkem" />
+                <input id="w-name" required={!existing} minLength={2} maxLength={100} className={fieldCls} value={existing ? existing.name : adding.name} disabled={!!existing} onChange={(e) => setAdding({ ...adding, name: e.target.value })} placeholder="e.g. Brenda Nkem" />
               </Field>
               <Field label="Email" hint="their login goes here" htmlFor="w-email">
                 <input id="w-email" type="email" required className={fieldCls} value={adding.email} onChange={(e) => setAdding({ ...adding, email: e.target.value })} placeholder="name@example.com" />
@@ -332,7 +344,27 @@ export const WorkersMgmtPage = () => {
                 <input id="w-dept" maxLength={80} className={fieldCls} value={adding.department} onChange={(e) => setAdding({ ...adding, department: e.target.value })} placeholder="Filled in from the role if empty" />
               </Field>
             </div>
-            <RolePicker value={adding.role} onChange={(role) => setAdding({ ...adding, role })} />
+            {existing && (
+              <p className={cx('rounded-2xl px-4 py-3 text-sm leading-relaxed ring-1', existing.status === 'INACTIVE' ? 'bg-kfm-rose-soft text-kfm-rose-hover ring-kfm-rose/20' : 'bg-kfm-ice text-slate-600 ring-kfm-navy-ink/15')}>
+                {existing.status === 'INACTIVE' ? (
+                  <>
+                    <strong>{existing.name}</strong> already has an account with this email, but their access was removed. Restore it first, then add the team.
+                  </>
+                ) : (
+                  <>
+                    <strong className="text-kfm-navy-ink">{existing.name}</strong> already has an account with this email (
+                    {[existing.role, ...(existing.extraRoles ?? [])].map((r) => ROLE_SHORT[r] ?? r).join(', ')}). The teams you choose below are added to it: they keep
+                    their password, and get an email telling them.
+                  </>
+                )}
+              </p>
+            )}
+            <RolePicker
+              value={adding.role}
+              onChange={(role) => setAdding({ ...adding, role, extraRoles: adding.extraRoles.filter((r) => r !== role) })}
+              legend={existing ? 'Team to add' : 'Main role'}
+            />
+            <ExtraRolesPicker main={adding.role} value={adding.extraRoles} onChange={(extraRoles) => setAdding({ ...adding, extraRoles })} />
             {formError && <p className="rounded-xl bg-kfm-rose-soft px-4 py-3 text-sm text-kfm-rose-hover">{formError}</p>}
           </form>
         )}
@@ -387,36 +419,7 @@ export const WorkersMgmtPage = () => {
                   current={w.role}
                 />
               )}
-              <fieldset>
-                <legend className="mb-1 text-[13px] font-semibold text-kfm-navy-ink">Also serves on</legend>
-                <p className="mb-3 text-xs text-slate-500">Optional. They can open everything their main role and these teams allow.</p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {EXTRA_ROLE_CHOICES.filter((r) => r !== role).map((r) => {
-                    const on = cleanExtras.includes(r);
-                    return (
-                      <label
-                        key={r}
-                        className={cx(
-                          'flex cursor-pointer gap-3 rounded-2xl px-4 py-3 ring-1 transition-all',
-                          on ? 'bg-kfm-ice ring-kfm-navy-ink' : 'bg-slate-50 ring-slate-200 hover:ring-kfm-navy-ink',
-                        )}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          onChange={() => setRoleFor({ ...roleFor, extras: on ? cleanExtras.filter((x) => x !== r) : [...cleanExtras, r] })}
-                          className="mt-0.5 h-4 w-4 shrink-0 accent-kfm-navy-ink"
-                        />
-                        <span>
-                          <span className="block text-sm font-semibold text-kfm-navy-ink">{ROLE_SHORT[r]}</span>
-                          <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{ROLE_INFO[r]}</span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-                <p className="mt-3 text-xs text-slate-500">System Admin can only be a main role.</p>
-              </fieldset>
+              <ExtraRolesPicker main={role} value={cleanExtras} onChange={(next) => setRoleFor({ ...roleFor, extras: next })} />
             </div>
           </Sheet>
         );
@@ -462,9 +465,9 @@ export const WorkersMgmtPage = () => {
   );
 };
 
-const RolePicker = ({ value, onChange, current }: { value: Role; onChange: (r: Role) => void; current?: Role }) => (
+const RolePicker = ({ value, onChange, current, legend = 'Main role' }: { value: Role; onChange: (r: Role) => void; current?: Role; legend?: string }) => (
   <fieldset>
-    <legend className="mb-2 text-[13px] font-semibold text-kfm-navy-ink">Main role</legend>
+    <legend className="mb-2 text-[13px] font-semibold text-kfm-navy-ink">{legend}</legend>
     <div className="grid gap-2 sm:grid-cols-2">
       {(Object.values(ROLES) as Role[]).map((r) => {
         const on = value === r;
@@ -486,5 +489,36 @@ const RolePicker = ({ value, onChange, current }: { value: Role; onChange: (r: R
         );
       })}
     </div>
+  </fieldset>
+);
+
+/** Other teams someone also serves on (any number of workers can be on each team). */
+const ExtraRolesPicker = ({ main, value, onChange }: { main: Role; value: Role[]; onChange: (r: Role[]) => void }) => (
+  <fieldset>
+    <legend className="mb-1 text-[13px] font-semibold text-kfm-navy-ink">Also serves on</legend>
+    <p className="mb-3 text-xs text-slate-500">Optional. Tick every other team they work in: they can open everything these teams allow, with one account.</p>
+    <div className="grid gap-2 sm:grid-cols-2">
+      {EXTRA_ROLE_CHOICES.filter((r) => r !== main).map((r) => {
+        const on = value.includes(r);
+        return (
+          <label
+            key={r}
+            className={cx('flex cursor-pointer gap-3 rounded-2xl px-4 py-3 ring-1 transition-all', on ? 'bg-kfm-ice ring-kfm-navy-ink' : 'bg-slate-50 ring-slate-200 hover:ring-kfm-navy-ink')}
+          >
+            <input
+              type="checkbox"
+              checked={on}
+              onChange={() => onChange(on ? value.filter((x) => x !== r) : [...value, r])}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-kfm-navy-ink"
+            />
+            <span>
+              <span className="block text-sm font-semibold text-kfm-navy-ink">{ROLE_SHORT[r]}</span>
+              <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{ROLE_INFO[r]}</span>
+            </span>
+          </label>
+        );
+      })}
+    </div>
+    <p className="mt-3 text-xs text-slate-500">System Admin can only be a main role.</p>
   </fieldset>
 );
