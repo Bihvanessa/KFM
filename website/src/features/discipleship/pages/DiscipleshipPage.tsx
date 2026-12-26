@@ -18,7 +18,7 @@ const ARMS = [
     subtitle: 'Intercession and communion with God',
     scripture: '1 Thessalonians 5:17 · James 5:16',
     text: 'A deep, daily relationship with God. We pray for one another, for our city and for the nations, alone and together.',
-    when: 'Morning watch every day at 05:00 · Friday fire vigil at 22:00',
+    when: 'Morning watch every day at 5:00 AM · Friday fire vigil, 9:00 – 10:00 PM',
     image: prayerImg,
     alt: 'A member praying during service',
   },

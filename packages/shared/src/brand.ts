@@ -32,7 +32,7 @@ export const SERVICE_TIMES = [
   // Written with AM/PM so nobody reads the end time as the start (Wednesday starts at 4 in the afternoon)
   { day: 'Sunday', label: 'Worship Celebration', time: '8:00 AM' }, // one service, starting at 8
   { day: 'Wednesday', label: 'Word & Intercession', time: '4:00 – 6:00 PM' },
-  { day: 'Friday', label: 'Fire Prayer Vigil', time: '10:00 PM' },
+  { day: 'Friday', label: 'Fire Prayer Vigil', time: '9:00 – 10:00 PM' },
 ] as const;
 
 /** Official social accounts. Empty url = not shown. TODO: fill in real profile links. */
