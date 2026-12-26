@@ -35,6 +35,7 @@ const newForm = (): Form => ({ title: '', message: '', startDate: todayIso(), en
 
 interface AppSlice {
   currentRole: Role;
+  currentRoles: Role[];
   announcements: Announcement[];
   addAnnouncement: (a: Partial<Announcement>) => void;
   updateAnnouncement: (id: string, a: Partial<Announcement>) => void;
@@ -44,7 +45,7 @@ interface AppSlice {
 /** Secretariat: short notices for the congregation (fasting days, class registrations, building drives…). */
 export const AnnouncementsMgmtPage = () => {
   const app = useApp() as unknown as AppSlice;
-  const canEdit = can(app.currentRole, 'announcements.manage');
+  const canEdit = can(app.currentRoles, 'announcements.manage');
   const today = todayIso();
   const [tab, setTab] = useState<'current' | 'ended'>('current');
   const [form, setForm] = useState<Form | null>(null);

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { KeyRound, LogOut, MailCheck, RotateCcw, ShieldAlert, Trash2, UserCog, UserMinus, UserPlus, Users, Wifi } from 'lucide-react';
-import { ROLES, type Role } from '@kfm/shared';
+import { Check, KeyRound, LogOut, MailCheck, RotateCcw, ShieldAlert, Trash2, UserCog, UserMinus, UserPlus, Users, Wifi, X } from 'lucide-react';
+import { EXTRA_ROLE_CHOICES, ROLES, type Role } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { useAuth } from '@/app/auth';
 import { api, ApiError } from '@/lib/api';
@@ -17,6 +17,10 @@ interface Worker {
   email: string;
   phone: string | null;
   role: Role;
+  /** Other positions they also hold */
+  extraRoles: Role[];
+  /** A position they applied for from their account page */
+  roleRequest: { role: Role; note: string; at: string } | null;
   department: string;
   status: 'ACTIVE' | 'INACTIVE';
   lastLoginAt: string | null;
@@ -51,12 +55,12 @@ type Confirm =
 /** System Admin: create worker accounts, change roles, sign people out and remove access. All checked again on the server. */
 export const WorkersMgmtPage = () => {
   const { showToast } = useApp() as unknown as { showToast: (m: string, t?: string) => void };
-  const { user: me } = useAuth();
+  const { user: me, refreshUser } = useAuth();
   const qc = useQueryClient();
   const [tab, setTab] = useState<'active' | 'removed'>('active');
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState<{ name: string; email: string; phone: string; role: Role; department: string } | null>(null);
-  const [roleFor, setRoleFor] = useState<{ w: Worker; role: Role } | null>(null);
+  const [roleFor, setRoleFor] = useState<{ w: Worker; role: Role; extras: Role[] } | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [formError, setFormError] = useState('');
 
@@ -75,10 +79,14 @@ export const WorkersMgmtPage = () => {
     onError: (e) => setFormError(e instanceof ApiError ? e.message : 'Could not create the account.'),
   });
   const patch = useMutation({
-    mutationFn: ({ id, body }: { id: string; body: Record<string, string> }) => api(`/workers/${id}`, { method: 'PATCH', body }),
+    mutationFn: ({ id, body }: { id: string; body: Record<string, unknown>; message?: string }) => api(`/workers/${id}`, { method: 'PATCH', body }),
     onSuccess: (_r, v) => {
       refresh();
-      showToast(v.body.role ? 'Role changed. They have been signed out so it takes effect now.' : v.body.status === 'INACTIVE' ? 'Access removed and signed out everywhere.' : 'Access restored.');
+      if (v.id === me?.id) refreshUser().catch(() => {}); // your own menu changes straight away
+      showToast(
+        v.message ??
+          (v.body.role ? 'Role changed. They have been signed out so it takes effect now.' : v.body.status === 'INACTIVE' ? 'Access removed and signed out everywhere.' : 'Access restored.'),
+      );
     },
     onError,
   });
@@ -110,7 +118,7 @@ export const WorkersMgmtPage = () => {
   const active = workers.filter((w) => w.status === 'ACTIVE');
   const removed = workers.filter((w) => w.status === 'INACTIVE');
   const q = query.trim().toLowerCase();
-  const shown = (tab === 'active' ? active : removed).filter((w) => !q || [w.name, w.email, w.role, w.department, w.phone ?? ''].some((v) => v.toLowerCase().includes(q)));
+  const shown = (tab === 'active' ? active : removed).filter((w) => !q || [w.name, w.email, w.role, ...(w.extraRoles ?? []), w.department, w.phone ?? ''].some((v) => v.toLowerCase().includes(q)));
   const busy = patch.isPending || newPassword.isPending || signOut.isPending || remove.isPending;
 
   const stats = [
@@ -141,7 +149,7 @@ export const WorkersMgmtPage = () => {
       <PageHeader
         eyebrow="System Admin"
         title="Worker Accounts"
-        intro="Create an account for each worker; their login is emailed to them. One role per person, and the role decides what they can open."
+        intro="Create an account for each worker; their login is emailed to them. Each person has one main role, and can also serve on other teams: they can open everything those positions allow."
         actions={
           <PrimaryButton
             Icon={UserPlus}
@@ -200,6 +208,11 @@ export const WorkersMgmtPage = () => {
                         <p className="font-semibold text-kfm-navy-ink">{w.name}</p>
                         {isMe && <StatusPill tone="navy">You</StatusPill>}
                         <StatusPill tone="blue">{ROLE_SHORT[w.role] ?? w.role}</StatusPill>
+                        {(w.extraRoles ?? []).map((r) => (
+                          <StatusPill key={r} tone="neutral">
+                            Also {ROLE_SHORT[r] ?? r}
+                          </StatusPill>
+                        ))}
                         {w.locked && (
                           <StatusPill tone="amber" dot>
                             Locked for now
@@ -219,14 +232,41 @@ export const WorkersMgmtPage = () => {
                       <p className="mt-0.5 text-[13px] text-slate-400">
                         {w.department} · {w.lastLoginAt ? `Last signed in ${timeAgo(w.lastLoginAt).replace(/^(Just|Yesterday)/, (m) => m.toLowerCase())}` : `Added ${fmtDate(w.createdAt)}, never signed in`}
                       </p>
+                      {w.status === 'ACTIVE' && w.roleRequest && (
+                        <div className="mt-3 flex flex-col gap-3 rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200 sm:flex-row sm:items-center">
+                          <p className="min-w-0 flex-1 text-sm text-slate-600">
+                            <span className="font-semibold text-kfm-navy-ink">Asked to also join the {ROLE_SHORT[w.roleRequest.role] ?? w.roleRequest.role}</span>
+                            {w.roleRequest.at && <span className="text-slate-400"> · {timeAgo(w.roleRequest.at)}</span>}
+                            {w.roleRequest.note && <span className="mt-0.5 block text-[13px] text-slate-500">&ldquo;{w.roleRequest.note}&rdquo;</span>}
+                          </p>
+                          <div className="flex shrink-0 gap-2">
+                            <PrimaryButton
+                              size="sm"
+                              Icon={Check}
+                              disabled={busy}
+                              onClick={() => patch.mutate({ id: w.id, body: { request: 'accept' }, message: `Accepted. ${w.name} can now also work as ${ROLE_SHORT[w.roleRequest!.role]}, and has been told by email.` })}
+                            >
+                              Accept
+                            </PrimaryButton>
+                            <SecondaryButton
+                              size="sm"
+                              Icon={X}
+                              disabled={busy}
+                              onClick={() => patch.mutate({ id: w.id, body: { request: 'decline' }, message: `Declined. ${w.name} has been told by email.` })}
+                            >
+                              Decline
+                            </SecondaryButton>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 
                   <div className="flex shrink-0 flex-wrap items-center gap-2 sm:pl-[60px] lg:pl-0">
                     {w.status === 'ACTIVE' ? (
                       <>
-                        <SecondaryButton size="sm" Icon={UserCog} disabled={isMe || busy} onClick={() => setRoleFor({ w, role: w.role })} title={isMe ? "You can't change your own role" : undefined}>
-                          Role
+                        <SecondaryButton size="sm" Icon={UserCog} disabled={busy} onClick={() => setRoleFor({ w, role: w.role, extras: w.extraRoles ?? [] })}>
+                          Positions
                         </SecondaryButton>
                         <SecondaryButton size="sm" Icon={KeyRound} disabled={busy} onClick={() => setConfirm({ kind: 'password', w })}>
                           New password
@@ -298,27 +338,89 @@ export const WorkersMgmtPage = () => {
         )}
       </Sheet>
 
-      {/* ── Change role ── */}
-      <Sheet
-        open={!!roleFor}
-        onClose={() => setRoleFor(null)}
-        title="Change role"
-        intro={roleFor ? `${roleFor.w.name} will be signed out so the new role takes effect straight away.` : undefined}
-        footer={
-          <PrimaryButton
-            disabled={!roleFor || roleFor.role === roleFor.w.role || patch.isPending}
-            onClick={() => {
-              if (!roleFor) return;
-              patch.mutate({ id: roleFor.w.id, body: { role: roleFor.role } });
-              setRoleFor(null);
-            }}
+      {/* ── Positions: the main role and any other teams ── */}
+      {(() => {
+        if (!roleFor) return <Sheet open={false} onClose={() => setRoleFor(null)} title="Positions">{null}</Sheet>;
+        const { w, role, extras } = roleFor;
+        const self = w.id === me?.id;
+        const cleanExtras = extras.filter((r) => r !== role);
+        const before = (w.extraRoles ?? []).filter((r) => r !== w.role);
+        const roleChanged = role !== w.role;
+        const extrasChanged = cleanExtras.length !== before.length || cleanExtras.some((r) => !before.includes(r));
+        const loses = roleChanged || before.some((r) => !cleanExtras.includes(r) && r !== role);
+        return (
+          <Sheet
+            open
+            onClose={() => setRoleFor(null)}
+            title={`${w.name}'s positions`}
+            intro={
+              loses
+                ? 'Taking a position away signs them out, so the change takes effect straight away.'
+                : 'Adding a team keeps them signed in. The new pages appear the next time they open the dashboard.'
+            }
+            wide
+            footer={
+              <PrimaryButton
+                disabled={(!roleChanged && !extrasChanged) || patch.isPending}
+                onClick={() => {
+                  patch.mutate({
+                    id: w.id,
+                    body: { ...(roleChanged ? { role } : {}), extraRoles: cleanExtras },
+                    message: loses ? 'Positions saved. They have been signed out so it takes effect now.' : 'Positions saved.',
+                  });
+                  setRoleFor(null);
+                }}
+              >
+                Save positions
+              </PrimaryButton>
+            }
           >
-            Change role
-          </PrimaryButton>
-        }
-      >
-        {roleFor && <RolePicker value={roleFor.role} onChange={(role) => setRoleFor({ ...roleFor, role })} current={roleFor.w.role} />}
-      </Sheet>
+            <div className="space-y-7">
+              {self ? (
+                <p className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600 ring-1 ring-slate-200">
+                  Your main role is <strong className="text-kfm-navy-ink">{ROLE_SHORT[w.role]}</strong>. Another System Admin must change it, but you can add yourself to other teams below.
+                </p>
+              ) : (
+                <RolePicker
+                  value={role}
+                  onChange={(r) => setRoleFor({ ...roleFor, role: r })}
+                  current={w.role}
+                />
+              )}
+              <fieldset>
+                <legend className="mb-1 text-[13px] font-semibold text-kfm-navy-ink">Also serves on</legend>
+                <p className="mb-3 text-xs text-slate-500">Optional. They can open everything their main role and these teams allow.</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {EXTRA_ROLE_CHOICES.filter((r) => r !== role).map((r) => {
+                    const on = cleanExtras.includes(r);
+                    return (
+                      <label
+                        key={r}
+                        className={cx(
+                          'flex cursor-pointer gap-3 rounded-2xl px-4 py-3 ring-1 transition-all',
+                          on ? 'bg-kfm-ice ring-kfm-navy-ink' : 'bg-slate-50 ring-slate-200 hover:ring-kfm-navy-ink',
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={() => setRoleFor({ ...roleFor, extras: on ? cleanExtras.filter((x) => x !== r) : [...cleanExtras, r] })}
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-kfm-navy-ink"
+                        />
+                        <span>
+                          <span className="block text-sm font-semibold text-kfm-navy-ink">{ROLE_SHORT[r]}</span>
+                          <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{ROLE_INFO[r]}</span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <p className="mt-3 text-xs text-slate-500">System Admin can only be a main role.</p>
+              </fieldset>
+            </div>
+          </Sheet>
+        );
+      })()}
 
       <ConfirmDialog
         open={!!confirm}
@@ -362,7 +464,7 @@ export const WorkersMgmtPage = () => {
 
 const RolePicker = ({ value, onChange, current }: { value: Role; onChange: (r: Role) => void; current?: Role }) => (
   <fieldset>
-    <legend className="mb-2 text-[13px] font-semibold text-kfm-navy-ink">Role</legend>
+    <legend className="mb-2 text-[13px] font-semibold text-kfm-navy-ink">Main role</legend>
     <div className="grid gap-2 sm:grid-cols-2">
       {(Object.values(ROLES) as Role[]).map((r) => {
         const on = value === r;

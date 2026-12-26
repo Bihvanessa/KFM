@@ -187,6 +187,44 @@ export function sendNewDeviceAlert(to: { name: string; email: string }, device: 
   );
 }
 
+/** To each System Admin: a worker applied for another position from their account page. */
+export function sendPositionRequest(to: { name: string; email: string }, worker: { name: string; role: string }, wanted: string, note: string) {
+  const link = `${config.appUrl}/dashboard/workers`;
+  return send(
+    to.email,
+    `${worker.name} applied to join the ${wanted}`,
+    layout(
+      'A position request',
+      p(`Hello ${esc(firstName(to.name))}, <strong>${esc(worker.name)}</strong> (${esc(worker.role)}) asked to also serve as <strong>${esc(wanted)}</strong>.`) +
+        (note ? box([['Their note', esc(note)]]) : '') +
+        p('Accept or decline it on the Worker Accounts page. Nothing changes until you do.') +
+        button(link, 'Open Worker Accounts'),
+      `${worker.name} asked to also serve as ${wanted}.`,
+    ),
+    plain(
+      `Hello ${firstName(to.name)},\n\n${worker.name} (${worker.role}) asked to also serve as ${wanted}.${note ? `\n\nTheir note: ${note}` : ''}\n\nAccept or decline it on the Worker Accounts page: ${link}`,
+    ),
+  );
+}
+
+/** To the worker: the System Admin answered their request for another position. */
+export function sendPositionAnswer(to: { name: string; email: string }, wanted: string, accepted: boolean) {
+  const link = `${config.appUrl}/dashboard`;
+  const line = accepted
+    ? `You can now also work as <strong>${esc(wanted)}</strong>. The new pages are in your dashboard menu.`
+    : `Your request to also serve as <strong>${esc(wanted)}</strong> was not accepted for now. Speak to the System Admin if you have questions.`;
+  return send(
+    to.email,
+    accepted ? `You have joined the ${wanted}` : 'About your position request',
+    layout(
+      accepted ? 'Request accepted' : 'About your request',
+      p(`Hello ${esc(firstName(to.name))}. ${line}`) + (accepted ? button(link, 'Open the dashboard') : ''),
+      accepted ? `You can now also work as ${wanted}.` : `Your request to serve as ${wanted}.`,
+    ),
+    plain(`Hello ${firstName(to.name)}.\n\n${line.replace(/<[^>]+>/g, '')}${accepted ? `\n\n${link}` : ''}`),
+  );
+}
+
 export function sendPasswordChanged(to: { name: string; email: string }) {
   const reset = `${config.appUrl}${PORTAL.forgot}`;
   return send(

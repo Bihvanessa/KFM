@@ -24,7 +24,7 @@ export const requirePermission =
     if (!found) return fail(c, 401, 'Please sign in again.');
     // Until the temporary password is replaced, nothing else is allowed.
     if (found.user.mustChangePassword) return fail(c, 403, 'Choose your own password first.', { code: 'MUST_CHANGE_PASSWORD' });
-    if (!hasPermission(found.user.role, ...anyOf)) return fail(c, 403, "Your role doesn't have access to this.");
+    if (!hasPermission(found.user, ...anyOf)) return fail(c, 403, "Your role doesn't have access to this.");
     c.set('user', found.user);
     c.set('session', found.session);
     await next();

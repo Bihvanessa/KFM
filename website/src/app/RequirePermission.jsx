@@ -8,7 +8,7 @@ import { useApp } from '@/app/AppContext';
  * UX only — real enforcement must come from Supabase RLS.
  */
 export const RequirePermission = ({ anyOf, children }) => {
-  const { currentRole } = useApp();
-  if (!can(currentRole, ...anyOf)) return <Navigate to="/dashboard" replace />;
+  const { currentRoles } = useApp();
+  if (!can(currentRoles, ...anyOf)) return <Navigate to="/dashboard" replace />;
   return children;
 };

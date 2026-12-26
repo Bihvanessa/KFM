@@ -99,12 +99,30 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
 export const isRole = (value: unknown): value is Role =>
   Object.values(ROLES).includes(value as Role);
 
-/** True when the role has at least one of the given permissions. */
-export const can = (role: Role | null | undefined, ...anyOf: Permission[]): boolean => {
-  if (!role || !isRole(role)) return false;
-  const granted = ROLE_PERMISSIONS[role];
+/**
+ * A worker has one main position and may hold others too (e.g. the System Admin also serves
+ * on the Media Team). Wherever a role is asked for, the full list of positions can be given.
+ */
+export type Roles = Role | readonly Role[] | null | undefined;
+
+/** The positions as a clean list (unknown values dropped, no repeats). */
+export const roleList = (roles: Roles): Role[] =>
+  [...new Set((Array.isArray(roles) ? roles : roles ? [roles] : []) as Role[])].filter(isRole);
+
+/** Everything these positions together may do. */
+export const permissionsFor = (roles: Roles): Permission[] => [...new Set(roleList(roles).flatMap((r) => ROLE_PERMISSIONS[r]))];
+
+/** True when one of the positions has at least one of the given permissions. */
+export const can = (roles: Roles, ...anyOf: Permission[]): boolean => {
+  const granted = permissionsFor(roles);
   return anyOf.some((p) => granted.includes(p));
 };
+
+/** True when one of the positions is this role. */
+export const hasRole = (roles: Roles, role: Role) => roleList(roles).includes(role);
+
+/** Positions a worker can hold on top of their main one, or apply for. System Admin is only ever a main position. */
+export const EXTRA_ROLE_CHOICES: readonly Role[] = Object.values(ROLES).filter((r) => r !== ROLES.SYSTEM_ADMIN);
 
 /**
  * Dashboard sections and the permissions that unlock them.
@@ -140,5 +158,5 @@ export const DASHBOARD_SECTIONS = [
 
 export type DashboardSectionKey = (typeof DASHBOARD_SECTIONS)[number]['key'];
 
-export const sectionsForRole = (role: Role | null | undefined) =>
-  DASHBOARD_SECTIONS.filter((s) => can(role, ...s.anyOf));
+export const sectionsForRole = (roles: Roles) =>
+  DASHBOARD_SECTIONS.filter((s) => can(roles, ...s.anyOf));

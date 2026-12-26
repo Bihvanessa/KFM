@@ -1,11 +1,13 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, KeyRound, Laptop, LogOut, MailCheck, ShieldCheck, Smartphone } from 'lucide-react';
-import { PORTAL } from '@kfm/shared';
+import { ArrowRight, BadgeCheck, KeyRound, Laptop, LogOut, MailCheck, Send, ShieldCheck, Smartphone } from 'lucide-react';
+import { EXTRA_ROLE_CHOICES, PORTAL, ROLES, type Role } from '@kfm/shared';
 import { useApp } from '@/app/AppContext';
 import { useAuth } from '@/app/auth';
 import { api, ApiError } from '@/lib/api';
-import { PageHeader, Panel, Skeleton, StatusPill } from '@/features/dashboard/ui/kit';
+import { fieldCls, PageHeader, Panel, Skeleton, StatusPill } from '@/features/dashboard/ui/kit';
+import { TEAM_NAME } from '@/features/dashboard/nav';
 
 interface DeviceSession {
   id: string;
@@ -58,7 +60,7 @@ export const SecurityPage = () => {
       <PageHeader
         eyebrow="Your account"
         title="Sign-in & security"
-        intro="Your password, and the phones and computers where you are signed in."
+        intro="Your positions, your password, and the phones and computers where you are signed in."
       />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
@@ -126,6 +128,8 @@ export const SecurityPage = () => {
         </Panel>
 
         <div className="space-y-6">
+          <Positions />
+
           <Panel title="Password" className="dash-rise" style={{ ['--i' as string]: 2 }}>
             <p className="text-sm leading-relaxed text-slate-600">
               Changing it signs you out everywhere else. A short sentence is easy to remember and hard to guess.
@@ -159,5 +163,119 @@ export const SecurityPage = () => {
         </div>
       </div>
     </div>
+  );
+};
+
+/** The positions this worker holds, and a form to ask the System Admin to join another team. */
+const Positions = () => {
+  const { user, applyForPosition, withdrawPositionRequest } = useAuth();
+  const { showToast } = useApp();
+  const held = user?.roles ?? (user?.role ? [user.role] : []);
+  const choices = EXTRA_ROLE_CHOICES.filter((r) => !held.includes(r));
+  const [wanted, setWanted] = useState<Role | ''>('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const request = user?.roleRequest;
+  const isAdmin = held.includes(ROLES.SYSTEM_ADMIN);
+
+  const run = async (job: () => Promise<unknown>, done: string) => {
+    setBusy(true);
+    try {
+      await job();
+      showToast(done, 'success');
+      setWanted('');
+      setNote('');
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Something went wrong.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Panel title="Your positions" className="dash-rise" style={{ ['--i' as string]: 2 }}>
+      <ul className="flex flex-wrap gap-2">
+        {held.map((r, i) => (
+          <li key={r}>
+            <StatusPill tone={i === 0 ? 'blue' : 'neutral'}>
+              {TEAM_NAME[r]}
+              {i === 0 && held.length > 1 ? ' (main)' : ''}
+            </StatusPill>
+          </li>
+        ))}
+      </ul>
+
+      {request ? (
+        <div className="mt-5 rounded-2xl bg-[#F3F6FA] px-4 py-3 text-sm leading-relaxed text-slate-600">
+          <p>
+            You asked to also join the <strong className="font-semibold text-kfm-navy-ink">{TEAM_NAME[request.role]}</strong>. The System Admin will accept or
+            decline it, and you will get an email.
+          </p>
+          <button
+            onClick={() => run(withdrawPositionRequest, 'Request withdrawn.')}
+            disabled={busy}
+            className="mt-2 text-sm font-semibold text-kfm-blue hover:text-kfm-navy-ink disabled:opacity-60"
+          >
+            Withdraw the request
+          </button>
+        </div>
+      ) : choices.length > 0 ? (
+        <form
+          className="mt-5 space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!wanted) return;
+            run(() => applyForPosition(wanted, note.trim() || undefined), 'Request sent to the System Admin.');
+          }}
+        >
+          <p className="text-sm leading-relaxed text-slate-600">
+            Serve on another team as well? Ask here and the System Admin decides.
+            {isAdmin && (
+              <>
+                {' '}
+                As System Admin you can also add yourself on{' '}
+                <Link to="/dashboard/workers" className="font-semibold text-kfm-blue hover:text-kfm-navy-ink">
+                  Worker Accounts
+                </Link>
+                .
+              </>
+            )}
+          </p>
+          <label className="block">
+            <span className="sr-only">Team to join</span>
+            <select required className={fieldCls} value={wanted} onChange={(e) => setWanted(e.target.value as Role)}>
+              <option value="">Choose a team…</option>
+              {choices.map((r) => (
+                <option key={r} value={r}>
+                  {TEAM_NAME[r]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="sr-only">A short note (optional)</span>
+            <textarea
+              rows={2}
+              maxLength={500}
+              className={fieldCls}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="A short note (optional): why, or how you will help"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={!wanted || busy}
+            className="btn-main inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold disabled:opacity-50"
+          >
+            <Send className="h-4 w-4" /> Apply
+          </button>
+        </form>
+      ) : (
+        <p className="mt-5 flex gap-2 text-sm text-slate-600">
+          <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-kfm-blue" /> You already serve on every team.
+        </p>
+      )}
+    </Panel>
   );
 };

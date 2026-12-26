@@ -11,6 +11,7 @@ type Form = Omit<Devotional, 'id' | 'status'> & { id?: string; status?: Devotion
 
 interface AppSlice {
   currentRole: Role;
+  currentRoles: Role[];
   currentUser?: { name?: string };
   devotionals: Devotional[];
   staff: StaffMember[];
@@ -35,7 +36,7 @@ const Reading = ({ d }: { d: Pick<Devotional, 'title' | 'passage' | 'author' | '
 /** Pastoral Care: the daily devotional ("Daily Manna"). Posts directly; the Lead Pastor can read them here. */
 export const DevotionalsMgmtPage = () => {
   const app = useApp() as unknown as AppSlice;
-  const canEdit = can(app.currentRole, 'devotionals.manage');
+  const canEdit = can(app.currentRoles, 'devotionals.manage');
   const today = todayIso();
   const [tab, setTab] = useState<Tab>('published');
   const [query, setQuery] = useState('');

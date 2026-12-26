@@ -76,8 +76,8 @@ const LogList = ({ entries }: { entries: Entry[] }) => {
 
 /** System Admin and Lead Pastor: who did what, and when. Read-only. */
 export const LogsPage = () => {
-  const app = useApp() as unknown as { currentRole: Role; logs: SystemLog[] };
-  const isAdmin = can(app.currentRole, 'workers.manage');
+  const app = useApp() as unknown as { currentRoles: Role[]; logs: SystemLog[] };
+  const isAdmin = can(app.currentRoles, 'workers.manage');
   const [tab, setTab] = useState<'accounts' | 'content'>(isAdmin ? 'accounts' : 'content');
   const [query, setQuery] = useState('');
   const q = useDebounced(query.trim());

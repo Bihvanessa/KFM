@@ -20,10 +20,10 @@ export const DashboardSidebar = ({
   collapsed: boolean;
   onToggleCollapsed: () => void;
 }) => {
-  const { currentRole, currentUser, logoutWorker } = useApp();
+  const { currentRole, currentRoles, currentUser, logoutWorker } = useApp();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const items = navForRole(currentRole);
+  const items = navForRole(currentRoles);
 
   // Sliding white highlight behind the active item
   const listRef = useRef<HTMLUListElement>(null);
@@ -117,7 +117,7 @@ export const DashboardSidebar = ({
             {!slim && (
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{currentUser?.name}</p>
-                <p className="truncate text-xs text-white/45">{currentUser?.role}</p>
+                <p className="truncate text-xs text-white/45" title={currentRoles.join(' · ')}>{currentRoles.join(' · ')}</p>
               </div>
             )}
             <button

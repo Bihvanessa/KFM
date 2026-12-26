@@ -7,7 +7,12 @@ export interface AuthUser {
   name: string;
   email: string;
   phone: string | null;
+  /** The main position */
   role: Role;
+  /** Every position held, the main one first (e.g. System Admin and Media Team) */
+  roles: Role[];
+  /** A position they applied for, waiting for the System Admin */
+  roleRequest: { role: Role; note: string; at: string } | null;
   department: string;
   photo: string | null;
   mustChangePassword: boolean;
@@ -25,6 +30,11 @@ interface AuthValue {
   changePassword: (newPassword: string, currentPassword?: string) => Promise<AuthUser>;
   forgotPassword: (email: string) => Promise<string>;
   resetPassword: (token: string, newPassword: string) => Promise<void>;
+  /** Ask the System Admin to also serve in another position. */
+  applyForPosition: (role: Role, note?: string) => Promise<AuthUser>;
+  withdrawPositionRequest: () => Promise<AuthUser>;
+  /** Ask the server again who is signed in (e.g. after the admin changed their own positions). */
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -97,6 +107,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       forgotPassword: async (email) => (await api<{ message: string }>('/auth/forgot', { body: { email } })).message,
       resetPassword: async (token, newPassword) => {
         await api('/auth/reset', { body: { token, newPassword } });
+      },
+      applyForPosition: async (role, note) =>
+        setSignedIn((await api<{ user: AuthUser }>('/auth/position-request', { body: { role, note } })).user),
+      withdrawPositionRequest: async () =>
+        setSignedIn((await api<{ user: AuthUser }>('/auth/position-request', { method: 'DELETE' })).user),
+      refreshUser: async () => {
+        setSignedIn((await api<{ user: AuthUser }>('/auth/me')).user);
       },
     }),
     [status, user, setSignedOut],

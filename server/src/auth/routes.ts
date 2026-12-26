@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { db } from '../db.js';
 import { config } from '../config.js';
 import { audit, clientIp, fail, limiter } from '../http.js';
-import { publicUser } from '../roles.js';
-import { sendNewDeviceAlert, sendPasswordChanged, sendResetLink } from '../mail.js';
+import { EXTRA_ROLE_CHOICES, type Role } from '@kfm/shared';
+import { DB_ROLE, ROLE_LABEL, publicUser, rolesOf } from '../roles.js';
+import { sendNewDeviceAlert, sendPasswordChanged, sendPositionRequest, sendResetLink } from '../mail.js';
 import { hashPassword, newPasswordProblem, verifyPassword } from './password.js';
 import { describeDevice, deviceHash, rememberDevice } from './device.js';
 import { endAllSessions, endSession, newToken, readSession, sha256, startSession } from './session.js';
@@ -151,6 +152,39 @@ authRoutes.post('/password', requireAuth, async (c) => {
   await endAllSessions(user.id, c.get('session').id); // other devices are signed out
   await audit(updated, 'Changed password', 'Account', user.mustChangePassword ? 'Chose own password at first sign-in' : 'Password changed');
   sendPasswordChanged(updated).catch(() => {});
+  return c.json({ user: publicUser(updated) });
+});
+
+/* ───────── Apply for another position (e.g. the System Admin also joining the Media Team) ───────── */
+const extraRole = z.enum(EXTRA_ROLE_CHOICES as [Role, ...Role[]]);
+
+authRoutes.post('/position-request', requireAuth, async (c) => {
+  const user = c.get('user');
+  if (user.mustChangePassword) return fail(c, 403, 'Choose your own password first.');
+  const body = z
+    .object({ role: extraRole, note: z.string().trim().max(500).optional() })
+    .safeParse(await c.req.json().catch(() => null));
+  if (!body.success) return fail(c, 400, 'Choose the position you would like to join.');
+  const wanted = DB_ROLE[body.data.role];
+  if (rolesOf(user).includes(wanted)) return fail(c, 409, 'You already hold this position.');
+  if (user.roleRequest) return fail(c, 409, 'You already have a request waiting. Withdraw it first to ask for another position.');
+
+  const updated = await db.user.update({
+    where: { id: user.id },
+    data: { roleRequest: wanted, roleRequestNote: body.data.note || null, roleRequestedAt: new Date() },
+  });
+  await audit(updated, 'Applied for a position', 'Account', body.data.role);
+  // Tell the System Admins (an email that fails to send doesn't stop the request)
+  const admins = await db.user.findMany({ where: { role: 'SYSTEM_ADMIN', status: 'ACTIVE', NOT: { id: user.id } } });
+  for (const a of admins) sendPositionRequest(a, { name: user.name, role: ROLE_LABEL[user.role] }, body.data.role, body.data.note ?? '').catch(() => {});
+  return c.json({ user: publicUser(updated) });
+});
+
+authRoutes.delete('/position-request', requireAuth, async (c) => {
+  const user = c.get('user');
+  if (!user.roleRequest) return c.json({ user: publicUser(user) });
+  const updated = await db.user.update({ where: { id: user.id }, data: { roleRequest: null, roleRequestNote: null, roleRequestedAt: null } });
+  await audit(updated, 'Withdrew a position request', 'Account', ROLE_LABEL[user.roleRequest]);
   return c.json({ user: publicUser(updated) });
 });
 

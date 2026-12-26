@@ -19,9 +19,9 @@ interface Entry {
 
 /** Ctrl/⌘ + K: jump to any page this role can open, or to something that needs attention. */
 export const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
-  const { currentRole, logoutWorker } = useApp();
+  const { currentRoles, logoutWorker } = useApp();
   const navigate = useNavigate();
-  const attention = useAttention(currentRole);
+  const attention = useAttention(currentRoles);
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -30,7 +30,7 @@ export const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () =
   const entries = useMemo<Entry[]>(() => {
     const go = (to: string) => () => navigate(to);
     return [
-      ...navForRole(currentRole).map((n) => ({ id: n.key, group: 'Pages', label: n.label, Icon: n.Icon, run: go(n.href) })),
+      ...navForRole(currentRoles).map((n) => ({ id: n.key, group: 'Pages', label: n.label, Icon: n.Icon, run: go(n.href) })),
       ...attention.map((a) => ({ id: a.id, group: 'Needs attention', label: a.title, hint: a.detail, Icon: CornerDownLeft, run: go(a.to) })),
       { id: 'site', group: 'Other', label: 'Open the website', Icon: ExternalLink, run: () => window.open('/', '_blank') },
       {
@@ -44,7 +44,7 @@ export const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () =
         },
       },
     ];
-  }, [currentRole, attention, navigate, logoutWorker]);
+  }, [currentRoles, attention, navigate, logoutWorker]);
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();

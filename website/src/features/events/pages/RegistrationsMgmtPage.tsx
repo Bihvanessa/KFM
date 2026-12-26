@@ -11,6 +11,7 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 interface AppSlice {
   currentRole: Role;
+  currentRoles: Role[];
   events: ChurchEvent[];
   eventRegistrations: EventRegistration[];
   addRegistration: (r: { eventId: string; name: string; phone: string; email: string; tickets: number }) => Promise<unknown>;
@@ -57,7 +58,7 @@ const newPerson = () => ({ name: '', phone: '', email: '', tickets: '1' });
 /** Secretariat: the people who registered for each event, ticked in at the door. The Lead Pastor can read it. */
 export const RegistrationsMgmtPage = () => {
   const app = useApp() as unknown as AppSlice;
-  const canManage = can(app.currentRole, 'registrations.manage');
+  const canManage = can(app.currentRoles, 'registrations.manage');
   const today = todayIso();
   const [params, setParams] = useSearchParams();
 

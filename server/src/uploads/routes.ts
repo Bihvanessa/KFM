@@ -31,7 +31,7 @@ uploadRoutes.post('/sign', requirePermission('sermons.manage', 'events.manage', 
   const body = await readBody(c, z.object({ purpose: z.enum(Object.keys(PURPOSES) as [string, ...string[]]), kind: z.enum(['image', 'video']) }));
   if (isResponse(body)) return body;
   const rule = PURPOSES[body.purpose]!;
-  if (!hasPermission(user.role, rule.perm)) return fail(c, 403, "Your role can't upload pictures here.");
+  if (!hasPermission(user, rule.perm)) return fail(c, 403, "Your role can't upload pictures here.");
   if (body.kind === 'video' && !rule.videos) return fail(c, 400, 'Only photos can be added here.');
   const wait = perUser.hit(user.id);
   if (wait) return fail(c, 429, `That's a lot of uploads at once. Try again in ${Math.ceil(wait / 60)} minutes.`);

@@ -49,6 +49,7 @@ const blank = (kind: FinanceKind, today: string): Form => ({
 
 interface AppSlice {
   currentRole: Role;
+  currentRoles: Role[];
   finance: FinanceEntry[];
   addFinance: (e: Omit<Form, 'id' | 'amount'> & { amount: number }) => Promise<unknown>;
   updateFinance: (id: string, e: Partial<Omit<Form, 'amount'>> & { amount?: number }) => Promise<unknown>;
@@ -149,7 +150,7 @@ const totalsBy = (list: FinanceEntry[]) =>
 /** Treasurer: every franc in and out, with monthly reports. The Lead Pastor can read it. */
 export const FinancesPage = () => {
   const app = useApp() as unknown as AppSlice;
-  const canEdit = can(app.currentRole, 'finance.manage');
+  const canEdit = can(app.currentRoles, 'finance.manage');
   const today = todayIso();
   const entries = app.finance ?? [];
 

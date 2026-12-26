@@ -90,7 +90,7 @@ mailRoutes.get('/settings', async (c) => {
 /** Where copies go: only the System Admin changes it. */
 mailRoutes.put('/settings', async (c) => {
   const user = c.get('user');
-  if (!hasPermission(user.role, 'workers.manage')) return fail(c, 403, 'Only the System Admin can change where copies are sent.');
+  if (!hasPermission(user, 'workers.manage')) return fail(c, 403, 'Only the System Admin can change where copies are sent.');
   const body = settingsBody.safeParse(await c.req.json().catch(() => null));
   if (!body.success) return fail(c, 400, 'Check the email addresses.');
   const forwardTo = [...new Set(body.data.forwardTo)];

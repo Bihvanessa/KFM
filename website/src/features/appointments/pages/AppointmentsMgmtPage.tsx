@@ -45,6 +45,7 @@ const SENIOR_PASTOR_CHOICE: string = APPOINTMENT_WITH[0];
 
 interface AppSlice {
   currentRole: Role;
+  currentRoles: Role[];
   appointments: Appointment[];
   updateAppointment: (id: string, data: Partial<Appointment>) => void;
 }
@@ -61,7 +62,7 @@ type Step =
  */
 export const AppointmentsMgmtPage = () => {
   const app = useApp() as unknown as AppSlice;
-  const canManage = can(app.currentRole, 'appointments.manage');
+  const canManage = can(app.currentRoles, 'appointments.manage');
   const visible = useMemo(
     () => (canManage ? app.appointments : app.appointments.filter((a) => a.meetWith === SENIOR_PASTOR_CHOICE)),
     [app.appointments, canManage],

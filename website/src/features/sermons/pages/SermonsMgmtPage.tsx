@@ -49,6 +49,7 @@ const newClip = (speaker: string): ClipForm => ({ title: '', speaker, duration: 
 
 interface AppSlice {
   currentRole: Role;
+  currentRoles: Role[];
   sermons: Sermon[];
   addSermon: (s: Partial<Sermon>) => void;
   updateSermon: (id: string, s: Partial<Sermon>) => void;
@@ -63,8 +64,8 @@ interface AppSlice {
 /** Media Team adds sermons and clips; they go on the website as soon as they are published (no approval step). */
 export const SermonsMgmtPage = () => {
   const app = useApp() as unknown as AppSlice;
-  const { sermons, shortVideos, currentRole } = app;
-  const canEdit = can(currentRole, 'sermons.manage');
+  const { sermons, shortVideos, currentRoles } = app;
+  const canEdit = can(currentRoles, 'sermons.manage');
   const defaultSpeaker = sermons[0]?.speaker ?? '';
 
   const [tab, setTab] = useState<'sermons' | 'clips'>('sermons');

@@ -29,9 +29,10 @@ export type MailboxKey = (typeof MAILBOXES)[number]['key'];
 export const MAIL_DOMAIN = 'kingdomfellowshipglobal.org';
 
 export const SERVICE_TIMES = [
-  { day: 'Sunday', label: 'Worship Celebration', time: '08:00 & 10:30' },
-  { day: 'Wednesday', label: 'Word & Intercession', time: '16:00 – 18:00' },
-  { day: 'Friday', label: 'Fire Prayer Vigil', time: '22:00' },
+  // Written with AM/PM so nobody reads the end time as the start (Wednesday starts at 4 in the afternoon)
+  { day: 'Sunday', label: 'Worship Celebration', time: '8:00 & 10:30 AM' },
+  { day: 'Wednesday', label: 'Word & Intercession', time: '4:00 – 6:00 PM' },
+  { day: 'Friday', label: 'Fire Prayer Vigil', time: '10:00 PM' },
 ] as const;
 
 /** Official social accounts. Empty url = not shown. TODO: fill in real profile links. */

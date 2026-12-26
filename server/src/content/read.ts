@@ -107,7 +107,7 @@ export async function siteBundle() {
  * Only the lists the role has rights to are included; the rest stay as the public versions.
  */
 export async function dashboardBundle(user: User) {
-  const can = (...p: Parameters<typeof hasPermission>[1][]) => hasPermission(user.role, ...p);
+  const can = (...p: Parameters<typeof hasPermission>[1][]) => hasPermission(user, ...p);
   const bundle: Record<string, unknown> = {};
   const jobs: Promise<void>[] = [];
   const add = (key: string, load: () => Promise<unknown>) => jobs.push(load().then((v) => void (bundle[key] = v)));

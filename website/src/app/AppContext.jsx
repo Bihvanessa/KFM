@@ -52,7 +52,9 @@ export const AppProvider = ({ children }) => {
   const auth = useAuth();
   const isAuthenticated = auth.status === 'signedIn';
   const currentUser = auth.user;
-  const currentRole = auth.user?.role ?? null;
+  const currentRole = auth.user?.role ?? null; // the main position (names the workspace)
+  // Every position held: menus and access checks use all of them (e.g. System Admin who is also on the Media Team)
+  const currentRoles = useMemo(() => auth.user?.roles ?? (currentRole ? [currentRole] : []), [auth.user?.roles, currentRole]);
   const qc = useQueryClient();
 
   const site = useQuery({ queryKey: SITE, queryFn: () => api('/site'), staleTime: 60_000 });
@@ -359,6 +361,7 @@ export const AppProvider = ({ children }) => {
       isAuthenticated,
       currentUser,
       currentRole,
+      currentRoles,
       logoutWorker,
       ROLES,
       DEPARTMENTS,

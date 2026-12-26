@@ -38,6 +38,7 @@ const newEvent = (): EventForm => ({
 
 interface AppSlice {
   currentRole: Role;
+  currentRoles: Role[];
   events: ChurchEvent[];
   addEvent: (e: Partial<ChurchEvent>) => void;
   updateEvent: (id: string, e: Partial<ChurchEvent>) => void;
@@ -65,8 +66,8 @@ const onSite = (e: { status?: string }) => e.status === 'published' || e.status 
 /** Media Team: church events on the website, published straight away. The Secretariat manages who registers. */
 export const EventsMgmtPage = () => {
   const app = useApp() as unknown as AppSlice;
-  const { events, currentRole } = app;
-  const canEdit = can(currentRole, 'events.manage');
+  const { events, currentRoles } = app;
+  const canEdit = can(currentRoles, 'events.manage');
   const today = todayIso();
 
   const [tab, setTab] = useState<'upcoming' | 'draft' | 'past'>('upcoming');

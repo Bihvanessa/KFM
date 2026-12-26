@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { APPOINTMENT_WITH, OPENING_BALANCE, ROLES, type FinanceEntry, type Role } from '@kfm/shared';
+import { APPOINTMENT_WITH, OPENING_BALANCE, ROLES, hasRole, type FinanceEntry, type Role, type Roles } from '@kfm/shared';
 import { to12h } from '@/features/dashboard/ui/format';
 import { useApp } from '@/app/AppContext';
 import { api } from '@/lib/api';
@@ -25,14 +25,15 @@ export interface WorkerSummary {
   locked: boolean;
   signedInDevices: number;
   createdAt: string;
+  roleRequest: { role: Role; note: string; at: string } | null;
 }
 
 /** Worker accounts from the server; only fetched for the System Admin (everyone else gets 403). */
-export const useWorkerSummary = (role: Role | null | undefined) =>
+export const useWorkerSummary = (roles: Roles) =>
   useQuery({
     queryKey: ['workers'],
     queryFn: () => api<{ workers: WorkerSummary[] }>('/workers'),
-    enabled: role === ROLES.SYSTEM_ADMIN,
+    enabled: hasRole(roles, ROLES.SYSTEM_ADMIN),
     staleTime: 60_000,
   });
 
@@ -45,15 +46,16 @@ const todayIso = () => new Date().toLocaleDateString('en-CA');
  * Things the signed-in worker should act on, worked out from the current data.
  * Feeds the bell in the top bar and "Needs your attention" on the overview.
  */
-export function useAttention(role: Role | null | undefined): AttentionItem[] {
+export function useAttention(roles: Roles): AttentionItem[] {
   const app = useApp();
-  const workers = useWorkerSummary(role).data?.workers;
+  const workers = useWorkerSummary(roles).data?.workers;
+  const has = (r: Role) => hasRole(roles, r);
 
   return useMemo(() => {
     const items: AttentionItem[] = [];
     const add = (item: AttentionItem | false) => item && items.push(item);
 
-    if (role === ROLES.MEDIA) {
+    if (has(ROLES.MEDIA)) {
       // Media publishes without approval: remind them of anything still kept as a draft
       const drafts = app.sermons.filter((s: any) => s.status !== 'published');
       add(drafts.length > 0 && {
@@ -92,7 +94,7 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
 
     // Emails to contact@ / info@ (Secretariat and System Admin)
     const mail = app.mailNew;
-    add((role === ROLES.SECRETARY || role === ROLES.SYSTEM_ADMIN) && mail?.count > 0 && {
+    add((has(ROLES.SECRETARY) || has(ROLES.SYSTEM_ADMIN)) && mail?.count > 0 && {
       id: 'mail-new',
       title: `${plural(mail.count, 'new email')} in the Mailbox`,
       detail: `Latest from ${mail.latestFrom}${mail.latestSubject ? `: ${mail.latestSubject}` : ''}`,
@@ -100,7 +102,7 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
       tone: 'urgent',
     });
 
-    if (role === ROLES.SECRETARY) {
+    if (has(ROLES.SECRETARY)) {
       const fresh = app.contactMessages.filter((m: any) => m.status === 'New');
       add(fresh.length > 0 && {
         id: 'messages-new',
@@ -143,7 +145,7 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
       });
     }
 
-    if (role === ROLES.ASSISTANT_PASTOR) {
+    if (has(ROLES.ASSISTANT_PASTOR)) {
       const pending = app.appointments.filter((a: any) => a.status === 'Pending');
       add(pending.length > 0 && {
         id: 'appointments-pending',
@@ -194,7 +196,7 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
       });
     }
 
-    if (role === ROLES.SENIOR_PASTOR) {
+    if (has(ROLES.SENIOR_PASTOR)) {
       // Requests to meet the Senior Pastor: shown for information, Pastoral Care replies
       const mine = (app.appointments ?? []).filter((a: any) => a.meetWith === APPOINTMENT_WITH[0]);
       const asked = mine.filter((a: any) => a.status === 'Pending');
@@ -215,7 +217,7 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
       });
     }
 
-    if (role === ROLES.TREASURER) {
+    if (has(ROLES.TREASURER)) {
       const finance: FinanceEntry[] = app.finance ?? [];
       const thisMonth = todayIso().slice(0, 7);
       const month = finance.filter((e) => e.date.startsWith(thisMonth) && e.category !== OPENING_BALANCE);
@@ -246,8 +248,16 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
       });
     }
 
-    if (role === ROLES.SYSTEM_ADMIN && workers) {
+    if (has(ROLES.SYSTEM_ADMIN) && workers) {
       const active = workers.filter((w) => w.status === 'ACTIVE');
+      const asking = active.filter((w) => w.roleRequest);
+      add(asking.length > 0 && {
+        id: 'workers-position-requests',
+        title: `${plural(asking.length, 'worker')} asked to join another team`,
+        detail: asking.map((w) => `${w.name}: ${w.roleRequest!.role}`).join(', '),
+        to: '/dashboard/workers',
+        tone: 'urgent',
+      });
       const locked = active.filter((w) => w.locked);
       add(locked.length > 0 && {
         id: 'workers-locked',
@@ -267,5 +277,6 @@ export function useAttention(role: Role | null | undefined): AttentionItem[] {
     }
 
     return items;
-  }, [app, role, workers]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [app, roles, workers]);
 }

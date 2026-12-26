@@ -35,6 +35,7 @@ const useWide = () => {
 
 interface AppSlice {
   currentRole: Role | null;
+  currentRoles: Role[];
   showToast: (m: string, t?: string) => void;
   refreshMailNew: () => void;
 }
@@ -221,7 +222,7 @@ const Reader = ({ id, onGone }: { id: string; onGone: () => void }) => {
 /** Where copies of new emails are forwarded (the System Admin changes it). */
 const ForwardSettings = () => {
   const app = useApp() as unknown as AppSlice;
-  const canChange = can(app.currentRole, 'workers.manage');
+  const canChange = can(app.currentRoles, 'workers.manage');
   const settings = useQuery({ queryKey: ['mail', 'settings'], queryFn: () => api<{ forwardTo: string[]; updatedBy: string | null }>('/mail/settings') });
   const [value, setValue] = useState('');
   useEffect(() => setValue((settings.data?.forwardTo ?? []).join(', ')), [settings.data]);

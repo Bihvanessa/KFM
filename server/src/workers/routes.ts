@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { Role as DbRole } from '@prisma/client';
-import { DEPARTMENTS, ROLES, type Role } from '@kfm/shared';
+import { DEPARTMENTS, EXTRA_ROLE_CHOICES, ROLES, type Role } from '@kfm/shared';
 import { db } from '../db.js';
 import { config } from '../config.js';
 import { audit, fail } from '../http.js';
 import { DB_ROLE, ROLE_LABEL } from '../roles.js';
-import { sendWelcome } from '../mail.js';
+import { sendPositionAnswer, sendWelcome } from '../mail.js';
 import { generateTempPassword, hashPassword } from '../auth/password.js';
 import { endAllSessions } from '../auth/session.js';
 import { requirePermission, type AuthVars } from '../auth/guard.js';
@@ -25,15 +25,22 @@ const DEFAULT_DEPARTMENT: Record<DbRole, string> = {
 
 const roleLabel = z.enum(Object.values(ROLES) as [Role, ...Role[]]);
 
+const extraRole = z.enum(EXTRA_ROLE_CHOICES as [Role, ...Role[]]);
+
 const listItem = (u: {
   id: string; name: string; email: string; phone: string | null; role: DbRole; department: string; status: string;
   lastLoginAt: Date | null; createdAt: Date; mustChangePassword: boolean; lockedUntil: Date | null;
+  extraRoles: DbRole[]; roleRequest: DbRole | null; roleRequestNote: string | null; roleRequestedAt: Date | null;
 }) => ({
   id: u.id,
   name: u.name,
   email: u.email,
   phone: u.phone,
   role: ROLE_LABEL[u.role],
+  /** Other positions they also hold */
+  extraRoles: u.extraRoles.filter((r) => r !== u.role).map((r) => ROLE_LABEL[r]),
+  /** A position they applied for, waiting for an answer */
+  roleRequest: u.roleRequest ? { role: ROLE_LABEL[u.roleRequest], note: u.roleRequestNote ?? '', at: u.roleRequestedAt } : null,
   department: u.department,
   status: u.status,
   lastLoginAt: u.lastLoginAt,
@@ -129,13 +136,34 @@ workerRoutes.post('/', async (c) => {
 workerRoutes.patch('/:id', async (c) => {
   const admin = c.get('user');
   const body = z
-    .object({ role: roleLabel.optional(), status: z.enum(['ACTIVE', 'INACTIVE']).optional(), department: z.string().trim().max(80).optional() })
+    .object({
+      role: roleLabel.optional(),
+      status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
+      department: z.string().trim().max(80).optional(),
+      /** The full list of other positions they should hold */
+      extraRoles: z.array(extraRole).max(EXTRA_ROLE_CHOICES.length).optional(),
+      /** Answer to the position they applied for */
+      request: z.enum(['accept', 'decline']).optional(),
+    })
     .safeParse(await c.req.json().catch(() => null));
   if (!body.success) return fail(c, 400, 'Nothing to change.');
   const target = await db.user.findUnique({ where: { id: c.req.param('id') } });
   if (!target) return fail(c, 404, 'Worker not found.');
+  if (body.data.request && !target.roleRequest) return fail(c, 409, 'This request was already answered or withdrawn.');
 
   const newRole = body.data.role ? DB_ROLE[body.data.role] : undefined;
+  const mainRole = newRole ?? target.role;
+
+  // Other positions: the list sent, or the current one, plus an accepted request; never the main role again
+  const asked = target.roleRequest;
+  const extrasBefore = target.extraRoles.filter((r) => r !== target.role);
+  let extras = body.data.extraRoles ? body.data.extraRoles.map((r) => DB_ROLE[r]) : extrasBefore;
+  if (body.data.request === 'accept' && asked) extras = [...extras, asked];
+  extras = [...new Set(extras)].filter((r) => r !== mainRole && r !== 'SYSTEM_ADMIN');
+  const extrasChanged = extras.length !== extrasBefore.length || extras.some((r) => !extrasBefore.includes(r));
+  const lostExtra = extrasBefore.some((r) => !extras.includes(r) && r !== mainRole);
+  // A request is closed when answered, or when they now hold that position anyway
+  const closeRequest = !!asked && (!!body.data.request || mainRole === asked || extras.includes(asked));
   const losingAdmin = target.role === 'SYSTEM_ADMIN' && ((newRole && newRole !== 'SYSTEM_ADMIN') || body.data.status === 'INACTIVE');
   if (losingAdmin) {
     if (target.id === admin.id) return fail(c, 409, "You can't remove your own admin access. Ask another System Admin.");
@@ -148,13 +176,21 @@ workerRoutes.patch('/:id', async (c) => {
     data: {
       ...(newRole ? { role: newRole, department: body.data.department || DEFAULT_DEPARTMENT[newRole] } : {}),
       ...(body.data.status ? { status: body.data.status } : {}),
+      ...(extrasChanged || newRole ? { extraRoles: extras } : {}),
+      ...(closeRequest ? { roleRequest: null, roleRequestNote: null, roleRequestedAt: null } : {}),
     },
   });
-  // A new role or removed access takes effect immediately: sign them out everywhere.
-  if ((newRole && newRole !== target.role) || body.data.status === 'INACTIVE') await endAllSessions(target.id);
+  // A new role, a position taken away or removed access takes effect immediately: sign them out everywhere.
+  // (A position added only gives more, so they stay signed in and see it when the page reloads.)
+  if ((newRole && newRole !== target.role) || lostExtra || body.data.status === 'INACTIVE') await endAllSessions(target.id);
 
+  if (body.data.request && asked) sendPositionAnswer(target, ROLE_LABEL[asked], body.data.request === 'accept').catch(() => {});
+
+  const label = (list: DbRole[]) => list.map((r) => ROLE_LABEL[r]).join(', ') || 'none';
   const what = [
     newRole && newRole !== target.role ? `role ${ROLE_LABEL[target.role]} → ${ROLE_LABEL[newRole]}` : '',
+    body.data.request && asked ? `request to join ${ROLE_LABEL[asked]} ${body.data.request === 'accept' ? 'accepted' : 'declined'}` : '',
+    extrasChanged ? `other positions: ${label(extras)}` : '',
     body.data.status && body.data.status !== target.status ? (body.data.status === 'INACTIVE' ? 'access removed' : 'access restored') : '',
   ]
     .filter(Boolean)

@@ -154,6 +154,7 @@ const useWide = () => {
 
 interface AppSlice extends Record<ListKey, FollowUp[]> {
   currentRole: Role | null;
+  currentRoles: Role[];
   updateFollowUp: (list: ListKey, id: string, d: Partial<FollowUp>) => Promise<unknown>;
   deleteFollowUp: (list: ListKey, id: string) => Promise<unknown>;
 }
@@ -196,7 +197,7 @@ const Notes = ({ item, onSave, disabled }: { item: FollowUp; onSave: (note: stri
 
 const FollowUpsPage = ({ kind }: { kind: Kind }) => {
   const app = useApp() as unknown as AppSlice;
-  const canEdit = can(app.currentRole, kind.perm);
+  const canEdit = can(app.currentRoles, kind.perm);
   const items = [...(app[kind.list] ?? [])].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
   const wide = useWide();
   const [tab, setTab] = useState<string>('open');

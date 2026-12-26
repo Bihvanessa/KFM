@@ -12,7 +12,7 @@ import {
 } from '@kfm/shared';
 import { db } from '../db.js';
 import { audit, fail } from '../http.js';
-import { ROLE_LABEL } from '../roles.js';
+import { ROLE_LABEL, rolesOf } from '../roles.js';
 import { requirePermission, type AuthVars } from '../auth/guard.js';
 import { clean, day, email, hhmm, image, isResponse, link, phone, readBody, required, stamp, text, todayWat, validId } from './shared.js';
 import { dashboardBundle, out } from './read.js';
@@ -62,7 +62,8 @@ manageRoutes.get('/', requirePermission('dashboard.view'), async (c) => c.json(a
 manageRoutes.get('/activity', requirePermission('dashboard.view'), async (c) => {
   const user = c.get('user');
   const rows = await db.activityLog.findMany({
-    where: { role: ROLE_LABEL[user.role], NOT: { entity: 'Sign-in' } },
+    // Every team the worker serves on, plus their own changes
+    where: { OR: [{ role: { in: rolesOf(user).map((r) => ROLE_LABEL[r]) } }, { userId: user.id }], NOT: { entity: 'Sign-in' } },
     orderBy: { createdAt: 'desc' },
     take: 6,
   });

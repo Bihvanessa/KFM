@@ -74,9 +74,9 @@ interface QuickAction {
 }
 
 /** Figures and shortcuts for each role's overview. */
-function useRoleOverview(role: Role) {
+function useRoleOverview(roles: Role[]) {
   const app = useApp();
-  const workers = useWorkerSummary(role).data?.workers ?? [];
+  const workers = useWorkerSummary(roles).data?.workers ?? [];
   const upcoming = app.events.filter((e: any) => e.status === 'published' && daysUntil(e.date) >= 0);
   const sum = (xs: any[], f: (x: any) => number) => xs.reduce((t, x) => t + (f(x) || 0), 0);
   const thisMonth = new Date().toLocaleDateString('en-CA').slice(0, 7);
@@ -91,6 +91,7 @@ function useRoleOverview(role: Role) {
   const activeWorkers = workers.filter((w) => w.status === 'ACTIVE');
   const count = (xs: any[] | undefined, ...statuses: string[]) => (xs ?? []).filter((x) => statuses.includes(x.status)).length;
 
+  const build = (role: Role) => {
   switch (role) {
     case ROLES.MEDIA:
       return {
@@ -190,6 +191,13 @@ function useRoleOverview(role: Role) {
         ] as QuickAction[],
       };
   }
+  };
+
+  // The main position gives the figures; the shortcuts of any other positions are added after its own
+  const [main = ROLES.MEDIA, ...others] = roles;
+  const own = build(main);
+  const extra = others.flatMap((r) => build(r).actions).filter((a, i, all) => !own.actions.some((o) => o.to === a.to) && all.findIndex((b) => b.to === a.to) === i);
+  return { ...own, actions: [...own.actions, ...extra] };
 }
 
 /* Navy card with the next event, echoing the homepage's featured event */
@@ -261,8 +269,9 @@ const Programme = ({ index }: { index: number }) => {
 export const OverviewPage = () => {
   const app = useApp();
   const role = app.currentRole as Role;
-  const { intro, stats, actions } = useRoleOverview(role);
-  const attention = useAttention(role);
+  const roles = app.currentRoles as Role[];
+  const { intro, stats, actions } = useRoleOverview(roles);
+  const attention = useAttention(roles);
   const ownTeamOnly = role === ROLES.MEDIA || role === ROLES.SECRETARY || role === ROLES.ASSISTANT_PASTOR || role === ROLES.TREASURER;
   // From the server's activity log: the Lead Pastor and System Admin see everything; teams see their own changes
   const serverLog = useQuery({
@@ -284,7 +293,7 @@ export const OverviewPage = () => {
         <div>
           <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-kfm-blue">
             <span className="h-px w-8 bg-kfm-blue/50" />
-            {dateLine} · {TEAM_NAME[role]}
+            {dateLine} · {roles.map((r) => TEAM_NAME[r]).join(' · ')}
           </p>
           <h1 className="mt-3 font-display text-[2.2rem] leading-[1.05] text-kfm-navy-ink sm:text-[3rem]">
             {greeting()}, {firstName(app.currentUser?.name)}.
@@ -385,7 +394,7 @@ export const OverviewPage = () => {
           {/* Recent activity */}
           <Panel
             title={ownTeamOnly ? "Your team's recent activity" : 'Recent activity'}
-            action={app.currentRole && (role === ROLES.SENIOR_PASTOR || role === ROLES.SYSTEM_ADMIN) && <PanelLink to="/dashboard/logs">All activity</PanelLink>}
+            action={app.currentRole && (roles.includes(ROLES.SENIOR_PASTOR) || roles.includes(ROLES.SYSTEM_ADMIN)) && <PanelLink to="/dashboard/logs">All activity</PanelLink>}
             className="dash-rise"
             style={rise(6).style}
             bodyClassName="px-6 pb-2"

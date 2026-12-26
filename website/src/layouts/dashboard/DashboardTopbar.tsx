@@ -39,7 +39,7 @@ const loadRead = (): string[] => {
 };
 
 export const DashboardTopbar = ({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void }) => {
-  const { currentUser, currentRole, logoutWorker } = useApp();
+  const { currentUser, currentRole, currentRoles, logoutWorker } = useApp();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const section = sectionForPath(pathname);
@@ -49,7 +49,7 @@ export const DashboardTopbar = ({ onMenu, onSearch }: { onMenu: () => void; onSe
       ? 'Overview'
       : section.label;
 
-  const attention = useAttention(currentRole);
+  const attention = useAttention(currentRoles);
   const [read, setRead] = useState<string[]>(loadRead);
   const unread = attention.filter((a) => !read.includes(a.id));
   const markAllRead = () => {
@@ -174,7 +174,7 @@ export const DashboardTopbar = ({ onMenu, onSearch }: { onMenu: () => void; onSe
           <Avatar name={currentUser?.name} photo={currentUser?.photo} size={40} />
           <span className="hidden text-left sm:block">
             <span className="block max-w-[150px] truncate text-sm font-semibold text-kfm-navy-ink">{currentUser?.name}</span>
-            <span className="block text-xs text-slate-500">{currentUser?.role}</span>
+            <span className="block max-w-[150px] truncate text-xs text-slate-500" title={currentRoles.join(' · ')}>{currentRoles.join(' · ')}</span>
           </span>
           <ChevronDown className={cx('hidden h-4 w-4 text-slate-400 transition-transform sm:block', meOpen && 'rotate-180')} />
         </button>

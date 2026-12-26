@@ -53,6 +53,13 @@ model User {
   phone        String?
   passwordHash String?
   role         Role
+  /// Other positions this worker also holds (e.g. the System Admin also on the Media Team).
+  /// Access is everything the main role and these allow together.
+  extraRoles   Role[]        @default([])
+  /// A position the worker applied for from their account page, waiting for the System Admin.
+  roleRequest     Role?
+  roleRequestNote String?
+  roleRequestedAt DateTime?
   department   String
   status       AccountStatus @default(PENDING)
   photo        String?
