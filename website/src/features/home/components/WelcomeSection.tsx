@@ -9,7 +9,7 @@ import pastorImg from '@/assets/im1.jpeg';
 
 const STATS = [
   { value: 4, label: 'Arms of ministry', note: 'Prayer · Fasting · Word · Charity' },
-  { value: 2, label: 'Sunday services', note: '08:00 & 10:30' },
+  { value: 1, label: 'Sunday service', note: 'Starts at 8:00 AM' },
   { value: 3, label: 'Gatherings a week', note: 'Sunday · Wednesday · Friday' },
 ];
 
