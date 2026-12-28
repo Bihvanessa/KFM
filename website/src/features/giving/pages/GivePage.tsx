@@ -48,7 +48,7 @@ export const GivePage = () => {
     if (!ONLINE_GIVING_READY) setNotReady(true);
   };
 
-  return (
+  const page = (
     <>
       <PageHero
         eyebrow="Support"
@@ -201,5 +201,43 @@ export const GivePage = () => {
         </div>
       </section>
     </>
+  );
+
+  if (ONLINE_GIVING_READY) return page;
+
+  // Payment gateway not connected yet: the page stays out of reach, softly blurred behind a notice
+  return (
+    <div className="relative">
+      <div aria-hidden="true" inert className="blur-md pointer-events-none select-none">
+        {page}
+      </div>
+      <div className="absolute inset-0 z-10 bg-white/40 px-5 pt-28 sm:pt-36">
+        <div
+          role="status"
+          className="sticky top-28 mx-auto max-w-lg rounded-[28px] bg-white p-8 sm:p-10 text-center shadow-2xl ring-1 ring-slate-200"
+        >
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-kfm-ice text-kfm-blue">
+            <Heart className="h-6 w-6" />
+          </span>
+          <p className="mt-6 text-[12px] font-bold uppercase tracking-[0.24em] text-kfm-blue">Support</p>
+          <h1 className="mt-3 font-display text-[2rem] sm:text-[2.4rem] leading-tight text-kfm-navy-ink">Online giving is coming soon</h1>
+          <p className="mt-4 text-slate-600 leading-relaxed">
+            We are setting up Mobile Money and card payments on the website. Until then, you can give during any service, or call the
+            church office and we will help you.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <a href={tel(CONTACT.givingPhone)} className="btn-sweep btn-main h-12 px-6 rounded-full text-sm font-semibold inline-flex items-center gap-2">
+              <Phone className="w-4 h-4" /> {CONTACT.givingPhone}
+            </a>
+            <Link
+              to="/"
+              className="h-12 px-6 rounded-full border border-slate-300 text-kfm-navy-ink text-sm font-semibold inline-flex items-center gap-2 hover:bg-kfm-navy-ink hover:text-white transition-colors"
+            >
+              Back to home
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
