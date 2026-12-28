@@ -196,7 +196,7 @@ export interface FinanceEntry {
 
 /**
  * Someone a worker follows up after a website form: prayer request, new visitor (connect card),
- * discipleship class or partner. Status lists are in followups.ts.
+ * School of Spiritual Foundation or partner. Status lists are in followups.ts.
  */
 export interface FollowUp {
   id: ID;
@@ -216,7 +216,7 @@ export interface FollowUp {
   /** New visitor */
   guestStatus?: string;
   prayerRequest?: string | null;
-  /** Discipleship class */
+  /** School of Spiritual Foundation */
   currentStage?: string;
   armInterest?: string | null;
   background?: string | null;

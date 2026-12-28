@@ -524,7 +524,7 @@ manageRoutes.put('/livestream', requirePermission('livestream.manage'), async (c
   const user = c.get('user');
   const row = await db.livestream.upsert({
     where: { key: 'main' },
-    create: { title: 'Sunday Service Live', ...body, key: 'main', updatedBy: user.name },
+    create: { title: 'Kingdom Fellowship Live', ...body, key: 'main', updatedBy: user.name },
     update: { ...body, updatedBy: user.name },
   });
   const action = 'isLive' in body ? (body.isLive ? 'Went live' : 'Ended livestream') : 'Updated livestream';
@@ -642,7 +642,7 @@ manageRoutes.patch('/appointments/:id', requirePermission('appointments.manage')
 /* ───────── People to follow up after a website form ───────── */
 
 /**
- * Prayer requests, new visitors, the discipleship class and partners: the team changes the
+ * Prayer requests, new visitors, the School of Spiritual Foundation and partners: the team changes the
  * status and keeps private notes. Prayer requests are confidential, so their log line never
  * names the person or says what the prayer is about.
  */

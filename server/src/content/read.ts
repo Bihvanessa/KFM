@@ -57,7 +57,7 @@ export const out = {
 /** Shown when a homepage record has never been filled in (the section stays hidden). */
 const EMPTY_FEATURED = { isVisible: false, eyebrow: '', title: '', date: '2000-01-01', startTime: '00:00', venue: '', poster: '' };
 const EMPTY_PROGRAM = { isVisible: false, title: '', startDate: '2000-01-01', endDate: '2000-01-01' };
-const EMPTY_LIVESTREAM = { title: 'Sunday Service Live', embedUrl: '', isLive: false };
+const EMPTY_LIVESTREAM = { title: 'Kingdom Fellowship Live', embedUrl: '', isLive: false };
 const DEFAULT_RETENTION = { autoDeleteEnabled: true, retentionDays: 30, allowPermanentPreserve: true };
 
 /** Everything the public website shows. No personal data, no drafts, nothing hidden. */

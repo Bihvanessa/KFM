@@ -1,6 +1,6 @@
 /**
  * The people who fill in a form on the website and need a worker to follow them up:
- * prayer requests, new visitors (connect cards), the discipleship class and partners.
+ * prayer requests, new visitors (connect cards), the School of Spiritual Foundation and partners.
  * The first status of each list is the one a new form arrives with.
  */
 export const PRAYER_STATUSES = ['New', 'Praying', 'Answered', 'Closed'] as const;

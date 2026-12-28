@@ -109,7 +109,7 @@ publicRoutes.post('/public/connect-cards', async (c) => {
   return c.json({ ok: true }, 201);
 });
 
-/* Discipleship class enrolment */
+/* School of Spiritual Foundation enrolment */
 publicRoutes.post('/public/disciples', async (c) => {
   const limited = tooMany(c);
   if (limited) return limited;
@@ -126,7 +126,7 @@ publicRoutes.post('/public/disciples', async (c) => {
       enrolledDate: todayWat(),
     },
   });
-  await audit(null, 'Disciple enrolled', 'Discipleship', `${body.name} enrolled in the discipleship class`);
+  await audit(null, 'Disciple enrolled', 'Discipleship', `${body.name} enrolled in the School of Spiritual Foundation`);
   return c.json({ ok: true }, 201);
 });
 

@@ -128,18 +128,18 @@ function useRoleOverview(roles: Role[]) {
       };
     case ROLES.ASSISTANT_PASTOR:
       return {
-        intro: 'Appointments, prayer requests, new visitors, the discipleship class and devotionals.',
+        intro: 'Appointments, prayer requests, new visitors, the School of Spiritual Foundation and devotionals.',
         stats: [
           { label: 'Appointments to confirm', value: count(app.appointments, 'Pending'), hint: `${count(app.appointments, 'Confirmed')} confirmed and coming up`, Icon: CalendarCheck, to: '/dashboard/appointments' },
           { label: 'Prayer requests', value: count(app.prayerRequests, 'New'), hint: `New · ${count(app.prayerRequests, 'Praying')} being prayed for`, Icon: HandHeart, to: '/dashboard/prayer' },
           { label: 'New visitors to call', value: count(app.newcomers, 'New'), hint: 'From the connect card', Icon: UserPlus, to: '/dashboard/newcomers' },
-          { label: 'Discipleship class', value: count(app.disciples, 'Active'), hint: 'Active disciples', Icon: GraduationCap, to: '/dashboard/disciples' },
+          { label: 'School of Spiritual Foundation', value: count(app.disciples, 'Active'), hint: 'Active disciples', Icon: GraduationCap, to: '/dashboard/disciples' },
         ] as Stat[],
         actions: [
           { label: 'Review appointments', to: '/dashboard/appointments', Icon: CalendarCheck },
           { label: 'Prayer requests', to: '/dashboard/prayer', Icon: HandHeart },
           { label: 'Call new visitors', to: '/dashboard/newcomers', Icon: UserPlus },
-          { label: 'Discipleship class', to: '/dashboard/disciples', Icon: GraduationCap },
+          { label: 'School of Spiritual Foundation', to: '/dashboard/disciples', Icon: GraduationCap },
           { label: 'Write a devotional', to: '/dashboard/devotionals', Icon: BookOpen },
           { label: 'Update staff profiles', to: '/dashboard/staff', Icon: Users },
         ] as QuickAction[],

@@ -42,7 +42,7 @@ const EMPTY = {
   galleryRetentionSettings: { autoDeleteEnabled: true, retentionDays: 30, allowPermanentPreserve: true },
   featuredEvent: { isVisible: false, eyebrow: '', title: '', date: '2000-01-01', startTime: '00:00', venue: '', poster: '' },
   ongoingProgram: { isVisible: false, title: '', startDate: '2000-01-01', endDate: '2000-01-01' },
-  livestream: { title: 'Sunday Service Live', embedUrl: '', isLive: false },
+  livestream: { title: 'Kingdom Fellowship Live', embedUrl: '', isLive: false },
 };
 
 const byDateDesc = (a, b) => String(b.date).localeCompare(String(a.date));
@@ -191,7 +191,7 @@ export const AppProvider = ({ children }) => {
   };
   const registerDisciple = async (d) => {
     await submit('/disciples', d);
-    showToast(`Welcome to the discipleship class, ${String(d.name).split(' ')[0]}!`);
+    showToast(`Welcome to the School of Spiritual Foundation, ${String(d.name).split(' ')[0]}!`);
   };
   const registerPartner = async (p) => {
     const res = await submit('/partners', p);

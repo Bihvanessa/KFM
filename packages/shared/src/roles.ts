@@ -143,7 +143,7 @@ export const DASHBOARD_SECTIONS = [
   { key: 'appointments', label: 'Appointments', path: 'appointments', anyOf: ['appointments.manage', 'appointments.view'] },
   { key: 'prayer', label: 'Prayer Requests', path: 'prayer', anyOf: ['prayer.manage'] },
   { key: 'newcomers', label: 'New Visitors', path: 'newcomers', anyOf: ['newcomers.manage'] },
-  { key: 'disciples', label: 'Discipleship Class', path: 'disciples', anyOf: ['discipleship.manage'] },
+  { key: 'disciples', label: 'School of Spiritual Foundation', path: 'disciples', anyOf: ['discipleship.manage'] },
   { key: 'devotionals', label: 'Devotionals', path: 'devotionals', anyOf: ['devotionals.manage', 'content.approve'] },
   { key: 'staff', label: 'Staff & Leadership', path: 'staff', anyOf: ['staff.manage'] },
   { key: 'finances', label: 'Finances', path: 'finances', anyOf: ['finance.manage', 'donations.view'] },

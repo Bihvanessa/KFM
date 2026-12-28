@@ -181,7 +181,7 @@ export function useAttention(roles: Roles): AttentionItem[] {
       const joined = (app.disciples ?? []).filter((d: any) => d.status === 'Active' && !d.handledBy);
       add(joined.length > 0 && {
         id: 'disciples-new',
-        title: `${plural(joined.length, 'person', 'people')} joined the discipleship class`,
+        title: `${plural(joined.length, 'person', 'people')} joined the School of Spiritual Foundation`,
         detail: 'Nobody has followed them up yet. Call them and set their stage.',
         to: '/dashboard/disciples',
         tone: 'normal',

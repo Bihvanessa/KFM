@@ -111,7 +111,7 @@ export const DiscipleshipPage = () => {
       >
         <div className="flex flex-wrap gap-3">
           <a href="#join" className="btn-sweep btn-main-light btn-shine-idle h-14 px-7 rounded-full font-semibold inline-flex items-center gap-2">
-            Join the discipleship class <ArrowRight className="w-4 h-4" />
+            Join the School of Spiritual Foundation <ArrowRight className="w-4 h-4" />
           </a>
           <a href="#arms" className="btn-swap btn-swap--light h-14 px-7 rounded-full font-semibold">
             <SwapContent>The four arms</SwapContent>
@@ -223,7 +223,7 @@ export const DiscipleshipPage = () => {
               <Eyebrow light>Join the class</Eyebrow>
               <h2 className="mt-4 font-display text-[clamp(2.2rem,4.5vw,3.25rem)] leading-[1.02] font-medium tracking-tight">Ready to grow in Christ?</h2>
               <p className="mt-5 text-[17px] leading-relaxed text-white/75">
-                Leave your details and a member of the pastoral team will call you to welcome you into the discipleship class. It is free,
+                Leave your details and a member of the pastoral team will call you to welcome you into the School of Spiritual Foundation. It is free,
                 and open to everyone.
               </p>
             </div>

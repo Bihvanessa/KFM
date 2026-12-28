@@ -152,7 +152,7 @@ export const AboutPage = () => {
             <div className="mt-10 grid grid-cols-3 gap-4 sm:gap-6">
               {[
                 ['4', 'Arms of ministry'],
-                ['2', 'Sunday services'],
+                ['1', 'Sunday service'],
                 ['3', 'Gatherings a week'],
               ].map(([n, l], i) => (
                 <Assemble key={l} y={110} rotate={i % 2 ? 6 : -6} scale={0.8} delay={0.16 + i * 0.05}>

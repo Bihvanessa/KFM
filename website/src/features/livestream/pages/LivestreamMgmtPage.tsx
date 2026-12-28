@@ -95,7 +95,7 @@ export const LivestreamMgmtPage = () => {
         <Panel title="Stream details" {...rise(2)}>
           <form onSubmit={save} className="space-y-5">
             <Field label="Title shown to visitors" htmlFor="ls-title">
-              <input id="ls-title" required className={fieldCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Sunday Celebration Service" />
+              <input id="ls-title" required className={fieldCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Sunday Kingdom Fellowship" />
             </Field>
             <Field label="Live video link (Facebook or YouTube)" htmlFor="ls-url">
               <input

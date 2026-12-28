@@ -99,7 +99,7 @@ const KINDS: Record<ListKey, Kind> = {
     list: 'disciples',
     perm: 'discipleship.manage',
     eyebrow: 'Pastoral Care',
-    title: 'Discipleship Class',
+    title: 'School of Spiritual Foundation',
     intro: (n) => `${n} active disciple${n === 1 ? '' : 's'}. People who join on the Discipleship page appear here; the website promised them a call.`,
     Icon: GraduationCap,
     statuses: DISCIPLE_STATUSES,
@@ -109,7 +109,7 @@ const KINDS: Record<ListKey, Kind> = {
       ['Arm that draws them', f.armInterest],
       ['Their story', f.background],
     ],
-    hello: (first) => `Hello ${first}, this is the pastoral team at KFM Global about the discipleship class.`,
+    hello: (first) => `Hello ${first}, this is the pastoral team at KFM Global about the School of Spiritual Foundation.`,
     csv: 'discipleship-class',
   },
   partners: {
