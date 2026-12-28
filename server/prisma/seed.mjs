@@ -141,6 +141,10 @@ async function main() {
   // ── Leadership on the About page ──
   const staff = [
     { name: 'Prophet Joseph Munary', role: 'Lead Pastor & Founder', photo: '/assets/im1.jpeg', bio: 'Prophet Joseph Munary is a dynamic preacher, visionary prophet, and teacher of the Word called to raise transformed believers who exercise kingdom influence in all spheres of life.', email: 'prophet.joseph@kfmchurch.org' },
+    { name: 'Min Bessong Angela', role: 'Secretary', photo: '/assets/leaders/bessong-angela.jpg', bio: '', email: '' },
+    { name: 'Mr Ngong Linus', role: 'Vice President', photo: '/assets/leaders/ngong-linus.jpg', bio: '', email: '' },
+    { name: 'Mr Amumbua Collins', role: 'Treasurer', photo: '/assets/leaders/amumbua-collins.jpg', bio: '', email: '' },
+    { name: 'Mr Chi Edwin', role: 'Personal Assistant (PA)', photo: '/assets/leaders/chi-edwin.jpg', bio: '', email: '' },
     { name: 'Pastor Grace Bih', role: 'Resident Pastor & Women Ministry Leader', bio: 'Pastor Grace oversees pastoral care, discipleship initiatives, and the Esther Generation Women’s Fellowship. She is passionate about worship, prayer, and family restoration.', email: 'pastor.grace@kfmchurch.org' },
     { name: 'Pastor Mary Fon', role: 'Assistant Pastor & Counseling Director', bio: 'Pastor Mary leads marital counseling, newcomer assimilation, and devotional publications. She holds a master’s degree in Christian Counseling and family ministry.', email: 'pastor.mary@kfmchurch.org' },
     { name: 'Evangelist Paul Che', role: 'Outreach & Missions Director', bio: 'Evangelist Paul coordinates community outreach, hospital evangelism, rural church planting, and youth leadership training across the region.', email: 'paul.che@kfmchurch.org' },
