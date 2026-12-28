@@ -36,7 +36,7 @@ const ARMS = [
     subtitle: 'Truth, doctrine and a changed life',
     scripture: '2 Timothy 2:15 · Romans 10:17',
     text: 'Sound teaching that builds faith. We learn to rightly divide the Word of God and to live it out every day.',
-    when: 'Wednesday School of the Spirit (discipleship), 4:00 – 6:00 PM · Friday online Bible study, 9:00 – 10:00 PM',
+    when: 'Wednesday School of the Spirit (discipleship), 4:00 – 7:00 PM · Friday online Bible study, 9:00 – 10:00 PM',
     image: wordImg,
     alt: 'Teaching from the Word during service',
   },

@@ -42,7 +42,7 @@ export const SERVICE_TIMES = [
   // Written with AM/PM so nobody reads the end time as the start (Wednesday starts at 4 in the afternoon)
   // note: a short extra line shown under the name where there is room ('' = none)
   { day: 'Sunday', label: 'Kingdom Fellowship', note: '', time: '8:00 AM' }, // one service, starting at 8
-  { day: 'Wednesday', label: 'School of the Spirit', note: 'Discipleship meeting', time: '4:00 – 6:00 PM' },
+  { day: 'Wednesday', label: 'School of the Spirit', note: 'Discipleship meeting', time: '4:00 – 7:00 PM' },
   { day: 'Friday', label: 'Online Bible Study', note: '', time: '9:00 – 10:00 PM' },
 ] as const;
 
