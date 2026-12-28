@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, Quote } from 'lucide-react';
+import { ArrowRight, MapPin, Navigation, Quote } from 'lucide-react';
 import { CONTACT, SERVICE_TIMES } from '@kfm/shared';
 import { Reveal } from '@/components/ui/Reveal';
 import { CountUp } from '@/components/ui/CountUp';
@@ -107,19 +107,38 @@ export const WelcomeSection = () => (
               <li key={s.day} className="py-3 flex items-baseline justify-between gap-4">
                 <span>
                   <strong className="text-kfm-navy-ink">{s.day}</strong>
-                  <span className="block text-sm text-slate-500">{s.label}</span>
+                  <span className="block text-sm text-slate-500">
+                    {s.label}
+                    {s.note && ` · ${s.note}`}
+                  </span>
                 </span>
-                <span className="font-display text-xl text-kfm-navy-ink tabular-nums">{s.time}</span>
+                <span className="font-display text-xl text-kfm-navy-ink tabular-nums whitespace-nowrap shrink-0">{s.time}</span>
               </li>
             ))}
           </ul>
+          <p className="mt-5 flex items-start gap-2 text-sm">
+            <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-kfm-blue" />
+            <span>
+              <strong className="block text-kfm-navy-ink">{CONTACT.addressLine}</strong>
+              <span className="text-slate-500">{CONTACT.addressCity}</span>
+            </span>
+          </p>
+          <div className="mt-4 relative h-48 rounded-2xl overflow-hidden bg-white">
+            <iframe
+              title="Map to KFM Global, behind Gendarmerie Mbankolo"
+              src={CONTACT.mapEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="absolute inset-0 w-full h-full border-0 grayscale-[35%]"
+            />
+          </div>
           <a
             href={CONTACT.mapsUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-kfm-blue hover:text-kfm-navy-ink"
+            className="mt-4 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-kfm-navy-ink text-white text-sm font-semibold hover:bg-kfm-blue transition-colors"
           >
-            <MapPin className="w-4 h-4" /> <span className="link-underline">{CONTACT.address}</span>
+            <Navigation className="w-4 h-4" /> Get directions
           </a>
         </div>
       </Reveal>

@@ -33,7 +33,6 @@ const Field = ({ label, htmlFor, required, error, children }: { label: string; h
 
 const tel = CONTACT.phone.replace(/\s/g, '');
 const whatsapp = SOCIAL_LINKS.find((s) => s.key === 'whatsapp')?.url || `https://wa.me/${tel.replace('+', '')}`;
-const MAP_EMBED = `https://maps.google.com/maps?q=${encodeURIComponent(CONTACT.address)}&z=13&output=embed`;
 
 export const ContactPage = () => {
   const { submitPrayerRequest, submitContactMessage } = useApp();
@@ -128,7 +127,7 @@ export const ContactPage = () => {
                 <ul className="mt-3 space-y-2">
                   {SERVICE_TIMES.map((s) => (
                     <li key={s.day} className="flex justify-between gap-4 border-b border-slate-200 pb-2">
-                      <span className="text-slate-600">{s.day} · {s.label}</span>
+                      <span className="text-slate-600">{s.day} · {s.label}{s.note && ` (${s.note.toLowerCase()})`}</span>
                       <span className="font-semibold text-kfm-navy-ink tabular-nums">{s.time}</span>
                     </li>
                   ))}
@@ -196,7 +195,7 @@ export const ContactPage = () => {
           <Assemble x={-260} rotate={-4} scale={0.9} className="lg:col-span-8"><div className="relative h-full rounded-[26px] overflow-hidden bg-kfm-ice min-h-[380px]">
             <iframe
               title="Map to KFM Global"
-              src={MAP_EMBED}
+              src={CONTACT.mapEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               className="absolute inset-0 w-full h-full border-0 grayscale-[35%]"
@@ -207,7 +206,7 @@ export const ContactPage = () => {
               rel="noreferrer"
               className="absolute left-4 bottom-4 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-white text-kfm-navy-ink text-sm font-semibold shadow-lg hover:bg-kfm-navy-ink hover:text-white transition-colors"
             >
-              <MapPin className="w-4 h-4" /> Open in Google Maps
+              <MapPin className="w-4 h-4" /> Get directions
             </a>
           </div></Assemble>
           <Assemble x={260} rotate={6} scale={0.9} delay={0.08} className="lg:col-span-4"><div className="h-full rounded-[26px] bg-kfm-navy text-white p-8 sm:p-10 flex flex-col">

@@ -316,7 +316,7 @@ export const EventsMgmtPage = () => {
                 </div>
               ) : (
                 <Field label="Place" htmlFor="e-loc">
-                  <input id="e-loc" required className={fieldCls} value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="e.g. KFM Main Sanctuary, Mbankolo" />
+                  <input id="e-loc" required className={fieldCls} value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="e.g. Behind Gendarmerie, Mbankolo, Yaoundé" />
                 </Field>
               )}
               <Field label="Seats available" hint="leave empty for no limit" htmlFor="e-cap">

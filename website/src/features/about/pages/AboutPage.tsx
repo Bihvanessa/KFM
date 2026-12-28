@@ -333,7 +333,7 @@ export const AboutPage = () => {
                   <li key={s.day} className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
                     <span>
                       <span className="block font-semibold">{s.day}</span>
-                      <span className="text-sm text-white/60">{s.label}</span>
+                      <span className="text-sm text-white/60">{s.label}{s.note && ` · ${s.note}`}</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-sky-200">
                       <Clock className="w-4 h-4" /> {s.time}

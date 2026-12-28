@@ -12,9 +12,9 @@ export const SERVICE_CATEGORIES = [
 ];
 
 export const SERVICE_TYPES = [
-  'Sunday Celebration Service',
-  'Midweek Discipleship & Word',
-  'Friday Fire Vigil',
+  'Sunday Kingdom Fellowship',
+  'Wednesday School of the Spirit',
+  'Friday Online Bible Study',
   'Special Impartation & Convention',
   'Charity & Compassion Mission'
 ];
