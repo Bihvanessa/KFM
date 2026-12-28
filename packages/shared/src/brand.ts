@@ -10,10 +10,12 @@ export const BRAND = {
 
 /** Public contact details. TODO: confirm real values with the church office. */
 export const CONTACT = {
-  phone: '+237 680 770 818',
+  phone: '+237 6 71 81 39 67',
   /** Second line, shown next to the main number */
-  phoneAlt: '+237 681 091 879',
-  whatsapp: '+237 680 770 818',
+  phoneAlt: '+237 6 76 85 27 58',
+  whatsapp: '+237 6 71 81 39 67',
+  /** The number shown on the Support (giving) page */
+  givingPhone: '+237 50910366',
   email: 'contact@kingdomfellowshipglobal.org',
   address: 'Behind Gendarmerie, Mbankolo, Yaoundé, Cameroon',
   /** The same address in two lines: street area, then city */

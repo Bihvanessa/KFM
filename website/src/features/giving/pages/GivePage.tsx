@@ -82,7 +82,7 @@ export const GivePage = () => {
                 <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-slate-500">Questions about giving</p>
                 <p className="mt-2 text-slate-600">
                   Call the church office on{' '}
-                  <a href={tel(CONTACT.phone)} className="font-semibold text-kfm-navy-ink link-underline">{CONTACT.phone}</a>
+                  <a href={tel(CONTACT.givingPhone)} className="font-semibold text-kfm-navy-ink link-underline">{CONTACT.givingPhone}</a>
                   <span className="block text-sm text-slate-500 mt-1">{CONTACT.officeHours}</span>
                 </p>
               </div>
@@ -100,11 +100,8 @@ export const GivePage = () => {
                   we will help you.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
-                  <a href={tel(CONTACT.phone)} className="btn-sweep btn-main h-12 px-6 rounded-full text-sm font-semibold inline-flex items-center gap-2">
-                    <Phone className="w-4 h-4" /> {CONTACT.phone}
-                  </a>
-                  <a href={tel(CONTACT.phoneAlt)} className="h-12 px-6 rounded-full border border-slate-300 text-kfm-navy-ink text-sm font-semibold inline-flex items-center gap-2 hover:bg-kfm-navy-ink hover:text-white transition-colors">
-                    <Phone className="w-4 h-4" /> {CONTACT.phoneAlt}
+                  <a href={tel(CONTACT.givingPhone)} className="btn-sweep btn-main h-12 px-6 rounded-full text-sm font-semibold inline-flex items-center gap-2">
+                    <Phone className="w-4 h-4" /> {CONTACT.givingPhone}
                   </a>
                 </div>
                 <button type="button" onClick={() => setNotReady(false)} className="mt-7 font-semibold text-kfm-blue link-underline">
